@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import api from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 
 interface Property {
   _id: string;
@@ -18,7 +19,9 @@ interface Property {
 }
 
 interface PaginatedResponse<T> {
-  data: T[];
+  data: {
+    data: T[]
+  };
   pagination: {
     page: number;
     limit: number;
@@ -43,6 +46,8 @@ export default function ListingsPage() {
   const [bedrooms, setBedrooms] = useState('');
   const [bathrooms, setBathrooms] = useState('');
 
+  const { user } = useAuth();
+
   const fetchProperties = useCallback(async (currentPage = 1) => {
     try {
       setLoading(true);
@@ -56,9 +61,9 @@ export default function ListingsPage() {
       if (bathrooms) params.append('bathrooms', bathrooms);
 
       const response = await api.get<PaginatedResponse<Property>>(`/v1/properties?${params}`);
-      setProperties(response.data);
-      setTotalPages(response.pagination.pages);
-      setPage(response.pagination.page);
+      setProperties(response.data.data);
+      setTotalPages(response.pagination?.pages);
+      setPage(response.pagination?.page);
     } catch (err: any) {
       setError(err.message || 'Failed to load properties');
     } finally {
@@ -96,22 +101,34 @@ export default function ListingsPage() {
               PropEase
             </Link>
             <div className="flex items-center gap-4">
-              <Link
-                href="/auth/login"
-                className="text-white hover:text-yellow-400 transition-colors"
-              >
-                Login
-              </Link>
-              <Link
-                href="/auth/signup"
-                className="px-4 py-2 bg-yellow-400 text-black font-medium rounded hover:bg-yellow-300 transition-colors"
-              >
-                Sign Up
-              </Link>
+              {user ? (
+                <Link
+                    href="/dashboard"
+                    className="px-4 py-2 bg-yellow-400 text-black font-medium rounded hover:bg-yellow-300 transition-colors"
+                  >
+                    Dashboard
+                  </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/auth/login"
+                    className="text-white hover:text-yellow-400 transition-colors"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/auth/signup"
+                    className="px-4 py-2 bg-yellow-400 text-black font-medium rounded hover:bg-yellow-300 transition-colors"
+                  >
+                    Sign Up
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
       </header>
+      {/* <AuthButtons /> */}
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <h1 className="text-3xl font-bold text-white mb-8">Browse Properties</h1>

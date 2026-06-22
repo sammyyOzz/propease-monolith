@@ -50,6 +50,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // We need to decode the token or make a me endpoint
       // For now, we'll just set loading to false and let the user login again
       // In a real app, you'd have a /me endpoint to get user info
+      
+      // setLoading(false);
+
+      setLoading(true);
+
+      const response = await api.get<{ success: boolean; data: { user: User; } }>(
+        '/v1/auth/me',
+      );
+
+      setUser(response.data.user);
       setLoading(false);
     } catch {
       localStorage.removeItem('accessToken');
@@ -67,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const { user, tokens } = response.data;
       localStorage.setItem('accessToken', tokens.accessToken);
+      localStorage.setItem('refreshToken', tokens.refreshToken); // TODO: move this from localStorage
       setUser(user);
       setToken(tokens.accessToken);
       router.push('/dashboard');

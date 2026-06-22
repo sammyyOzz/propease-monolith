@@ -20,7 +20,9 @@ interface Property {
 }
 
 interface PaginatedResponse<T> {
-  data: T[];
+  data: {
+    data: T[];
+  };
   pagination: {
     page: number;
     limit: number;
@@ -48,9 +50,9 @@ export default function DashboardPage() {
       const response = await api.get<PaginatedResponse<Property>>(
         `/v1/properties/mine?page=${currentPage}&limit=10`
       );
-      setProperties(response.data);
-      setTotalPages(response.pagination.pages);
-      setPage(response.pagination.page);
+      setProperties(response.data?.data);
+      setTotalPages(response.pagination?.pages);
+      setPage(response.pagination?.page);
     } catch (err: any) {
       if (err.status === 401) {
         router.push('/auth/login');
@@ -158,7 +160,7 @@ export default function DashboardPage() {
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {properties.map((property) => (
+              {properties?.map((property) => (
                 <PropertyCard
                   key={property._id}
                   property={property}

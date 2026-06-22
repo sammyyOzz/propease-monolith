@@ -85,38 +85,6 @@ router.get(
   propertyController.getPublicProperties,
 );
 
-/**
- * @swagger
- * /v1/properties/{id}:
- *   get:
- *     summary: Get a single property by ID (public)
- *     tags: [Properties]
- *     security: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Property details
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 data:
- *                   type: object
- *                   properties:
- *                     property:
- *                       $ref: '#/components/schemas/Property'
- *       404:
- *         description: Property not found
- */
-router.get('/:id', propertyController.getPropertyById);
 
 /**
  * @swagger
@@ -164,6 +132,39 @@ router.get(
   authenticate,
   propertyController.getMyProperties,
 );
+
+/**
+ * @swagger
+ * /v1/properties/{id}:
+ *   get:
+ *     summary: Get a single property by ID (public)
+ *     tags: [Properties]
+ *     security: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Property details
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     property:
+ *                       $ref: '#/components/schemas/Property'
+ *       404:
+ *         description: Property not found
+ */
+router.get('/:id', propertyController.getPropertyById);
 
 /**
  * @swagger

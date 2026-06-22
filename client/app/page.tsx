@@ -8,20 +8,39 @@ import Navbar from "@/components/navbar";
 import Services from "@/components/services";
 import ThankYou from "@/components/thank-you";
 import Vision from "@/components/vision";
+import Reveal from "@/components/reveal";
 
 export default function Home() {
   return (
     <>
       <Navbar />
-      <Hero />
-      <About />
-      <Vision />
-      <Mission />
-      <CoreValues />
-      <Services />
-      <ChooseUs />
-      <Contact />
-      <ThankYou />
+      <Reveal>
+        <Hero />
+      </Reveal>
+      <Reveal>
+        <About />
+      </Reveal>
+      <Reveal>
+        <Vision />
+      </Reveal>
+      <Reveal>
+        <Mission />
+      </Reveal>
+      <Reveal>
+        <CoreValues />
+      </Reveal>
+      <Reveal>
+        <Services />
+      </Reveal>
+      <Reveal>
+        <ChooseUs />
+      </Reveal>
+      <Reveal>
+        <Contact />
+      </Reveal>
+      <Reveal>
+        <ThankYou />
+      </Reveal>
     </>
   );
 }

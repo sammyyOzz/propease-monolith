@@ -30,6 +30,18 @@ class AuthController {
     });
   });
 
+  me = asyncHandler(async (req: Request, res: Response) => {
+    const user = await authService.me(req.user!.email);
+
+    res.status(200).json({
+      success: true,
+      message: 'Get auth user successful',
+      data: {
+        user
+      },
+    });
+  });
+
   refreshToken = asyncHandler(async (req: Request, res: Response) => {
     const { refreshToken } = req.body;
     const tokens = await authService.refreshToken(refreshToken);

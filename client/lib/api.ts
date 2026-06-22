@@ -16,12 +16,19 @@ class ApiError extends Error {
 
 async function refreshAccessToken(): Promise<string | null> {
   try {
+    const refreshToken = typeof window !== 'undefined' ? localStorage.getItem('refreshToken') : null;
+
+    if (!refreshToken) {
+      return null;
+    }
+
     const response = await fetch(`${API_URL}/v1/auth/refresh`, {
       method: 'POST',
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
       },
+      body: JSON.stringify({ refreshToken }),
     });
 
     if (!response.ok) {

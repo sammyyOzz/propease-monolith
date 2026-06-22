@@ -219,4 +219,13 @@ router.post('/refresh', validate(refreshTokenSchema), authController.refreshToke
 
 router.post('/logout', authenticate, authController.logout);
 
+/**
+ * @swagger
+ * /v1/auth/me:
+ *   get:
+ *     summary: Get the authenticated user
+ *     tags: [Authentication]
+ */
+router.get('/me', authenticate, authController.me);
+
 export default router;

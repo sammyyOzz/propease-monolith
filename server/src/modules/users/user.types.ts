@@ -1,10 +1,17 @@
 import { Document } from 'mongoose';
 
+export enum UserRoles {
+  USER = 'user',
+  ADMIN = 'admin',
+}
+
 export interface IUser {
   firstName: string;
   lastName: string;
   email: string;
   password: string;
+  role: UserRoles
+  isActive: boolean;
 }
 
 export interface IUserDocument extends IUser, Document {

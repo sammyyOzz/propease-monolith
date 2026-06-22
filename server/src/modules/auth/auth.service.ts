@@ -63,6 +63,18 @@ class AuthService {
     };
   }
 
+  async me(email: string) {
+    const user = await userRepository.findByEmail(email);
+
+    if (!user) {
+      throw ApiError.notFound('User not found');
+    }
+
+    const safeUser = omit(user.toObject(), ['password', '__v']);
+    
+    return safeUser
+  };
+
   async refreshToken(oldRefreshToken: string) {
     const decoded = tokenManager.verifyToken(oldRefreshToken) as {
       userId: string;
