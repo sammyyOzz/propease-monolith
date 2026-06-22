@@ -5,7 +5,6 @@ import { CACHE_TTL } from '../config/constants';
 interface TokenPayload {
   userId: string;
   email: string;
-  role: string;
 }
 
 interface TokenPair {
@@ -39,8 +38,8 @@ class TokenManager {
     }
   }
 
-  generateTokenPair(userId: string, email: string, role: string): TokenPair {
-    const payload: TokenPayload = { userId, email, role };
+  generateTokenPair(userId: string, email: string): TokenPair {
+    const payload: TokenPayload = { userId, email };
     const accessToken = this.generateAccessToken(payload);
     const refreshToken = this.generateRefreshToken(payload);
     return { accessToken, refreshToken };

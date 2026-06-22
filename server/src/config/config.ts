@@ -27,6 +27,11 @@ export const config = {
     accessExpiration: process.env.JWT_ACCESS_EXPIRATION || '30m',
     refreshExpiration: process.env.JWT_REFRESH_EXPIRATION || '7d',
   },
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
+    apiKey: process.env.CLOUDINARY_API_KEY || '',
+    apiSecret: process.env.CLOUDINARY_API_SECRET || '',
+  },
 } as const;
 
 if (!config.jwt.secret) {

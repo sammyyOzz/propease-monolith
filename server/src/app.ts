@@ -10,7 +10,10 @@ import { swaggerSpec } from './config/swagger';
 const app = express();
 
 app.use(helmet());
-app.use(cors());
+app.use(cors({ 
+  origin: 'http://localhost:3000',
+  credentials: true,
+}));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -31,7 +34,7 @@ app.use(
   swaggerUi.serve as unknown as express.RequestHandler[],
   swaggerUi.setup(swaggerSpec, {
     customCss: '.swagger-ui .topbar { display: none }',
-    customSiteTitle: 'Bank API Docs',
+    customSiteTitle: 'PropEase API Docs',
   }) as unknown as express.RequestHandler,
 );
 

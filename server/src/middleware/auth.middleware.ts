@@ -1,12 +1,10 @@
 import type { Request as ExpressRequest, Response as ExpressResponse, NextFunction } from 'express';
 import ApiError from '../utils/api-error';
 import tokenManager from '../utils/token-manager';
-import { UserRoles } from '../modules/users/user.types';
 
 export interface AuthenticatedUser {
   userId: string;
   email: string;
-  role: UserRoles;
 }
 
 declare global {
@@ -40,7 +38,6 @@ export const authenticate = (
     req.user = {
       userId: decoded.userId,
       email: decoded.email,
-      role: decoded.role,
     };
 
     next();

@@ -1,6 +1,6 @@
 import mongoose, { Schema } from 'mongoose';
 import { hashPassword, comparePasswordWithHash } from '../../utils/bcrypt';
-import { IUserDocument, UserRoles } from './user.types';
+import { IUserDocument } from './user.types';
 
 const userSchema = new Schema<IUserDocument>(
   {
@@ -25,15 +25,6 @@ const userSchema = new Schema<IUserDocument>(
       type: String,
       required: true,
       trim: true,
-    },
-    role: {
-      type: String,
-      enum: Object.values(UserRoles),
-      default: UserRoles.CUSTOMER,
-    },
-    isActive: {
-      type: Boolean,
-      default: true,
     },
   },
   { timestamps: true },

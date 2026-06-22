@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 
 const NAV_LINKS = [
@@ -10,6 +11,7 @@ const NAV_LINKS = [
   { label: "Values", href: "#values" },
   { label: "Services", href: "#services" },
   { label: "Contact", href: "#contact" },
+  { label: "Browse Listings", href: "/listings" },
 ];
 
 export default function Navbar() {
@@ -83,28 +85,61 @@ export default function Navbar() {
         <ul className="hidden md:flex items-center gap-1">
           {NAV_LINKS.map(({ label, href }) => {
             const isActive = activeLink === href;
+            const isExternal = href.startsWith('/');
             return (
               <li key={href}>
-                <a
-                  href={href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(href);
-                  }}
-                  className={`
-                    relative px-4 py-1.5 text-sm font-semibold tracking-wide uppercase
-                    transition-colors duration-150 rounded-sm
-                    ${isActive ? "text-black bg-yellow-400" : "text-white hover:text-yellow-400"}
-                  `}
-                  style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.75rem", letterSpacing: "0.08em" }}
-                  aria-current={isActive ? "page" : undefined}
-                >
-                  {label}
-                </a>
+                {isExternal ? (
+                  <Link
+                    href={href}
+                    className={`
+                      relative px-4 py-1.5 text-sm font-semibold tracking-wide uppercase
+                      transition-colors duration-150 rounded-sm
+                      ${isActive ? "text-black bg-yellow-400" : "text-white hover:text-yellow-400"}
+                    `}
+                    style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.75rem", letterSpacing: "0.08em" }}
+                  >
+                    {label}
+                  </Link>
+                ) : (
+                  <a
+                    href={href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavClick(href);
+                    }}
+                    className={`
+                      relative px-4 py-1.5 text-sm font-semibold tracking-wide uppercase
+                      transition-colors duration-150 rounded-sm
+                      ${isActive ? "text-black bg-yellow-400" : "text-white hover:text-yellow-400"}
+                    `}
+                    style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.75rem", letterSpacing: "0.08em" }}
+                    aria-current={isActive ? "page" : undefined}
+                  >
+                    {label}
+                  </a>
+                )}
               </li>
             );
           })}
         </ul>
+
+        {/* Desktop Auth Buttons */}
+        <div className="hidden md:flex items-center gap-3">
+          <Link
+            href="/auth/login"
+            className="text-sm font-semibold text-white hover:text-yellow-400 transition-colors uppercase tracking-wide"
+            style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.75rem", letterSpacing: "0.08em" }}
+          >
+            Login
+          </Link>
+          <Link
+            href="/auth/signup"
+            className="px-4 py-1.5 text-sm font-semibold text-black bg-yellow-400 hover:bg-yellow-300 rounded-sm transition-colors uppercase tracking-wide"
+            style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.75rem", letterSpacing: "0.08em" }}
+          >
+            Sign Up
+          </Link>
+        </div>
 
         {/* Mobile Hamburger */}
         <button
@@ -127,29 +162,67 @@ export default function Navbar() {
         <ul className="bg-black border-t border-yellow-400/30 px-4 py-3 flex flex-col gap-1">
           {NAV_LINKS.map(({ label, href }) => {
             const isActive = activeLink === href;
+            const isExternal = href.startsWith('/');
             return (
               <li key={href}>
-                <a
-                  href={href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(href);
-                  }}
-                  className={`
-                    flex items-center gap-3 px-3 py-2.5 rounded-sm
-                    text-sm font-semibold uppercase tracking-widest
-                    transition-colors duration-150
-                    ${isActive ? "text-black bg-yellow-400" : "text-white hover:text-yellow-400 hover:bg-white/5"}
-                  `}
-                  style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.72rem", letterSpacing: "0.1em" }}
-                  aria-current={isActive ? "page" : undefined}
-                >
-                  {isActive && <span className="w-1.5 h-1.5 rounded-full bg-black shrink-0" aria-hidden="true" />}
-                  {label}
-                </a>
+                {isExternal ? (
+                  <Link
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className={`
+                      flex items-center gap-3 px-3 py-2.5 rounded-sm
+                      text-sm font-semibold uppercase tracking-widest
+                      transition-colors duration-150
+                      ${isActive ? "text-black bg-yellow-400" : "text-white hover:text-yellow-400 hover:bg-white/5"}
+                    `}
+                    style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.72rem", letterSpacing: "0.1em" }}
+                  >
+                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-black shrink-0" aria-hidden="true" />}
+                    {label}
+                  </Link>
+                ) : (
+                  <a
+                    href={href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavClick(href);
+                    }}
+                    className={`
+                      flex items-center gap-3 px-3 py-2.5 rounded-sm
+                      text-sm font-semibold uppercase tracking-widest
+                      transition-colors duration-150
+                      ${isActive ? "text-black bg-yellow-400" : "text-white hover:text-yellow-400 hover:bg-white/5"}
+                    `}
+                    style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.72rem", letterSpacing: "0.1em" }}
+                    aria-current={isActive ? "page" : undefined}
+                  >
+                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-black shrink-0" aria-hidden="true" />}
+                    {label}
+                  </a>
+                )}
               </li>
             );
           })}
+          <li className="border-t border-white/10 mt-2 pt-2">
+            <Link
+              href="/auth/login"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm font-semibold uppercase tracking-widest text-white hover:text-yellow-400 hover:bg-white/5 transition-colors duration-150"
+              style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.72rem", letterSpacing: "0.1em" }}
+            >
+              Login
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/auth/signup"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm font-semibold uppercase tracking-widest text-black bg-yellow-400 hover:bg-yellow-300 transition-colors duration-150"
+              style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.72rem", letterSpacing: "0.1em" }}
+            >
+              Sign Up
+            </Link>
+          </li>
         </ul>
       </div>
     </header>

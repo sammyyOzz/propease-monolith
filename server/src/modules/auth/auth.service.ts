@@ -3,7 +3,6 @@ import ApiError from '../../utils/api-error';
 import redisService from '../../services/redis.service';
 import { IUser } from '../users/user.types';
 import userRepository from '../users/user.repository';
-import { accountRepository } from '../accounts/account.repository';
 import { omit } from '../../utils/omit';
 
 class AuthService {
@@ -15,16 +14,9 @@ class AuthService {
 
     const user = await userRepository.createUser(userData);
 
-    const account = await accountRepository.create({
-      userId: String(user._id),
-      accountName: `${user.firstName} ${user.lastName}`,
-      balance: 0,
-    });
-
     const { accessToken, refreshToken } = tokenManager.generateTokenPair(
       String(user._id),
       user.email,
-      user.role,
     );
 
     await redisService.setRefreshToken(
@@ -37,14 +29,13 @@ class AuthService {
 
     return {
       user: safeUser,
-      account,
       tokens: { accessToken, refreshToken },
     };
   }
 
   async login(email: string, password: string) {
     const user = await userRepository.findByEmail(email);
-    if (!user || !user.isActive) {
+    if (!user) {
       throw ApiError.unauthorized('Invalid credentials');
     }
 
@@ -56,7 +47,6 @@ class AuthService {
     const { accessToken, refreshToken } = tokenManager.generateTokenPair(
       String(user._id),
       user.email,
-      user.role,
     );
 
     await redisService.setRefreshToken(
@@ -77,7 +67,6 @@ class AuthService {
     const decoded = tokenManager.verifyToken(oldRefreshToken) as {
       userId: string;
       email: string;
-      role: string;
     };
 
     const storedToken = await redisService.getRefreshToken(decoded.userId);
@@ -86,14 +75,13 @@ class AuthService {
     }
 
     const user = await userRepository.findById(decoded.userId);
-    if (!user || !user.isActive) {
-      throw ApiError.unauthorized('User not found or inactive');
+    if (!user) {
+      throw ApiError.unauthorized('User not found');
     }
 
     const { accessToken, refreshToken } = tokenManager.generateTokenPair(
       String(user._id),
       user.email,
-      user.role,
     );
 
     await redisService.setRefreshToken(

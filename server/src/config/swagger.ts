@@ -5,12 +5,12 @@ const options: swaggerJsdoc.Options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'Bank API Documentation',
+      title: 'PropEase API Documentation',
       version: '1.0.0',
-      description: 'A comprehensive banking API for managing accounts, transactions, and users',
+      description: 'A property management API for managing property listings',
       contact: {
         name: 'API Support',
-        email: 'support@bankapi.com',
+        email: 'support@propease.com',
       },
       license: {
         name: 'MIT',
@@ -53,27 +53,14 @@ const options: swaggerJsdoc.Options = {
               type: 'string',
               example: '507f1f77bcf86cd799439011',
             },
-            firstName: {
+            name: {
               type: 'string',
-              example: 'John',
-            },
-            lastName: {
-              type: 'string',
-              example: 'Doe',
+              example: 'John Doe',
             },
             email: {
               type: 'string',
               format: 'email',
               example: 'john.doe@example.com',
-            },
-            role: {
-              type: 'string',
-              enum: ['user', 'admin'],
-              example: 'user',
-            },
-            isActive: {
-              type: 'boolean',
-              example: true,
             },
             createdAt: {
               type: 'string',
@@ -85,82 +72,57 @@ const options: swaggerJsdoc.Options = {
             },
           },
         },
-        Account: {
+        Property: {
           type: 'object',
           properties: {
             _id: {
               type: 'string',
               example: '507f1f77bcf86cd799439011',
             },
-            userId: {
+            title: {
               type: 'string',
-              example: '507f1f77bcf86cd799439011',
-            },
-            accountNumber: {
-              type: 'string',
-              example: 'ACC1234567890',
-            },
-            accountName: {
-              type: 'string',
-              example: 'John Doe',
-            },
-            balance: {
-              type: 'number',
-              example: 5000.0,
-            },
-            currency: {
-              type: 'string',
-              example: 'USD',
-            },
-            status: {
-              type: 'string',
-              enum: ['active', 'suspended', 'closed'],
-              example: 'active',
-            },
-          },
-        },
-        Transaction: {
-          type: 'object',
-          properties: {
-            _id: {
-              type: 'string',
-              example: '507f1f77bcf86cd799439011',
-            },
-            fromAccount: {
-              type: 'string',
-              example: '507f1f77bcf86cd799439011',
-            },
-            toAccount: {
-              type: 'string',
-              example: '507f1f77bcf86cd799439012',
-            },
-            type: {
-              type: 'string',
-              enum: ['transfer', 'deposit', 'withdrawal', 'payment', 'refund'],
-              example: 'transfer',
-            },
-            amount: {
-              type: 'number',
-              example: 100.0,
-            },
-            currency: {
-              type: 'string',
-              example: 'USD',
+              example: 'Modern 3 Bedroom Apartment',
             },
             description: {
               type: 'string',
-              example: 'Payment for services',
+              example: 'A beautiful apartment in the city center with great amenities',
             },
-            status: {
-              type: 'string',
-              enum: ['pending', 'completed', 'failed'],
-              example: 'completed',
+            price: {
+              type: 'number',
+              example: 250000,
             },
-            transactionReference: {
+            location: {
               type: 'string',
-              example: 'TXN1234567890',
+              example: 'New York, NY',
+            },
+            bedrooms: {
+              type: 'integer',
+              example: 3,
+            },
+            bathrooms: {
+              type: 'number',
+              example: 2,
+            },
+            images: {
+              type: 'array',
+              items: {
+                type: 'string',
+              },
+              example: ['https://cloudinary.com/image1.jpg'],
+            },
+            isAvailable: {
+              type: 'boolean',
+              example: true,
+            },
+            owner: {
+              type: 'string',
+              example: '507f1f77bcf86cd799439011',
             },
             createdAt: {
+              type: 'string',
+              format: 'date-time',
+            },
+            updatedAt: {
               type: 'string',
               format: 'date-time',
             },

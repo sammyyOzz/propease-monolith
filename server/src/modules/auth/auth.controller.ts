@@ -11,7 +11,6 @@ class AuthController {
       message: 'User registered successfully',
       data: {
         user: result.user,
-        account: result.account,
         tokens: result.tokens,
       },
     });

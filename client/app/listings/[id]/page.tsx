@@ -1,0 +1,214 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
+import api from '@/lib/api';
+
+interface Property {
+  _id: string;
+  title: string;
+  description: string;
+  price: number;
+  location: string;
+  bedrooms: number;
+  bathrooms: number;
+  images: string[];
+  isAvailable: boolean;
+  owner: {
+    name: string;
+    email: string;
+  };
+  createdAt: string;
+}
+
+export default function ListingDetailPage() {
+  const params = useParams();
+  const id = params.id as string;
+
+  const [property, setProperty] = useState<Property | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [selectedImage, setSelectedImage] = useState(0);
+
+  useEffect(() => {
+    if (!id) return;
+
+    const fetchProperty = async () => {
+      try {
+        setLoading(true);
+        const response = await api.get<{ data: { property: Property } }>(`/v1/properties/${id}`);
+        setProperty(response.data.property);
+      } catch (err: any) {
+        setError(err.message || 'Failed to load property');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProperty();
+  }, [id]);
+
+  return (
+    <div className="min-h-screen bg-black">
+      {/* Header */}
+      <header className="bg-black border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <Link href="/" className="text-xl font-bold text-white">
+              PropEase
+            </Link>
+            <div className="flex items-center gap-4">
+              <Link
+                href="/listings"
+                className="text-white hover:text-yellow-400 transition-colors"
+              >
+                Browse Listings
+              </Link>
+              <Link
+                href="/auth/login"
+                className="text-white hover:text-yellow-400 transition-colors"
+              >
+                Login
+              </Link>
+              <Link
+                href="/auth/signup"
+                className="px-4 py-2 bg-yellow-400 text-black font-medium rounded hover:bg-yellow-300 transition-colors"
+              >
+                Sign Up
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {error && (
+          <div className="mb-6 bg-red-500/10 border border-red-500 text-red-500 px-4 py-3 rounded">
+            {error}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="text-center py-12">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-400"></div>
+            <p className="mt-4 text-gray-400">Loading property...</p>
+          </div>
+        ) : !property ? (
+          <div className="text-center py-12">
+            <p className="text-gray-400 text-lg">Property not found.</p>
+            <Link
+              href="/listings"
+              className="mt-4 inline-block text-yellow-400 hover:text-yellow-300"
+            >
+              Back to listings
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Images */}
+            <div>
+              <div className="relative h-96 bg-gray-800 rounded-lg overflow-hidden mb-4">
+                {property.images.length > 0 ? (
+                  <Image
+                    src={property.images[selectedImage]}
+                    alt={property.title}
+                    fill
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex items-center justify-center h-full text-gray-500">
+                    No image available
+                  </div>
+                )}
+              </div>
+
+              {property.images.length > 1 && (
+                <div className="grid grid-cols-4 gap-2">
+                  {property.images.map((image, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setSelectedImage(index)}
+                      className={`relative h-20 bg-gray-800 rounded overflow-hidden border-2 transition-colors ${
+                        selectedImage === index
+                          ? 'border-yellow-400'
+                          : 'border-transparent hover:border-white/30'
+                      }`}
+                    >
+                      <Image
+                        src={image}
+                        alt={`${property.title} - ${index + 1}`}
+                        fill
+                        className="object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Details */}
+            <div>
+              <div className="flex items-start justify-between mb-4">
+                <div>
+                  <h1 className="text-3xl font-bold text-white mb-2">{property.title}</h1>
+                  <p className="text-gray-400">{property.location}</p>
+                </div>
+                <div className={`px-3 py-1 text-sm font-medium rounded ${
+                  property.isAvailable
+                    ? 'bg-green-500 text-white'
+                    : 'bg-gray-500 text-white'
+                }`}>
+                  {property.isAvailable ? 'Available' : 'Unavailable'}
+                </div>
+              </div>
+
+              <p className="text-3xl font-bold text-yellow-400 mb-6">
+                ${property.price.toLocaleString()}
+              </p>
+
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                <div className="bg-white/5 border border-white/10 rounded-lg p-4">
+                  <p className="text-gray-400 text-sm">Bedrooms</p>
+                  <p className="text-2xl font-semibold text-white">{property.bedrooms}</p>
+                </div>
+                <div className="bg-white/5 border border-white/10 rounded-lg p-4">
+                  <p className="text-gray-400 text-sm">Bathrooms</p>
+                  <p className="text-2xl font-semibold text-white">{property.bathrooms}</p>
+                </div>
+              </div>
+
+              <div className="bg-white/5 border border-white/10 rounded-lg p-6 mb-6">
+                <h2 className="text-lg font-semibold text-white mb-3">Description</h2>
+                <p className="text-gray-300 whitespace-pre-wrap">{property.description}</p>
+              </div>
+
+              <div className="bg-white/5 border border-white/10 rounded-lg p-6">
+                <h2 className="text-lg font-semibold text-white mb-3">Contact Owner</h2>
+                <p className="text-gray-300">
+                  <span className="text-gray-400">Name:</span> {property.owner.name}
+                </p>
+                <p className="text-gray-300">
+                  <span className="text-gray-400">Email:</span> {property.owner.email}
+                </p>
+              </div>
+
+              <div className="mt-6">
+                <Link
+                  href="/listings"
+                  className="inline-flex items-center text-yellow-400 hover:text-yellow-300"
+                >
+                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                  </svg>
+                  Back to listings
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
