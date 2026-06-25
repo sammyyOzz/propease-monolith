@@ -1,14 +1,14 @@
-import About from "@/components/about";
-import ChooseUs from "@/components/choose-us";
-import Contact from "@/components/contact";
-import CoreValues from "@/components/core-values";
-import Hero from "@/components/hero";
-import Mission from "@/components/mission";
+import About from "@/components/home-sections/about";
+import ChooseUs from "@/components/home-sections/choose-us";
+import Contact from "@/components/home-sections/contact";
+import CoreValues from "@/components/home-sections/core-values";
+import Hero from "@/components/home-sections/hero";
+import Mission from "@/components/home-sections/mission";
 import Navbar from "@/components/navbar";
-import Services from "@/components/services";
-import ThankYou from "@/components/thank-you";
-import Vision from "@/components/vision";
-import Reveal from "@/components/reveal";
+import Services from "@/components/home-sections/services";
+import ThankYou from "@/components/home-sections/thank-you";
+import Vision from "@/components/home-sections/vision";
+import Reveal from "@/components/home-sections/reveal";
 
 export default function Home() {
   return (
