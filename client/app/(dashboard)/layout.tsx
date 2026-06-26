@@ -78,7 +78,9 @@ export default function DashboardLayout({
         <div className="h-18 bg-black border-b border-white/10">
 
         </div>
-        {children}
+        <div className="bg-[#0A0A0A] min-h-screen">
+          {children}
+        </div>
       </main>
     </div>
   );
