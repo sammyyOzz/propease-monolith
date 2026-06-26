@@ -20,7 +20,7 @@ export default function DashboardPage() {
   return (
     <div className="">
       <main className="px-4 sm:px-6 lg:px-8 py-8">
-        <p className="font-bold text-2xl mb-6">
+        <p className="font-bold text-2xl mb-6 text-white">
           Hello, {user?.firstName} {user?.lastName}!
         </p>
         <ListProperties />

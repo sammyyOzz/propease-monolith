@@ -1,60 +1,109 @@
+"use client";
+
 import { Property } from "@/types/property";
 import Image from "next/image";
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 function PropertyCard({
   property,
   onEdit,
-  onDelete
+  onDelete,
 }: {
   property: Property;
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const handleConfirmDelete = () => {
+    setIsDialogOpen(false);
+    onDelete();
+  };
+
   return (
-    <div className="bg-white/5 border border-white/10 rounded-lg overflow-hidden hover:border-yellow-400/50 transition-colors">
-      <div className="relative h-48 bg-gray-800">
-        {property.images.length > 0 ? (
-          <Image
-            src={property.images[0]}
-            alt={property.title}
-            fill
-            className="object-cover"
-          />
-        ) : (
-          <div className="flex items-center justify-center h-full text-gray-500">
-            No image
+    <>
+      <div className="bg-white/5 border border-white/10 rounded-lg overflow-hidden hover:border-yellow-400/50 transition-colors">
+        <div className="relative h-48 bg-gray-800">
+          {property.images.length > 0 ? (
+            <Image
+              src={property.images[0]}
+              alt={property.title}
+              fill
+              className="object-cover"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full text-gray-500">
+              No image
+            </div>
+          )}
+          <div
+            className={`absolute top-2 right-2 px-2 py-1 text-xs font-medium rounded ${
+              property.isAvailable
+                ? "bg-green-500 text-white"
+                : "bg-gray-500 text-white"
+            }`}
+          >
+            {property.isAvailable ? "Available" : "Unavailable"}
           </div>
-        )}
-        <div className={`absolute top-2 right-2 px-2 py-1 text-xs font-medium rounded ${
-          property.isAvailable ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'
-        }`}>
-          {property.isAvailable ? 'Available' : 'Unavailable'}
+        </div>
+        <div className="p-4">
+          <h3 className="text-lg font-semibold text-white mb-1">
+            {property.title}
+          </h3>
+          <p className="text-yellow-400 font-bold mb-2">
+            ${property.price.toLocaleString()}
+          </p>
+          <p className="text-gray-400 text-sm mb-3">{property.location}</p>
+          <div className="flex items-center gap-4 text-sm text-gray-400 mb-4">
+            <span>{property.bedrooms} beds</span>
+            <span>{property.bathrooms} baths</span>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setIsDialogOpen(true)}
+              className="flex-1 px-3 py-2 border border-red-500 text-red-500 text-sm font-medium rounded hover:bg-red-500/10 transition-colors"
+            >
+              Delete
+            </button>
+            <button
+              onClick={onEdit}
+              className="flex-1 px-3 py-2 bg-yellow-400 text-black text-sm font-medium rounded hover:bg-yellow-300 transition-colors"
+            >
+              Edit
+            </button>
+          </div>
         </div>
       </div>
-      <div className="p-4">
-        <h3 className="text-lg font-semibold text-white mb-1">{property.title}</h3>
-        <p className="text-yellow-400 font-bold mb-2">${property.price.toLocaleString()}</p>
-        <p className="text-gray-400 text-sm mb-3">{property.location}</p>
-        <div className="flex items-center gap-4 text-sm text-gray-400 mb-4">
-          <span>{property.bedrooms} beds</span>
-          <span>{property.bathrooms} baths</span>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={onEdit}
-            className="flex-1 px-3 py-2 bg-yellow-400 text-black text-sm font-medium rounded hover:bg-yellow-300 transition-colors"
-          >
-            Edit
-          </button>
-          <button
-            onClick={onDelete}
-            className="flex-1 px-3 py-2 border border-red-500 text-red-500 text-sm font-medium rounded hover:bg-red-500/10 transition-colors"
-          >
-            Delete
-          </button>
-        </div>
-      </div>
-    </div>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Property</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete &quot;{property.title}&quot;? This
+              action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" className="w-1/2" onClick={() => setIsDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" className="w-1/2" onClick={handleConfirmDelete}>
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 

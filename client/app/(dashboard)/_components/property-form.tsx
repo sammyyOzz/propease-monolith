@@ -182,18 +182,18 @@ function PropertyForm({
 
             <div className="flex gap-4 pt-4">
               <button
-                type="submit"
-                disabled={loading}
-                className="flex-1 py-3 px-4 bg-yellow-400 text-black font-semibold rounded hover:bg-yellow-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                {loading ? 'Saving...' : (property ? 'Update Property' : 'Create Property')}
-              </button>
-              <button
                 type="button"
                 onClick={onCancel}
                 className="flex-1 py-3 px-4 border border-white/20 text-white rounded hover:bg-white/5 transition-colors"
               >
                 Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex-1 py-3 px-4 bg-yellow-400 text-black font-semibold rounded hover:bg-yellow-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {loading ? 'Saving...' : (property ? 'Update Property' : 'Create Property')}
               </button>
             </div>
           </form>

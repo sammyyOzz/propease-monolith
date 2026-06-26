@@ -8,6 +8,7 @@ import PropertyForm from "./property-form";
 import { useAuth } from "@/lib/auth";
 import RenderIf from "@/components/render-if";
 import { House } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 function ListProperties() {
   const router = useRouter();
@@ -52,10 +53,6 @@ function ListProperties() {
   }, [user?._id]);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this property?")) {
-      return;
-    }
-
     try {
       await api.del(`/v1/properties/${id}`);
       fetchProperties(page);
@@ -75,20 +72,19 @@ function ListProperties() {
     fetchProperties(page);
   };
 
+  const handleAddPropertyClick = () => {
+    setEditingProperty(null);
+    setShowForm(true);
+  }
+
   return (
     <div className="bg-black rounded-lg px-8 py-6">
       <div className="flex justify-between items-center mb-4">
-        <p className="capitalize font-bold">your properties</p>
+        <p className="capitalize font-bold text-white">your properties</p>
         <RenderIf condition={properties.length > 0}>
-          <button
-            onClick={() => {
-              setEditingProperty(null);
-              setShowForm(true);
-            }}
-            className="px-6 py-3 bg-yellow-400 text-black font-medium rounded hover:bg-yellow-300 transition-colors capitalize"
-          >
+          <Button className="text-lg" size="xl" onClick={handleAddPropertyClick}>
             add new property
-          </button>
+          </Button>
         </RenderIf>
       </div>
       <div className="border border-dashed border-white/20 p-6">
@@ -128,18 +124,12 @@ function ListProperties() {
                 className="bg-yellow-400 text-black p-2 rounded-full"
               />
             </div>
-            <p className="text-gray-400 text-lg">
+            <p className="text-gray-400 text-lg mb-6">
               You haven&apos;t listed any properties yet.
             </p>
-            <button
-              onClick={() => {
-                setEditingProperty(null);
-                setShowForm(true);
-              }}
-              className="mt-4 px-6 py-3 bg-yellow-400 text-black font-medium rounded hover:bg-yellow-300 transition-colors"
-            >
-              Add Your First Property
-            </button>
+            <Button className="text-lg" size="xl" onClick={handleAddPropertyClick}>
+              add your first property
+            </Button>
           </div>
         ) : (
           <>
