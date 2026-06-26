@@ -6,28 +6,74 @@ cloudinary.config({
   cloud_name: config.cloudinary.cloudName,
   api_key: config.cloudinary.apiKey,
   api_secret: config.cloudinary.apiSecret,
+  timeout: 10000, // 10 second timeout
 });
 
+logger.info(`Cloudinary configured with cloud_name: ${config.cloudinary.cloudName}, api_key: ${config.cloudinary.apiKey ? '***' + config.cloudinary.apiKey.slice(-4) : 'missing'}`);
+
 class CloudinaryService {
-  async uploadImages(files: Express.Multer.File[]): Promise<string[]> {
-    const uploadPromises = files.map(async (file) => {
+  /**
+   * Extract public_id from Cloudinary URL
+   * URL format: https://res.cloudinary.com/<cloud_name>/<resource_type>/<type>/v<version>/<folder>/public_id.<ext>
+   * We need to extract: folder/public_id (without extension)
+   */
+  private extractPublicId(url: string): string | null {
+    try {
+      const urlObj = new URL(url);
+      const pathname = urlObj.pathname;
+
+      // Split path and remove empty strings
+      const parts = pathname.split('/').filter(Boolean);
+
+      // Cloudinary URL structure: /cloud_name/resource_type/type/vVERSION/folder/public_id.ext
+      // We need to skip cloud_name (0), resource_type (1), type (2), and version (3)
+      if (parts.length < 5) {
+        return null;
+      }
+
+      // Skip first 4 parts: cloud_name, resource_type, type, version
+      // Handle optional version (starts with 'v' followed by digits)
+      let startIndex = 3;
+      if (parts[3] && /^v\d+$/.test(parts[3])) {
+        startIndex = 4;
+      }
+
+      // Extract public_id with folder
+      const publicIdWithExt = parts.slice(startIndex).join('/');
+      // Remove file extension
+      const lastDotIndex = publicIdWithExt.lastIndexOf('.');
+      const publicId = lastDotIndex > 0 ? publicIdWithExt.slice(0, lastDotIndex) : publicIdWithExt;
+
+      return publicId;
+    } catch (error) {
+      logger.error('Failed to extract public_id from URL:', error);
+      return null;
+    }
+  }
+
+  async deleteImages(urls: string[]): Promise<void> {
+    logger.info(`Attempting to delete ${urls.length} images from Cloudinary`);
+
+    const deletePromises = urls.map(async (url) => {
+      const publicId = this.extractPublicId(url);
+
+      logger.info(`Extracted public_id "${publicId}" from URL: ${url}`);
+
+      if (!publicId) {
+        logger.warn(`Could not extract public_id from URL: ${url}`);
+        return;
+      }
+
       try {
-        const base64String = file.buffer.toString('base64');
-        const dataUri = `data:${file.mimetype};base64,${base64String}`;
-
-        const result = await cloudinary.uploader.upload(dataUri, {
-          folder: 'properties',
-          resource_type: 'image',
-        });
-
-        return result.secure_url;
+        const result = await cloudinary.uploader.destroy(publicId);
+        logger.info(`Cloudinary destroy result for ${publicId}:`, result);
       } catch (error) {
-        logger.error('Cloudinary upload error:', error);
-        throw new Error(`Failed to upload image: ${file.originalname}`);
+        logger.error(`Failed to delete image from Cloudinary: ${publicId}`, error);
+        // Don't throw - deletion failure shouldn't block the update
       }
     });
 
-    return await Promise.all(uploadPromises);
+    await Promise.all(deletePromises);
   }
 }
 

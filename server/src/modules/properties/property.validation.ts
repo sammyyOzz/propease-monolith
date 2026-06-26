@@ -8,6 +8,7 @@ export const createPropertySchema: ObjectSchema = Joi.object({
   bedrooms: Joi.number().integer().min(0).required(),
   bathrooms: Joi.number().min(0).required(),
   isAvailable: Joi.boolean().optional(),
+  images: Joi.array().items(Joi.string().uri()).optional(),
 });
 
 export const updatePropertySchema: ObjectSchema = Joi.object({
@@ -18,6 +19,8 @@ export const updatePropertySchema: ObjectSchema = Joi.object({
   bedrooms: Joi.number().integer().min(0).optional(),
   bathrooms: Joi.number().min(0).optional(),
   isAvailable: Joi.boolean().optional(),
+  images: Joi.array().items(Joi.string().uri()).optional(),
+  removedImages: Joi.array().items(Joi.string().uri()).optional(),
 });
 
 export const propertyQuerySchema: ObjectSchema = Joi.object({

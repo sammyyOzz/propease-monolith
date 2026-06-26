@@ -5,23 +5,16 @@ import { IPaginationParams } from '../../types/pagination.types';
 import { PaginationHelper } from '../../utils/pagination';
 import ApiError from '../../utils/api-error';
 import cloudinaryService from '../../services/cloudinary.service';
+import logger from '../../utils/logger';
 
 class PropertyService {
   async createProperty(
     ownerId: string,
     propertyData: Partial<IProperty>,
-    images?: Express.Multer.File[],
   ) {
-    let imageUrls: string[] = [];
-
-    if (images && images.length > 0) {
-      imageUrls = await cloudinaryService.uploadImages(images);
-    }
-
     const property = await propertyRepository.create({
       ...propertyData,
       owner: new mongoose.Types.ObjectId(ownerId),
-      images: imageUrls,
     });
 
     return property;
@@ -65,25 +58,35 @@ class PropertyService {
   async updateProperty(
     id: string,
     ownerId: string,
-    propertyData: Partial<IProperty>,
-    images?: Express.Multer.File[],
+    propertyData: Partial<IProperty> & { removedImages?: string[] },
   ) {
+    logger.info(`Update property called with removedImages:`, propertyData.removedImages);
+
     const existingProperty = await propertyRepository.findByIdAndOwner(id, ownerId);
 
     if (!existingProperty) {
       throw ApiError.notFound('Property not found or you do not have permission to update it');
     }
 
-    let imageUrls = existingProperty.images;
+    const { removedImages, ...restData } = propertyData;
 
-    if (images && images.length > 0) {
-      imageUrls = await cloudinaryService.uploadImages(images);
+    // Delete removed images from Cloudinary
+    if (removedImages && removedImages.length > 0) {
+      logger.info(`Deleting ${removedImages.length} removed images from Cloudinary`);
+      await cloudinaryService.deleteImages(removedImages);
+    } else {
+      logger.info('No removedImages to delete');
     }
 
-    const updatedProperty = await propertyRepository.update(id, ownerId, {
-      ...propertyData,
-      images: imageUrls,
-    });
+    // If new images are provided and no removedImages specified (backward compat),
+    // delete all old images from Cloudinary
+    if (propertyData.images && propertyData.images.length > 0 &&
+        existingProperty.images.length > 0 &&
+        (!removedImages || removedImages.length === 0)) {
+      await cloudinaryService.deleteImages(existingProperty.images);
+    }
+
+    const updatedProperty = await propertyRepository.update(id, ownerId, restData);
 
     return updatedProperty;
   }

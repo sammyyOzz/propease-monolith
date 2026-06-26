@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -34,6 +34,31 @@ export default function ListingDetailPage() {
   const [selectedImage, setSelectedImage] = useState(0);
 
   const { user } = useAuth();
+
+  const goToPrevious = useCallback(() => {
+    if (!property || property.images.length <= 1) return;
+    setSelectedImage((prev) => (prev === 0 ? property.images.length - 1 : prev - 1));
+  }, [property]);
+
+  const goToNext = useCallback(() => {
+    if (!property || property.images.length <= 1) return;
+    setSelectedImage((prev) => (prev === property.images.length - 1 ? 0 : prev + 1));
+  }, [property]);
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!property || property.images.length <= 1) return;
+      if (e.key === 'ArrowLeft') {
+        goToPrevious();
+      } else if (e.key === 'ArrowRight') {
+        goToNext();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [goToPrevious, goToNext, property]);
 
   useEffect(() => {
     if (!id) return;
@@ -123,14 +148,66 @@ export default function ListingDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Images */}
             <div>
-              <div className="relative h-96 bg-gray-800 rounded-lg overflow-hidden mb-4">
+              {/* Main Image Gallery */}
+              <div
+                className="relative h-96 bg-gray-800 rounded-lg overflow-hidden mb-4 group"
+                onTouchStart={(e) => {
+                  const touch = e.touches[0];
+                  (e.currentTarget as HTMLDivElement).dataset.touchStartX = touch.clientX.toString();
+                }}
+                onTouchEnd={(e) => {
+                  const touchStartX = parseFloat((e.currentTarget as HTMLDivElement).dataset.touchStartX || '0');
+                  const touchEndX = e.changedTouches[0].clientX;
+                  const diff = touchStartX - touchEndX;
+
+                  // Swipe threshold of 50px
+                  if (Math.abs(diff) > 50) {
+                    if (diff > 0) {
+                      goToNext();
+                    } else {
+                      goToPrevious();
+                    }
+                  }
+                }}
+              >
                 {property.images.length > 0 ? (
-                  <Image
-                    src={property.images[selectedImage]}
-                    alt={property.title}
-                    fill
-                    className="object-cover"
-                  />
+                  <>
+                    <Image
+                      src={property.images[selectedImage]}
+                      alt={property.title}
+                      fill
+                      className="object-cover transition-opacity duration-300"
+                    />
+
+                    {/* Image Counter */}
+                    <div className="absolute bottom-4 right-4 px-3 py-1 bg-black/60 text-white text-sm font-medium rounded">
+                      {selectedImage + 1} / {property.images.length}
+                    </div>
+
+                    {/* Navigation Arrows - only show if more than one image */}
+                    {property.images.length > 1 && (
+                      <>
+                        <button
+                          onClick={goToPrevious}
+                          className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+                          aria-label="Previous image"
+                        >
+                          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                          </svg>
+                        </button>
+                        <button
+                          onClick={goToNext}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+                          aria-label="Next image"
+                        >
+                          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                          </svg>
+                        </button>
+                      </>
+                    )}
+                  </>
                 ) : (
                   <div className="flex items-center justify-center h-full text-gray-500">
                     No image available
@@ -138,15 +215,16 @@ export default function ListingDetailPage() {
                 )}
               </div>
 
+              {/* Thumbnail Strip */}
               {property.images.length > 1 && (
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2">
                   {property.images.map((image, index) => (
                     <button
                       key={index}
                       onClick={() => setSelectedImage(index)}
-                      className={`relative h-20 bg-gray-800 rounded overflow-hidden border-2 transition-colors ${
+                      className={`relative h-20 bg-gray-800 rounded overflow-hidden border-2 transition-all duration-200 ${
                         selectedImage === index
-                          ? 'border-yellow-400'
+                          ? 'border-yellow-400 ring-2 ring-yellow-400/30'
                           : 'border-transparent hover:border-white/30'
                       }`}
                     >

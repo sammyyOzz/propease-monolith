@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import multer from 'multer';
 import { authenticate } from '../../middleware/auth.middleware';
 import { validate } from '../../middleware/validation.middleware';
 import { propertyController } from './property.controller';
@@ -10,9 +9,6 @@ import {
 } from './property.validation';
 
 const router = Router();
-
-// Configure multer for memory storage
-const upload = multer({ storage: multer.memoryStorage() });
 
 /**
  * @swagger
@@ -177,7 +173,7 @@ router.get('/:id', propertyController.getPropertyById);
  *     requestBody:
  *       required: true
  *       content:
- *         multipart/form-data:
+ *         application/json:
  *           schema:
  *             type: object
  *             required:
@@ -206,7 +202,7 @@ router.get('/:id', propertyController.getPropertyById);
  *                 type: array
  *                 items:
  *                   type: string
- *                   format: binary
+ *                 description: Array of Cloudinary image URLs
  *     responses:
  *       201:
  *         description: Property created successfully
@@ -218,7 +214,6 @@ router.get('/:id', propertyController.getPropertyById);
 router.post(
   '/',
   authenticate,
-  upload.array('images', 10),
   validate(createPropertySchema),
   propertyController.createProperty,
 );
@@ -239,7 +234,7 @@ router.post(
  *           type: string
  *     requestBody:
  *       content:
- *         multipart/form-data:
+ *         application/json:
  *           schema:
  *             type: object
  *             properties:
@@ -261,7 +256,7 @@ router.post(
  *                 type: array
  *                 items:
  *                   type: string
- *                   format: binary
+ *                 description: Array of Cloudinary image URLs (replaces existing images)
  *     responses:
  *       200:
  *         description: Property updated successfully
@@ -277,7 +272,6 @@ router.post(
 router.put(
   '/:id',
   authenticate,
-  upload.array('images', 10),
   validate(updatePropertySchema),
   propertyController.updateProperty,
 );

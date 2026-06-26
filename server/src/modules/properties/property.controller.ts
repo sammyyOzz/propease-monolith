@@ -5,9 +5,8 @@ import propertyService from './property.service';
 class PropertyController {
   createProperty = asyncHandler(async (req: Request, res: Response) => {
     const userId = req.user!.userId;
-    const files = req.files as Express.Multer.File[] | undefined;
 
-    const property = await propertyService.createProperty(userId, req.body, files);
+    const property = await propertyService.createProperty(userId, req.body);
 
     res.status(201).json({
       success: true,
@@ -63,9 +62,8 @@ class PropertyController {
   updateProperty = asyncHandler(async (req: Request, res: Response) => {
     const userId = req.user!.userId;
     const { id } = req.params;
-    const files = req.files as Express.Multer.File[] | undefined;
 
-    const property = await propertyService.updateProperty(id, userId, req.body, files);
+    const property = await propertyService.updateProperty(id, userId, req.body);
 
     res.status(200).json({
       success: true,
