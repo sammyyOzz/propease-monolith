@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import api from '@/lib/api';
+import { urlBuilder } from '@/lib/query-builder';
 import { useAuth } from '@/lib/auth';
 
 interface Property {
@@ -60,7 +61,7 @@ export default function ListingsPage() {
       if (bedrooms) params.append('bedrooms', bedrooms);
       if (bathrooms) params.append('bathrooms', bathrooms);
 
-      const response = await api.get<PaginatedResponse<Property>>(`/v1/properties?${params}`);
+      const response = await api.get<PaginatedResponse<Property>>(urlBuilder.properties.list(Object.fromEntries(params)));
       setProperties(response.data.data);
       setTotalPages(response.pagination?.pages);
       setPage(response.pagination?.page);

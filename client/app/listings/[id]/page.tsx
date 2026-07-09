@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import api from '@/lib/api';
+import { urlBuilder } from '@/lib/query-builder';
 import { useAuth } from '@/lib/auth';
 
 interface Property {
@@ -66,7 +67,7 @@ export default function ListingDetailPage() {
     const fetchProperty = async () => {
       try {
         setLoading(true);
-        const response = await api.get<{ data: { property: Property } }>(`/v1/properties/${id}`);
+        const response = await api.get<{ data: { property: Property } }>(urlBuilder.properties.get(id));
         setProperty(response.data.property);
       } catch (err: any) {
         setError(err.message || 'Failed to load property');

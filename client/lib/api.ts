@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
 interface RequestOptions extends RequestInit {
   body?: any;
@@ -22,7 +22,7 @@ async function refreshAccessToken(): Promise<string | null> {
       return null;
     }
 
-    const response = await fetch(`${API_URL}/v1/auth/refresh`, {
+    const response = await fetch(`${API_URL}/auth/refresh`, {
       method: 'POST',
       credentials: 'include',
       headers: {

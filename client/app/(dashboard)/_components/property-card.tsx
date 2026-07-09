@@ -3,6 +3,7 @@
 import { Property } from "@/types/property";
 import Image from "next/image";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Dialog,
   DialogContent,
@@ -19,14 +20,19 @@ function PropertyCard({
   onDelete,
 }: {
   property: Property;
-  onEdit: () => void;
+  onEdit?: () => void;
   onDelete: () => void;
 }) {
+  const router = useRouter();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const handleConfirmDelete = () => {
     setIsDialogOpen(false);
     onDelete();
+  };
+
+  const handleManage = () => {
+    router.push(`/properties/${property._id}`);
   };
 
   return (
@@ -75,10 +81,10 @@ function PropertyCard({
               Delete
             </button>
             <button
-              onClick={onEdit}
+              onClick={handleManage}
               className="flex-1 px-3 py-2 bg-yellow-400 text-black text-sm font-medium rounded hover:bg-yellow-300 transition-colors"
             >
-              Edit
+              Manage
             </button>
           </div>
         </div>

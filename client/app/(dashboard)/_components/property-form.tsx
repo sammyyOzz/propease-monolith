@@ -1,4 +1,5 @@
 import api from "@/lib/api";
+import { urlBuilder } from "@/lib/query-builder";
 import { Property } from "@/types/property";
 import { useState, useRef, useCallback, useEffect } from "react";
 
@@ -366,9 +367,9 @@ function PropertyForm({
       };
 
       if (property) {
-        await api.put(`/v1/properties/${property._id}`, payload);
+        await api.put(urlBuilder.properties.update(property._id), payload);
       } else {
-        await api.post('/v1/properties', payload);
+        await api.post(urlBuilder.properties.create(), payload);
       }
 
       onSuccess();

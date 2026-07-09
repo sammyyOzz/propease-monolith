@@ -1,0 +1,52 @@
+import Unit from './unit.model';
+import { IUnit, IUnitDocument, IUnitFilters } from './unit.types';
+import { FilterQuery } from 'mongoose';
+
+class UnitRepository {
+  async create(data: Partial<IUnit>): Promise<IUnitDocument> {
+    return await Unit.create(data);
+  }
+
+  async findById(id: string): Promise<IUnitDocument | null> {
+    return await Unit.findById(id).populate('property', 'title owner');
+  }
+
+  async findByIdAndProperty(id: string, propertyId: string): Promise<IUnitDocument | null> {
+    return await Unit.findOne({ _id: id, property: propertyId });
+  }
+
+  async findAll(filter: FilterQuery<IUnit> = {}): Promise<IUnitDocument[]> {
+    return await Unit.find(filter)
+      .populate('property', 'title owner')
+      .sort({ createdAt: -1 })
+      .exec();
+  }
+
+  async update(id: string, data: Partial<IUnit>): Promise<IUnitDocument | null> {
+    return await Unit.findByIdAndUpdate(id, { $set: data }, { new: true }).populate(
+      'property',
+      'title owner'
+    );
+  }
+
+  async delete(id: string): Promise<IUnitDocument | null> {
+    return await Unit.findByIdAndDelete(id);
+  }
+
+  buildFilter(filters: IUnitFilters): FilterQuery<IUnit> {
+    const filter: FilterQuery<IUnit> = {};
+
+    if (filters.propertyId) {
+      filter.property = filters.propertyId;
+    }
+
+    if (filters.status) {
+      filter.status = filters.status;
+    }
+
+    return filter;
+  }
+}
+
+export const unitRepository = new UnitRepository();
+export default unitRepository;

@@ -1,4 +1,5 @@
 import api from "@/lib/api";
+import { urlBuilder } from "@/lib/query-builder";
 import { PaginatedResponse } from "@/types/api-response";
 import { Property } from "@/types/property";
 import { useRouter } from "next/navigation";
@@ -28,7 +29,7 @@ function ListProperties() {
       try {
         setLoading(true);
         const response = await api.get<PaginatedResponse<Property>>(
-          `/v1/properties/mine?page=${currentPage}&limit=10`,
+          urlBuilder.properties.mine({ page: currentPage, limit: 10 }),
         );
         setProperties(response.data?.data);
         setTotalPages(response.pagination?.pages);
@@ -54,7 +55,7 @@ function ListProperties() {
 
   const handleDelete = async (id: string) => {
     try {
-      await api.del(`/v1/properties/${id}`);
+      await api.del(urlBuilder.properties.delete(id));
       fetchProperties(page);
     } catch (err: any) {
       setError(err.message || "Failed to delete property");

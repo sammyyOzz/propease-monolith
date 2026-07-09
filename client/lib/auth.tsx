@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import api from './api';
+import { urlBuilder } from './query-builder';
 
 interface User {
   _id: string;
@@ -56,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(true);
 
       const response = await api.get<{ success: boolean; data: { user: User; } }>(
-        '/v1/auth/me',
+        urlBuilder.auth.me(),
       );
 
       setUser(response.data.user);
@@ -71,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     try {
       const response = await api.post<{ success: boolean; data: { user: User; tokens: AuthTokens } }>(
-        '/v1/auth/login',
+        urlBuilder.auth.login(),
         { email, password }
       );
 
@@ -89,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signup = async (firstName: string, lastName: string, email: string, password: string) => {
     try {
       const response = await api.post<{ success: boolean; data: { user: User; tokens: AuthTokens } }>(
-        '/v1/auth/signup',
+        urlBuilder.auth.signup(),
         { firstName, lastName, email, password }
       );
 
@@ -105,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     try {
-      await api.post('/v1/auth/logout', {});
+      await api.post(urlBuilder.auth.logout(), {});
     } catch {
       // Ignore error, still clear local state
     } finally {
