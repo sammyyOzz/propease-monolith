@@ -18,20 +18,47 @@ const propertySchema = new Schema<IPropertyDocument>(
       required: true,
       min: 0,
     },
-    location: {
+    propertyType: {
+      type: String,
+      enum: ['duplex', 'shortlet', 'warehouse', 'high-rise-building', 'penthouse', 'estate'],
+      required: true,
+    },
+    category: {
+      type: String,
+      enum: ['for-rent', 'for-sale', 'company-owned', 'third-party'],
+      required: true,
+    },
+    country: {
+      type: String,
+      required: true,
+      default: 'Nigeria',
+    },
+    state: {
       type: String,
       required: true,
       trim: true,
     },
-    bedrooms: {
+    lga: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    size: {
       type: Number,
       required: true,
       min: 0,
     },
-    bathrooms: {
+    totalUnits: {
       type: Number,
-      required: true,
       min: 0,
+    },
+    occupiedUnits: {
+      type: Number,
+      min: 0,
+    },
+    amenities: {
+      type: [String],
+      default: [],
     },
     images: {
       type: [String],

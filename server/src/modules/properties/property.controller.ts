@@ -33,11 +33,12 @@ class PropertyController {
     const limit = parseInt(req.query.limit as string) || 10;
 
     const filters = {
-      location: req.query.location as string | undefined,
       minPrice: req.query.minPrice ? parseFloat(req.query.minPrice as string) : undefined,
       maxPrice: req.query.maxPrice ? parseFloat(req.query.maxPrice as string) : undefined,
-      bedrooms: req.query.bedrooms ? parseInt(req.query.bedrooms as string) : undefined,
-      bathrooms: req.query.bathrooms ? parseFloat(req.query.bathrooms as string) : undefined,
+      propertyType: req.query.propertyType as string | undefined,
+      category: req.query.category as string | undefined,
+      state: req.query.state as string | undefined,
+      lga: req.query.lga as string | undefined,
     };
 
     const result = await propertyService.getPublicProperties(filters, { page, limit });

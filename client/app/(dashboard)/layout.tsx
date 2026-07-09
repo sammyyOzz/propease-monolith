@@ -30,7 +30,7 @@ export default function DashboardLayout({
       <aside className="fixed left-0 top-0 h-screen w-64 bg-black border-r border-white/10 flex flex-col">
         {/* Logo */}
         <div className="p-6">
-          <Link href="/dashboard" className="text-xl font-bold text-yellow-400">
+          <Link href="/" className="text-xl font-bold text-yellow-400">
             <Image src="/logo.png" alt="propease logo" width={150} height={50} />
           </Link>
         </div>

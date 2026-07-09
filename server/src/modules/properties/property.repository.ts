@@ -52,10 +52,6 @@ class PropertyRepository {
   buildFilter(filters: IPropertyFilters): FilterQuery<IProperty> {
     const filter: FilterQuery<IProperty> = {};
 
-    if (filters.location) {
-      filter.location = { $regex: filters.location, $options: 'i' };
-    }
-
     if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
       filter.price = {};
       if (filters.minPrice !== undefined) {
@@ -66,12 +62,20 @@ class PropertyRepository {
       }
     }
 
-    if (filters.bedrooms !== undefined) {
-      filter.bedrooms = { $gte: filters.bedrooms };
+    if (filters.propertyType) {
+      filter.propertyType = filters.propertyType;
     }
 
-    if (filters.bathrooms !== undefined) {
-      filter.bathrooms = { $gte: filters.bathrooms };
+    if (filters.category) {
+      filter.category = filters.category;
+    }
+
+    if (filters.state) {
+      filter.state = { $regex: filters.state, $options: 'i' };
+    }
+
+    if (filters.lga) {
+      filter.lga = { $regex: filters.lga, $options: 'i' };
     }
 
     if (filters.isAvailable !== undefined) {

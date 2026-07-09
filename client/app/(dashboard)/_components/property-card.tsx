@@ -62,10 +62,10 @@ function PropertyCard({
           <p className="text-yellow-400 font-bold mb-2">
             ${property.price.toLocaleString()}
           </p>
-          <p className="text-gray-400 text-sm mb-3">{property.location}</p>
+          <p className="text-gray-400 text-sm mb-3">{property.state}, {property.lga}</p>
           <div className="flex items-center gap-4 text-sm text-gray-400 mb-4">
-            <span>{property.bedrooms} beds</span>
-            <span>{property.bathrooms} baths</span>
+            <span className="capitalize">{property?.propertyType?.replace(/-/g, ' ')}</span>
+            <span>{property.size} sqm</span>
           </div>
           <div className="flex gap-2">
             <button
