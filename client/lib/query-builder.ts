@@ -54,6 +54,10 @@ export const urlBuilder = {
       const queryString = query ? createQueryString(query) : '';
       return `/units${queryString}`;
     },
+    vacant(query?: { propertyId?: string }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/units/vacant${queryString}`;
+    },
     create(): string {
       return '/units';
     },
@@ -65,6 +69,25 @@ export const urlBuilder = {
     },
     delete(id: string): string {
       return `/units/${id}`;
+    },
+  },
+
+  // Tenants endpoints
+  tenants: {
+    list(): string {
+      return '/tenants';
+    },
+    create(): string {
+      return '/tenants';
+    },
+    get(id: string): string {
+      return `/tenants/${id}`;
+    },
+    update(id: string): string {
+      return `/tenants/${id}`;
+    },
+    delete(id: string): string {
+      return `/tenants/${id}`;
     },
   },
 };

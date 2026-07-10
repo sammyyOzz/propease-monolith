@@ -1,7 +1,295 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
+import api from '@/lib/api';
+import { urlBuilder } from '@/lib/query-builder';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+
+interface Tenant {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  leaseStartDate: string;
+  leaseEndDate: string;
+  moveInDate: string;
+  property: {
+    _id: string;
+    title: string;
+  };
+  unit: {
+    _id: string;
+    name: string;
+  };
+}
+
 export default function TenantsPage() {
+  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [tenantToDelete, setTenantToDelete] = useState<Tenant | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const fetchTenants = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get<{ success: boolean; data: { tenants: Tenant[] } }>(
+        urlBuilder.tenants.list()
+      );
+      setTenants(response.data.tenants);
+    } catch (err: any) {
+      setError(err.message || 'Failed to load tenants');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTenants();
+  }, []);
+
+  const getLeaseStatus = (leaseEndDate: string) => {
+    const endDate = new Date(leaseEndDate);
+    const now = new Date();
+    if (endDate < now) {
+      return { text: 'Expired', color: 'text-red-500' };
+    }
+    return { text: 'Active', color: 'text-green-500' };
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  };
+
+  const handleDeleteClick = (tenant: Tenant) => {
+    setTenantToDelete(tenant);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!tenantToDelete) return;
+
+    try {
+      setDeleteLoading(true);
+      await api.del(urlBuilder.tenants.delete(tenantToDelete._id));
+      setDeleteDialogOpen(false);
+      setTenantToDelete(null);
+      await fetchTenants();
+    } catch (err: any) {
+      setError(err.message || 'Failed to delete tenant');
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-8">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-2xl font-bold text-white">Tenants</h1>
+            <p className="text-gray-400 mt-1">Manage your tenants</p>
+          </div>
+        </div>
+        <div className="text-center py-12">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-yellow-400 mx-auto"></div>
+          <p className="text-gray-400 mt-4">Loading tenants...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (tenants.length === 0) {
+    return (
+      <div className="p-8">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-2xl font-bold text-white">Tenants</h1>
+            <p className="text-gray-400 mt-1">Manage your tenants</p>
+          </div>
+          <Link href="/tenants/add">
+            <Button className="bg-yellow-400 text-black hover:bg-yellow-300">
+              <Plus className="w-4 h-4 mr-2" />
+              Add Tenant
+            </Button>
+          </Link>
+        </div>
+
+        <div className="bg-black border border-white/10 rounded-lg p-12 text-center">
+          <p className="text-gray-400 text-lg mb-6">No tenants yet. Add your first tenant.</p>
+          <Link href="/tenants/add">
+            <Button className="bg-yellow-400 text-black hover:bg-yellow-300">
+              <Plus className="w-4 h-4 mr-2" />
+              Add Tenant
+            </Button>
+          </Link>
+        </div>
+
+        {/* Delete Dialog - included but tenantToDelete is null here */}
+        <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+          <DialogContent className="bg-black border border-white/10 text-white">
+            <DialogHeader>
+              <DialogTitle>Delete Tenant</DialogTitle>
+              <DialogDescription className="text-gray-400">
+                Are you sure you want to delete {tenantToDelete?.firstName} {tenantToDelete?.lastName}?
+                This action cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="gap-4">
+              <Button
+                variant="outline"
+                onClick={() => setDeleteDialogOpen(false)}
+                className="border-white/20 text-white hover:bg-white/5"
+                disabled={deleteLoading}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleDeleteConfirm}
+                className="bg-red-500 text-white hover:bg-red-600"
+                disabled={deleteLoading}
+              >
+                {deleteLoading ? 'Deleting...' : 'Delete'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    );
+  }
+
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold text-white">Tenants</h1>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-white">Tenants</h1>
+          <p className="text-gray-400 mt-1">Manage your tenants</p>
+        </div>
+        <Link href="/tenants/add">
+          <Button className="bg-yellow-400 text-black hover:bg-yellow-300">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Tenant
+          </Button>
+        </Link>
+      </div>
+
+      {error && (
+        <div className="mb-4 bg-red-500/10 border border-red-500 text-red-500 px-4 py-3 rounded">
+          {error}
+        </div>
+      )}
+
+      <div className="bg-black border border-white/10 rounded-lg overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-white/10">
+                <th className="text-left py-4 px-6 text-sm font-medium text-gray-400">Full Name</th>
+                <th className="text-left py-4 px-6 text-sm font-medium text-gray-400">Email</th>
+                <th className="text-left py-4 px-6 text-sm font-medium text-gray-400">Phone</th>
+                <th className="text-left py-4 px-6 text-sm font-medium text-gray-400">Property</th>
+                <th className="text-left py-4 px-6 text-sm font-medium text-gray-400">Unit</th>
+                <th className="text-left py-4 px-6 text-sm font-medium text-gray-400">Lease Start</th>
+                <th className="text-left py-4 px-6 text-sm font-medium text-gray-400">Lease End</th>
+                <th className="text-left py-4 px-6 text-sm font-medium text-gray-400">Move In</th>
+                <th className="text-left py-4 px-6 text-sm font-medium text-gray-400">Lease Status</th>
+                <th className="text-left py-4 px-6 text-sm font-medium text-gray-400">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tenants.map((tenant) => {
+                const leaseStatus = getLeaseStatus(tenant.leaseEndDate);
+                return (
+                  <tr key={tenant._id} className="border-b border-white/10 last:border-b-0">
+                    <td className="py-4 px-6 text-white">
+                      {tenant.firstName} {tenant.lastName}
+                    </td>
+                    <td className="py-4 px-6 text-gray-300">{tenant.email}</td>
+                    <td className="py-4 px-6 text-gray-300">{tenant.phone}</td>
+                    <td className="py-4 px-6 text-gray-300">{tenant.property?.title || 'N/A'}</td>
+                    <td className="py-4 px-6 text-gray-300">{tenant.unit?.name || 'N/A'}</td>
+                    <td className="py-4 px-6 text-gray-300">{formatDate(tenant.leaseStartDate)}</td>
+                    <td className="py-4 px-6 text-gray-300">{formatDate(tenant.leaseEndDate)}</td>
+                    <td className="py-4 px-6 text-gray-300">{formatDate(tenant.moveInDate)}</td>
+                    <td className="py-4 px-6">
+                      <span className={`font-medium ${leaseStatus.color}`}>
+                        {leaseStatus.text}
+                      </span>
+                    </td>
+                    <td className="py-4 px-6">
+                      <div className="flex items-center gap-2">
+                        <Link href={`/tenants/${tenant._id}/edit`}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-gray-400 hover:text-yellow-400 hover:bg-yellow-400/10"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                        </Link>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-500/10"
+                          onClick={() => handleDeleteClick(tenant)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Delete Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent className="bg-black border border-white/10 text-white">
+          <DialogHeader>
+            <DialogTitle>Delete Tenant</DialogTitle>
+            <DialogDescription className="text-gray-400">
+              Are you sure you want to delete {tenantToDelete?.firstName} {tenantToDelete?.lastName}?
+              This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-4">
+            <Button
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(false)}
+              className="border-white/20 text-white hover:bg-white/5"
+              disabled={deleteLoading}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleDeleteConfirm}
+              className="bg-red-500 text-white hover:bg-red-600"
+              disabled={deleteLoading}
+            >
+              {deleteLoading ? 'Deleting...' : 'Delete'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
