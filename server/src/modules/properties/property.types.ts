@@ -11,7 +11,6 @@ export interface IProperty {
   lga: string;
   size: number;
   totalUnits?: number;
-  occupiedUnits?: number;
   amenities: string[];
   images: string[];
   isAvailable: boolean;

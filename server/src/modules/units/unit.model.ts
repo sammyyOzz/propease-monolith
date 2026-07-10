@@ -26,6 +26,10 @@ const unitSchema = new Schema<IUnitDocument>(
       ref: 'Property',
       required: true,
     },
+    tenant: {
+      type: Schema.Types.ObjectId,
+      ref: 'Tenant',
+    },
   },
   {
     timestamps: true,

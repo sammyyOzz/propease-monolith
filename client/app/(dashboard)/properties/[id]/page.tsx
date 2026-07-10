@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Plus, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import api from "@/lib/api";
 import { urlBuilder } from "@/lib/query-builder";
 import { Property } from "@/types/property";
@@ -75,12 +75,6 @@ export default function PropertyDetailPage() {
     loadData();
   }, [fetchProperty, fetchUnits]);
 
-  const handleAddUnit = () => {
-    setEditingUnit(null);
-    setFormData({ name: "", floor: "", description: "" });
-    setShowForm(true);
-  };
-
   const handleEditUnit = (unit: Unit) => {
     setEditingUnit(unit);
     setFormData({
@@ -99,12 +93,9 @@ export default function PropertyDetailPage() {
 
   const handleSubmitForm = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!editingUnit) return;
     try {
-      if (editingUnit) {
-        await api.put(urlBuilder.units.update(editingUnit._id), formData);
-      } else {
-        await api.post(urlBuilder.units.create(), { ...formData, propertyId });
-      }
+      await api.put(urlBuilder.units.update(editingUnit._id), formData);
       setShowForm(false);
       setEditingUnit(null);
       setFormData({ name: "", floor: "", description: "" });
@@ -261,12 +252,6 @@ export default function PropertyDetailPage() {
                 <p className="text-white">{property.totalUnits}</p>
               </div>
             )}
-            {property.occupiedUnits !== undefined && (
-              <div>
-                <h3 className="text-gray-400 text-sm mb-1">Occupied Units</h3>
-                <p className="text-white">{property.occupiedUnits}</p>
-              </div>
-            )}
             <div className="md:col-span-2">
               <h3 className="text-gray-400 text-sm mb-1">Description</h3>
               <p className="text-white">{property.description}</p>
@@ -293,14 +278,6 @@ export default function PropertyDetailPage() {
       {/* Units Tab */}
       {activeTab === "units" && (
         <div className="bg-black rounded-lg border border-white/10 p-6">
-          {/* Add Unit Button */}
-          <div className="flex justify-end mb-6">
-            <Button onClick={handleAddUnit} className="flex items-center gap-2">
-              <Plus size={16} />
-              Add Unit
-            </Button>
-          </div>
-
           {/* Inline Error */}
           {inlineError && (
             <div className="mb-4 bg-red-500/10 border border-red-500 text-red-500 px-4 py-3 rounded">
@@ -311,9 +288,7 @@ export default function PropertyDetailPage() {
           {/* Unit Form */}
           {showForm && (
             <div className="mb-6 bg-white/5 border border-white/10 rounded-lg p-4">
-              <h3 className="text-white font-medium mb-4">
-                {editingUnit ? "Edit Unit" : "Add New Unit"}
-              </h3>
+              <h3 className="text-white font-medium mb-4">Edit Unit</h3>
               <form onSubmit={handleSubmitForm} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
@@ -358,7 +333,7 @@ export default function PropertyDetailPage() {
                 </div>
                 <div className="flex gap-4">
                   <Button type="submit" size="default">
-                    {editingUnit ? "Update Unit" : "Create Unit"}
+                    Update Unit
                   </Button>
                   <Button type="button" variant="outline" onClick={handleCancelForm}>
                     Cancel
@@ -371,10 +346,7 @@ export default function PropertyDetailPage() {
           {/* Units Table */}
           {units.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-gray-400 text-lg">No units added yet.</p>
-              <p className="text-gray-500 text-sm mt-2">
-                Click &quot;Add Unit" to create your first unit.
-              </p>
+              <p className="text-gray-400 text-lg">No units available.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -392,6 +364,9 @@ export default function PropertyDetailPage() {
                     </th>
                     <th className="text-left text-gray-400 text-sm font-medium py-3 px-4">
                       Status
+                    </th>
+                    <th className="text-left text-gray-400 text-sm font-medium py-3 px-4">
+                      Tenant
                     </th>
                     <th className="text-right text-gray-400 text-sm font-medium py-3 px-4">
                       Actions
@@ -421,6 +396,11 @@ export default function PropertyDetailPage() {
                         >
                           {unit.status}
                         </span>
+                      </td>
+                      <td className="py-4 px-4 text-gray-400">
+                        {unit.tenant
+                          ? `${unit.tenant.firstName} ${unit.tenant.lastName}`
+                          : "—"}
                       </td>
                       <td className="py-4 px-4">
                         <div className="flex justify-end gap-2">

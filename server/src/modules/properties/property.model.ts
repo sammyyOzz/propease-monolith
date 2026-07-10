@@ -52,10 +52,6 @@ const propertySchema = new Schema<IPropertyDocument>(
       type: Number,
       min: 0,
     },
-    occupiedUnits: {
-      type: Number,
-      min: 0,
-    },
     amenities: {
       type: [String],
       default: [],

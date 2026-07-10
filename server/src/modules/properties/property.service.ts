@@ -6,6 +6,7 @@ import { PaginationHelper } from '../../utils/pagination';
 import ApiError from '../../utils/api-error';
 import cloudinaryService from '../../services/cloudinary.service';
 import logger from '../../utils/logger';
+import Unit from '../units/unit.model';
 
 class PropertyService {
   async createProperty(
@@ -16,6 +17,20 @@ class PropertyService {
       ...propertyData,
       owner: new mongoose.Types.ObjectId(ownerId),
     });
+
+    // Auto-create units based on totalUnits
+    const totalUnits = propertyData.totalUnits || 0;
+    if (totalUnits > 0) {
+      const unitsToCreate = [];
+      for (let i = 1; i <= totalUnits; i++) {
+        unitsToCreate.push({
+          name: `Unit ${i}`,
+          status: 'vacant',
+          property: property._id,
+        });
+      }
+      await Unit.insertMany(unitsToCreate);
+    }
 
     return property;
   }
@@ -84,6 +99,40 @@ class PropertyService {
         existingProperty.images.length > 0 &&
         (!removedImages || removedImages.length === 0)) {
       await cloudinaryService.deleteImages(existingProperty.images);
+    }
+
+    // Handle totalUnits changes
+    const currentTotalUnits = existingProperty.totalUnits || 0;
+    const newTotalUnits = restData.totalUnits !== undefined ? restData.totalUnits : currentTotalUnits;
+
+    if (newTotalUnits > currentTotalUnits) {
+      // Create additional units
+      const unitsToCreate = [];
+      for (let i = currentTotalUnits + 1; i <= newTotalUnits; i++) {
+        unitsToCreate.push({
+          name: `Unit ${i}`,
+          status: 'vacant',
+          property: existingProperty._id,
+        });
+      }
+      await Unit.insertMany(unitsToCreate);
+    } else if (newTotalUnits < currentTotalUnits) {
+      // Check if any units to be deleted are occupied
+      const unitsToDelete = await Unit.find({
+        property: existingProperty._id,
+        name: { $in: Array.from({ length: currentTotalUnits - newTotalUnits }, (_, i) => `Unit ${newTotalUnits + i + 1}`) },
+      });
+
+      const occupiedUnits = unitsToDelete.filter((u) => u.status === 'occupied');
+      if (occupiedUnits.length > 0) {
+        throw ApiError.badRequest('Cannot reduce total units — some units in that range are occupied.');
+      }
+
+      // Delete vacant units from the end
+      await Unit.deleteMany({
+        property: existingProperty._id,
+        name: { $in: Array.from({ length: currentTotalUnits - newTotalUnits }, (_, i) => `Unit ${newTotalUnits + i + 1}`) },
+      });
     }
 
     const updatedProperty = await propertyRepository.update(id, ownerId, restData);

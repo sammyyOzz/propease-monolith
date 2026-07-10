@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Trash2, Pencil } from "lucide-react";
 
 function PropertyCard({
   property,
@@ -75,16 +76,26 @@ function PropertyCard({
           </div>
           <div className="flex gap-2">
             <button
-              onClick={() => setIsDialogOpen(true)}
-              className="flex-1 px-3 py-2 border border-red-500 text-red-500 text-sm font-medium rounded hover:bg-red-500/10 transition-colors"
-            >
-              Delete
-            </button>
-            <button
               onClick={handleManage}
               className="flex-1 px-3 py-2 bg-yellow-400 text-black text-sm font-medium rounded hover:bg-yellow-300 transition-colors"
             >
               Manage
+            </button>
+          </div>
+          <div className="flex items-center gap-2 mt-3 pt-3 border-t border-white/10">
+            <button
+              onClick={() => onEdit?.()}
+              className="p-2 text-gray-400 hover:text-yellow-400 hover:bg-white/5 rounded transition-colors"
+              aria-label="Edit property"
+            >
+              <Pencil size={18} />
+            </button>
+            <button
+              onClick={() => setIsDialogOpen(true)}
+              className="p-2 text-gray-400 hover:text-red-400 hover:bg-red-500/10 rounded transition-colors"
+              aria-label="Delete property"
+            >
+              <Trash2 size={18} />
             </button>
           </div>
         </div>

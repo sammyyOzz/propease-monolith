@@ -6,6 +6,7 @@ export interface IUnit {
   description?: string;
   status: 'vacant' | 'occupied';
   property: Types.ObjectId;
+  tenant?: Types.ObjectId;
 }
 
 export interface IUnitDocument extends IUnit, Document {}

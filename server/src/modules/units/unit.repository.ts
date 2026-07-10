@@ -8,7 +8,9 @@ class UnitRepository {
   }
 
   async findById(id: string): Promise<IUnitDocument | null> {
-    return await Unit.findById(id).populate('property', 'title owner');
+    return await Unit.findById(id)
+      .populate('property', 'title owner')
+      .populate('tenant', 'firstName lastName');
   }
 
   async findByIdAndProperty(id: string, propertyId: string): Promise<IUnitDocument | null> {
@@ -18,15 +20,15 @@ class UnitRepository {
   async findAll(filter: FilterQuery<IUnit> = {}): Promise<IUnitDocument[]> {
     return await Unit.find(filter)
       .populate('property', 'title owner')
-      .sort({ createdAt: -1 })
+      .populate('tenant', 'firstName lastName')
+      .sort({ name: 1 })
       .exec();
   }
 
   async update(id: string, data: Partial<IUnit>): Promise<IUnitDocument | null> {
-    return await Unit.findByIdAndUpdate(id, { $set: data }, { new: true }).populate(
-      'property',
-      'title owner'
-    );
+    return await Unit.findByIdAndUpdate(id, { $set: data }, { new: true })
+      .populate('property', 'title owner')
+      .populate('tenant', 'firstName lastName');
   }
 
   async delete(id: string): Promise<IUnitDocument | null> {
