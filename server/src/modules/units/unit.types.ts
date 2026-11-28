@@ -1,4 +1,5 @@
 import { Document, Types } from 'mongoose';
+import { IMedia } from '../../types/media.types';
 
 export interface IUnit {
   name: string;
@@ -7,6 +8,7 @@ export interface IUnit {
   status: 'vacant' | 'occupied';
   property: Types.ObjectId;
   tenant?: Types.ObjectId;
+  media: IMedia[];
 }
 
 export interface IUnitDocument extends IUnit, Document {}

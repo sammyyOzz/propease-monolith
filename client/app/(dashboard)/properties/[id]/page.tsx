@@ -9,6 +9,8 @@ import { urlBuilder } from "@/lib/query-builder";
 import { Property } from "@/types/property";
 import { Unit } from "@/types/unit";
 import { Button } from "@/components/ui/button";
+import MediaPicker, { MediaPreview, previewFromMedia } from "@/components/media-picker";
+import { uploadFilesToCloudinary } from "@/lib/upload";
 import {
   Dialog,
   DialogContent,
@@ -40,6 +42,8 @@ export default function PropertyDetailPage() {
     floor: "",
     description: "",
   });
+  const [unitMedia, setUnitMedia] = useState<MediaPreview[]>([]);
+  const [savingUnit, setSavingUnit] = useState(false);
 
   // Delete confirmation dialog
   const [deleteUnitId, setDeleteUnitId] = useState<string | null>(null);
@@ -82,6 +86,7 @@ export default function PropertyDetailPage() {
       floor: unit.floor || "",
       description: unit.description || "",
     });
+    setUnitMedia((unit.media ?? []).map(previewFromMedia));
     setShowForm(true);
   };
 
@@ -89,19 +94,28 @@ export default function PropertyDetailPage() {
     setShowForm(false);
     setEditingUnit(null);
     setFormData({ name: "", floor: "", description: "" });
+    setUnitMedia([]);
   };
 
   const handleSubmitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingUnit) return;
+    setSavingUnit(true);
     try {
-      await api.put(urlBuilder.units.update(editingUnit._id), formData);
-      setShowForm(false);
-      setEditingUnit(null);
-      setFormData({ name: "", floor: "", description: "" });
+      const newFiles = unitMedia.filter((item) => item.file).map((item) => item.file!);
+      const uploaded = await uploadFilesToCloudinary(newFiles);
+      const keptMedia = unitMedia.filter((item) => item.media).map((item) => item.media!);
+
+      await api.put(urlBuilder.units.update(editingUnit._id), {
+        ...formData,
+        media: [...keptMedia, ...uploaded],
+      });
+      handleCancelForm();
       await fetchUnits();
     } catch (err: any) {
       setError(err.message || "Failed to save unit");
+    } finally {
+      setSavingUnit(false);
     }
   };
 
@@ -223,6 +237,10 @@ export default function PropertyDetailPage() {
               <p className="text-white capitalize">{property.propertyType.replace(/-/g, " ")}</p>
             </div>
             <div>
+              <h3 className="text-gray-400 text-sm mb-1">Usage</h3>
+              <p className="text-white capitalize">{property.usage ?? "—"}</p>
+            </div>
+            <div>
               <h3 className="text-gray-400 text-sm mb-1">Category</h3>
               <p className="text-white capitalize">{property.category.replace(/-/g, " ")}</p>
             </div>
@@ -331,9 +349,17 @@ export default function PropertyDetailPage() {
                     />
                   </div>
                 </div>
+                <div>
+                  <label className="block text-gray-400 text-sm mb-2">Photos & Videos</label>
+                  <MediaPicker
+                    items={unitMedia}
+                    onChange={setUnitMedia}
+                    accept="image/*,video/*"
+                  />
+                </div>
                 <div className="flex gap-4">
-                  <Button type="submit" size="default">
-                    Update Unit
+                  <Button type="submit" size="default" disabled={savingUnit}>
+                    {savingUnit ? "Saving..." : "Update Unit"}
                   </Button>
                   <Button type="button" variant="outline" onClick={handleCancelForm}>
                     Cancel

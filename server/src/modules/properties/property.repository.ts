@@ -1,6 +1,8 @@
 import Property from './property.model';
 import { IProperty, IPropertyDocument, IPropertyFilters } from './property.types';
 import { FilterQuery } from 'mongoose';
+import { AuthenticatedUser } from '../../middleware/auth.middleware';
+import { ownerScope } from '../../utils/owner-scope';
 
 class PropertyRepository {
   async create(data: Partial<IProperty>): Promise<IPropertyDocument> {
@@ -11,8 +13,8 @@ class PropertyRepository {
     return await Property.findById(id).populate('owner', 'name email');
   }
 
-  async findByIdAndOwner(id: string, ownerId: string): Promise<IPropertyDocument | null> {
-    return await Property.findOne({ _id: id, owner: ownerId });
+  async findManageable(id: string, user: AuthenticatedUser): Promise<IPropertyDocument | null> {
+    return await Property.findOne({ _id: id, ...ownerScope(user) });
   }
 
   async findAll(
@@ -35,18 +37,18 @@ class PropertyRepository {
 
   async update(
     id: string,
-    ownerId: string,
+    user: AuthenticatedUser,
     data: Partial<IProperty>,
   ): Promise<IPropertyDocument | null> {
     return await Property.findOneAndUpdate(
-      { _id: id, owner: ownerId },
+      { _id: id, ...ownerScope(user) },
       { $set: data },
       { new: true },
     ).populate('owner', 'name email');
   }
 
-  async delete(id: string, ownerId: string): Promise<IPropertyDocument | null> {
-    return await Property.findOneAndDelete({ _id: id, owner: ownerId });
+  async delete(id: string, user: AuthenticatedUser): Promise<IPropertyDocument | null> {
+    return await Property.findOneAndDelete({ _id: id, ...ownerScope(user) });
   }
 
   buildFilter(filters: IPropertyFilters): FilterQuery<IProperty> {

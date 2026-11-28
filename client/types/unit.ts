@@ -1,3 +1,5 @@
+import { Media } from './media';
+
 export interface Tenant {
   _id: string;
   firstName: string;
@@ -12,6 +14,7 @@ export interface Unit {
   status: 'vacant' | 'occupied';
   property: string;
   tenant?: Tenant;
+  media: Media[];
   createdAt: string;
   updatedAt: string;
 }

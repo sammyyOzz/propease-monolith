@@ -7,6 +7,7 @@ import ApiError from '../../utils/api-error';
 import cloudinaryService from '../../services/cloudinary.service';
 import logger from '../../utils/logger';
 import Unit from '../units/unit.model';
+import { AuthenticatedUser } from '../../middleware/auth.middleware';
 
 class PropertyService {
   async createProperty(
@@ -72,12 +73,12 @@ class PropertyService {
 
   async updateProperty(
     id: string,
-    ownerId: string,
+    user: AuthenticatedUser,
     propertyData: Partial<IProperty> & { removedImages?: string[] },
   ) {
     logger.info(`Update property called with removedImages:`, propertyData.removedImages);
 
-    const existingProperty = await propertyRepository.findByIdAndOwner(id, ownerId);
+    const existingProperty = await propertyRepository.findManageable(id, user);
 
     if (!existingProperty) {
       throw ApiError.notFound('Property not found or you do not have permission to update it');
@@ -135,19 +136,19 @@ class PropertyService {
       });
     }
 
-    const updatedProperty = await propertyRepository.update(id, ownerId, restData);
+    const updatedProperty = await propertyRepository.update(id, user, restData);
 
     return updatedProperty;
   }
 
-  async deleteProperty(id: string, ownerId: string) {
-    const existingProperty = await propertyRepository.findByIdAndOwner(id, ownerId);
+  async deleteProperty(id: string, user: AuthenticatedUser) {
+    const existingProperty = await propertyRepository.findManageable(id, user);
 
     if (!existingProperty) {
       throw ApiError.notFound('Property not found or you do not have permission to delete it');
     }
 
-    await propertyRepository.delete(id, ownerId);
+    await propertyRepository.delete(id, user);
   }
 }
 

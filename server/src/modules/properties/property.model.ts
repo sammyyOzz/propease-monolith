@@ -1,5 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
-import { IPropertyDocument } from './property.types';
+import { IPropertyDocument, PROPERTY_USAGES } from './property.types';
 
 const propertySchema = new Schema<IPropertyDocument>(
   {
@@ -23,9 +23,14 @@ const propertySchema = new Schema<IPropertyDocument>(
       enum: ['duplex', 'shortlet', 'warehouse', 'high-rise-building', 'penthouse', 'estate'],
       required: true,
     },
+    usage: {
+      type: String,
+      enum: PROPERTY_USAGES,
+      required: true,
+    },
     category: {
       type: String,
-      enum: ['for-rent', 'for-sale', 'company-owned', 'third-party'],
+      enum: ['for-rent', 'company-owned', 'third-party'],
       required: true,
     },
     country: {

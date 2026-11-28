@@ -1,10 +1,12 @@
 import type { Request as ExpressRequest, Response as ExpressResponse, NextFunction } from 'express';
 import ApiError from '../utils/api-error';
 import tokenManager from '../utils/token-manager';
+import { UserRoles } from '../modules/users/user.types';
 
 export interface AuthenticatedUser {
   userId: string;
   email: string;
+  role: UserRoles;
 }
 
 declare global {
@@ -38,6 +40,7 @@ export const authenticate = (
     req.user = {
       userId: decoded.userId,
       email: decoded.email,
+      role: decoded.role,
     };
 
     next();
@@ -55,3 +58,13 @@ export const authenticate = (
     return next(error);
   }
 };
+
+export const authorize =
+  (...roles: UserRoles[]) =>
+  (req: ExpressRequest, res: ExpressResponse, next: NextFunction): void => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return next(ApiError.forbidden('You do not have permission to perform this action'));
+    }
+
+    next();
+  };

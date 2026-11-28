@@ -1,19 +1,21 @@
 import mongoose from 'mongoose';
 import Tenant from './tenant.model';
-import Property from '../properties/property.model';
+import propertyRepository from '../properties/property.repository';
 import Unit from '../units/unit.model';
 import { ITenant } from './tenant.types';
 import ApiError from '../../utils/api-error';
+import { AuthenticatedUser } from '../../middleware/auth.middleware';
+import { ownerScope } from '../../utils/owner-scope';
 
 class TenantService {
-  async createTenant(ownerId: string, tenantData: Partial<ITenant>) {
+  async createTenant(user: AuthenticatedUser, tenantData: Partial<ITenant>) {
     const { property, unit } = tenantData;
 
     // Verify the property belongs to the logged-in user
-    const propertyDoc = await Property.findOne({
-      _id: new mongoose.Types.ObjectId(property as unknown as string),
-      owner: new mongoose.Types.ObjectId(ownerId),
-    });
+    const propertyDoc = await propertyRepository.findManageable(
+      property as unknown as string,
+      user,
+    );
 
     if (!propertyDoc) {
       throw ApiError.notFound('Property not found or you do not have permission to add tenants to it');
@@ -36,7 +38,7 @@ class TenantService {
     // Create the tenant
     const tenant = await Tenant.create({
       ...tenantData,
-      owner: new mongoose.Types.ObjectId(ownerId),
+      owner: propertyDoc.owner,
     });
 
     // Update the unit to occupied and set tenant reference
@@ -48,8 +50,8 @@ class TenantService {
     return tenant;
   }
 
-  async getTenantsByOwner(ownerId: string) {
-    const tenants = await Tenant.find({ owner: new mongoose.Types.ObjectId(ownerId) })
+  async getTenantsByOwner(user: AuthenticatedUser) {
+    const tenants = await Tenant.find(ownerScope(user))
       .populate('property', 'title')
       .populate('unit', 'name')
       .sort({ createdAt: -1 });
@@ -57,10 +59,10 @@ class TenantService {
     return tenants;
   }
 
-  async getTenantById(id: string, ownerId: string) {
+  async getTenantById(id: string, user: AuthenticatedUser) {
     const tenant = await Tenant.findOne({
       _id: new mongoose.Types.ObjectId(id),
-      owner: new mongoose.Types.ObjectId(ownerId),
+      ...ownerScope(user),
     })
       .populate('property')
       .populate('unit');
@@ -72,11 +74,11 @@ class TenantService {
     return tenant;
   }
 
-  async updateTenant(id: string, ownerId: string, tenantData: Partial<ITenant>) {
+  async updateTenant(id: string, user: AuthenticatedUser, tenantData: Partial<ITenant>) {
     // Find existing tenant
     const existingTenant = await Tenant.findOne({
       _id: new mongoose.Types.ObjectId(id),
-      owner: new mongoose.Types.ObjectId(ownerId),
+      ...ownerScope(user),
     });
 
     if (!existingTenant) {
@@ -90,14 +92,17 @@ class TenantService {
     // Check if property is changing
     if (property && property.toString() !== oldPropertyId) {
       // Verify new property belongs to owner
-      const newProperty = await Property.findOne({
-        _id: new mongoose.Types.ObjectId(property as unknown as string),
-        owner: new mongoose.Types.ObjectId(ownerId),
-      });
+      const newProperty = await propertyRepository.findManageable(
+        property as unknown as string,
+        user,
+      );
 
       if (!newProperty) {
         throw ApiError.notFound('New property not found or you do not have permission');
       }
+
+      // Keep the tenant's owner in sync with the landlord of the new property
+      tenantData.owner = newProperty.owner;
 
       // If unit is also changing
       if (unit && unit.toString() !== oldUnitId) {
@@ -171,11 +176,11 @@ class TenantService {
     return updatedTenant;
   }
 
-  async deleteTenant(id: string, ownerId: string) {
+  async deleteTenant(id: string, user: AuthenticatedUser) {
     // Find the tenant
     const tenant = await Tenant.findOne({
       _id: new mongoose.Types.ObjectId(id),
-      owner: new mongoose.Types.ObjectId(ownerId),
+      ...ownerScope(user),
     });
 
     if (!tenant) {

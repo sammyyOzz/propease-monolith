@@ -3,13 +3,16 @@ import unitRepository from './unit.repository';
 import propertyRepository from '../properties/property.repository';
 import { IUnit, IUnitFilters } from './unit.types';
 import ApiError from '../../utils/api-error';
+import { AuthenticatedUser } from '../../middleware/auth.middleware';
+import cloudinaryService from '../../services/cloudinary.service';
+import { findRemovedMedia } from '../../utils/media.schema';
 
 class UnitService {
-  async createUnit(ownerId: string, unitData: Partial<IUnit> & { propertyId: string }) {
+  async createUnit(user: AuthenticatedUser, unitData: Partial<IUnit> & { propertyId: string }) {
     const { propertyId, ...restData } = unitData;
 
     // Verify the property exists and belongs to the logged-in user
-    const property = await propertyRepository.findByIdAndOwner(propertyId, ownerId);
+    const property = await propertyRepository.findManageable(propertyId, user);
 
     if (!property) {
       throw ApiError.notFound('Property not found or you do not have permission to add units to it');
@@ -23,7 +26,7 @@ class UnitService {
     return unit;
   }
 
-  async getUnitsByProperty(ownerId: string, filters: IUnitFilters) {
+  async getUnitsByProperty(user: AuthenticatedUser, filters: IUnitFilters) {
     const { propertyId } = filters;
 
     if (!propertyId) {
@@ -31,7 +34,7 @@ class UnitService {
     }
 
     // Verify the property exists and belongs to the logged-in user
-    const property = await propertyRepository.findByIdAndOwner(propertyId, ownerId);
+    const property = await propertyRepository.findManageable(propertyId, user);
 
     if (!property) {
       throw ApiError.notFound('Property not found or you do not have permission to view its units');
@@ -43,13 +46,13 @@ class UnitService {
     return units;
   }
 
-  async getVacantUnitsByProperty(ownerId: string, propertyId: string) {
+  async getVacantUnitsByProperty(user: AuthenticatedUser, propertyId: string) {
     if (!propertyId) {
       throw ApiError.badRequest('propertyId is required');
     }
 
     // Verify the property exists and belongs to the logged-in user
-    const property = await propertyRepository.findByIdAndOwner(propertyId, ownerId);
+    const property = await propertyRepository.findManageable(propertyId, user);
 
     if (!property) {
       throw ApiError.notFound('Property not found or you do not have permission to view its units');
@@ -61,7 +64,7 @@ class UnitService {
     return units;
   }
 
-  async updateUnit(id: string, ownerId: string, unitData: Partial<IUnit>) {
+  async updateUnit(id: string, user: AuthenticatedUser, unitData: Partial<IUnit>) {
     // First, find the unit and verify ownership via property
     const unit = await unitRepository.findById(id);
 
@@ -70,9 +73,9 @@ class UnitService {
     }
 
     // Check if the property belongs to the owner
-    const property = await propertyRepository.findByIdAndOwner(
+    const property = await propertyRepository.findManageable(
       (unit.property as any)._id || unit.property,
-      ownerId
+      user
     );
 
     if (!property) {
@@ -81,10 +84,14 @@ class UnitService {
 
     const updatedUnit = await unitRepository.update(id, unitData);
 
+    if (unitData.media) {
+      await cloudinaryService.deleteMedia(findRemovedMedia(unit.media, unitData.media));
+    }
+
     return updatedUnit;
   }
 
-  async deleteUnit(id: string, ownerId: string) {
+  async deleteUnit(id: string, user: AuthenticatedUser) {
     // First, find the unit and verify ownership via property
     const unit = await unitRepository.findById(id);
 
@@ -100,9 +107,9 @@ class UnitService {
     }
 
     // Check if the property belongs to the owner
-    const property = await propertyRepository.findByIdAndOwner(
+    const property = await propertyRepository.findManageable(
       (unit.property as any)._id || unit.property,
-      ownerId
+      user
     );
 
     if (!property) {
@@ -110,6 +117,7 @@ class UnitService {
     }
 
     await unitRepository.delete(id);
+    await cloudinaryService.deleteMedia(unit.media);
   }
 }
 

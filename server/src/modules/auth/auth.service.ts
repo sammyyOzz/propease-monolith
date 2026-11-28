@@ -17,6 +17,7 @@ class AuthService {
     const { accessToken, refreshToken } = tokenManager.generateTokenPair(
       String(user._id),
       user.email,
+      user.role,
     );
 
     await redisService.setRefreshToken(
@@ -47,6 +48,7 @@ class AuthService {
     const { accessToken, refreshToken } = tokenManager.generateTokenPair(
       String(user._id),
       user.email,
+      user.role,
     );
 
     await redisService.setRefreshToken(
@@ -94,6 +96,7 @@ class AuthService {
     const { accessToken, refreshToken } = tokenManager.generateTokenPair(
       String(user._id),
       user.email,
+      user.role,
     );
 
     await redisService.setRefreshToken(

@@ -1,11 +1,15 @@
 import Joi, { ObjectSchema } from 'joi';
+import { PROPERTY_USAGES } from './property.types';
 
 export const createPropertySchema: ObjectSchema = Joi.object({
   title: Joi.string().min(3).required(),
   description: Joi.string().min(10).required(),
   price: Joi.number().min(0).required(),
   propertyType: Joi.string().valid('duplex', 'shortlet', 'warehouse', 'high-rise-building', 'penthouse', 'estate').required(),
-  category: Joi.string().valid('for-rent', 'for-sale', 'company-owned', 'third-party').required(),
+  usage: Joi.string()
+    .valid(...PROPERTY_USAGES)
+    .required(),
+  category: Joi.string().valid('for-rent', 'company-owned', 'third-party').required(),
   country: Joi.string().required(),
   state: Joi.string().required(),
   lga: Joi.string().required(),
@@ -21,7 +25,10 @@ export const updatePropertySchema: ObjectSchema = Joi.object({
   description: Joi.string().min(10).optional(),
   price: Joi.number().min(0).optional(),
   propertyType: Joi.string().valid('duplex', 'shortlet', 'warehouse', 'high-rise-building', 'penthouse', 'estate').optional(),
-  category: Joi.string().valid('for-rent', 'for-sale', 'company-owned', 'third-party').optional(),
+  usage: Joi.string()
+    .valid(...PROPERTY_USAGES)
+    .optional(),
+  category: Joi.string().valid('for-rent', 'company-owned', 'third-party').optional(),
   country: Joi.string().optional(),
   state: Joi.string().optional(),
   lga: Joi.string().optional(),

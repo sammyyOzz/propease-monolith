@@ -61,10 +61,10 @@ class PropertyController {
   });
 
   updateProperty = asyncHandler(async (req: Request, res: Response) => {
-    const userId = req.user!.userId;
+    const user = req.user!;
     const { id } = req.params;
 
-    const property = await propertyService.updateProperty(id, userId, req.body);
+    const property = await propertyService.updateProperty(id, user, req.body);
 
     res.status(200).json({
       success: true,
@@ -74,10 +74,10 @@ class PropertyController {
   });
 
   deleteProperty = asyncHandler(async (req: Request, res: Response) => {
-    const userId = req.user!.userId;
+    const user = req.user!;
     const { id } = req.params;
 
-    await propertyService.deleteProperty(id, userId);
+    await propertyService.deleteProperty(id, user);
 
     res.status(200).json({
       success: true,

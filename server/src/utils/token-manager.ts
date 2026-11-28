@@ -1,10 +1,12 @@
 import jwt, { JwtPayload, Secret, SignOptions } from 'jsonwebtoken';
 import { config } from '../config/config';
 import { CACHE_TTL } from '../config/constants';
+import { UserRoles } from '../modules/users/user.types';
 
 interface TokenPayload {
   userId: string;
   email: string;
+  role: UserRoles;
 }
 
 interface TokenPair {
@@ -38,8 +40,8 @@ class TokenManager {
     }
   }
 
-  generateTokenPair(userId: string, email: string): TokenPair {
-    const payload: TokenPayload = { userId, email };
+  generateTokenPair(userId: string, email: string, role: UserRoles): TokenPair {
+    const payload: TokenPayload = { userId, email, role };
     const accessToken = this.generateAccessToken(payload);
     const refreshToken = this.generateRefreshToken(payload);
     return { accessToken, refreshToken };

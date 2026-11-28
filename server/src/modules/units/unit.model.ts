@@ -1,5 +1,6 @@
 import mongoose, { Schema } from 'mongoose';
 import { IUnitDocument } from './unit.types';
+import { mediaSchema } from '../../utils/media.schema';
 
 const unitSchema = new Schema<IUnitDocument>(
   {
@@ -29,6 +30,10 @@ const unitSchema = new Schema<IUnitDocument>(
     tenant: {
       type: Schema.Types.ObjectId,
       ref: 'Tenant',
+    },
+    media: {
+      type: [mediaSchema],
+      default: [],
     },
   },
   {

@@ -1,10 +1,12 @@
 import Joi, { ObjectSchema } from 'joi';
+import { mediaValidation } from '../../utils/media.schema';
 
 export const createUnitSchema: ObjectSchema = Joi.object({
   name: Joi.string().min(1).required(),
   floor: Joi.string().optional(),
   description: Joi.string().optional(),
   status: Joi.string().valid('vacant', 'occupied').optional(),
+  media: Joi.array().items(mediaValidation).optional(),
   propertyId: Joi.string().required(),
 });
 
@@ -13,6 +15,7 @@ export const updateUnitSchema: ObjectSchema = Joi.object({
   floor: Joi.string().optional(),
   description: Joi.string().optional(),
   status: Joi.string().valid('vacant', 'occupied').optional(),
+  media: Joi.array().items(mediaValidation).optional(),
 });
 
 export const unitQuerySchema: ObjectSchema = Joi.object({
