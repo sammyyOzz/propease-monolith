@@ -24,6 +24,7 @@ export interface IScheduledInstallment {
 
 export interface IRentSchedule {
   rentAmount: number;
+  serviceChargeAmount: number;
   interestAmount: number;
   totalAmount: number;
   installments: IScheduledInstallment[];
@@ -69,21 +70,25 @@ export const buildRentSchedule = ({
   periodMonths,
   frequency,
   interestPercent,
+  annualServiceCharge = 0,
 }: {
   /** kobo */
   annualRent: number;
+  /** kobo; facility-management charge, never subject to interest */
+  annualServiceCharge?: number;
   periodStart: Date;
   periodMonths: number;
   frequency: PaymentFrequency;
   interestPercent: number;
 }): IRentSchedule => {
   const rentAmount = Math.round((annualRent * periodMonths) / 12);
+  const serviceChargeAmount = Math.round((annualServiceCharge * periodMonths) / 12);
   const intervalMonths = 12 / PAYMENT_PLANS[frequency];
   const count = Math.max(1, Math.ceil(periodMonths / intervalMonths));
 
   // Interest is only charged when the rent is actually spread over several payments
   const interestAmount = count > 1 ? Math.round((rentAmount * interestPercent) / 100) : 0;
-  const totalAmount = rentAmount + interestAmount;
+  const totalAmount = rentAmount + serviceChargeAmount + interestAmount;
   const baseAmount = Math.floor(totalAmount / count);
 
   const installments = Array.from({ length: count }, (_, i) => ({
@@ -93,5 +98,5 @@ export const buildRentSchedule = ({
     dueDate: addMonths(periodStart, i * intervalMonths),
   }));
 
-  return { rentAmount, interestAmount, totalAmount, installments };
+  return { rentAmount, serviceChargeAmount, interestAmount, totalAmount, installments };
 };

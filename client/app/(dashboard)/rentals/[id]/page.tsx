@@ -1,6 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import ServiceRequestForm from '../../_components/service-request-form';
+import ServiceRequestsTable from '../../_components/service-requests-table';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -19,6 +23,8 @@ export default function RentalPage() {
   const [tenancy, setTenancy] = useState<Tenancy | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [showRequestForm, setShowRequestForm] = useState(false);
+  const [requestsVersion, setRequestsVersion] = useState(0);
 
   useEffect(() => {
     api
@@ -86,6 +92,24 @@ export default function RentalPage() {
       </div>
 
       <RentPayments tenancyId={tenancy._id} />
+
+      <div className="bg-black rounded-lg border border-white/10 p-6 mt-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold text-white">Maintenance & Services</h2>
+          <Button size="sm" onClick={() => setShowRequestForm(true)}>
+            <Plus className="w-4 h-4 mr-1" />
+            New request
+          </Button>
+        </div>
+        <ServiceRequestsTable mode="mine" tenancyId={tenancy._id} refreshKey={requestsVersion} />
+      </div>
+
+      <ServiceRequestForm
+        open={showRequestForm}
+        onClose={() => setShowRequestForm(false)}
+        onCreated={() => setRequestsVersion((v) => v + 1)}
+        tenancyId={tenancy._id}
+      />
     </div>
   );
 }

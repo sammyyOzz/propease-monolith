@@ -162,4 +162,60 @@ export const urlBuilder = {
       return `/payouts/${id}/mark-paid`;
     },
   },
+
+  // Service requests (maintenance & facility management)
+  serviceRequests: {
+    create(): string {
+      return '/service-requests';
+    },
+    list(query?: { propertyId?: string; status?: string; kind?: string; page?: number; limit?: number }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/service-requests${queryString}`;
+    },
+    mine(query?: { status?: string; page?: number; limit?: number }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/service-requests/mine${queryString}`;
+    },
+    assign(id: string): string {
+      return `/service-requests/${id}/assign`;
+    },
+    start(id: string): string {
+      return `/service-requests/${id}/start`;
+    },
+    complete(id: string): string {
+      return `/service-requests/${id}/complete`;
+    },
+    cancel(id: string): string {
+      return `/service-requests/${id}/cancel`;
+    },
+  },
+
+  // Vendors (admin)
+  vendors: {
+    list(query?: { service?: string; isActive?: boolean }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/vendors${queryString}`;
+    },
+    create(): string {
+      return '/vendors';
+    },
+    update(id: string): string {
+      return `/vendors/${id}`;
+    },
+    payments(query?: { status?: string; page?: number; limit?: number }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/vendors/payments${queryString}`;
+    },
+    markPaymentPaid(id: string): string {
+      return `/vendors/payments/${id}/mark-paid`;
+    },
+  },
+
+  // Expenses
+  expenses: {
+    list(query?: { propertyId?: string; bearer?: string; page?: number; limit?: number }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/expenses${queryString}`;
+    },
+  },
 };

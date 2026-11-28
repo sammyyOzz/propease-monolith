@@ -5,6 +5,14 @@ export enum PayoutStatus {
   PAID = 'paid',
 }
 
+/** A landlord-paid cost (e.g. a repair) taken off a payout. */
+export interface IPayoutDeduction {
+  expense: Types.ObjectId;
+  /** kobo */
+  amount: number;
+  description: string;
+}
+
 /**
  * Rent PropEase owes a landlord for one invoice period. PropEase pays the full
  * period rent (no interest) whatever plan the tenant chose; admins send the
@@ -16,8 +24,9 @@ export interface IPayout {
   property: Types.ObjectId;
   unit: Types.ObjectId;
   tenant: Types.ObjectId;
-  /** kobo */
+  /** kobo; the period rent before deductions */
   amount: number;
+  deductions: IPayoutDeduction[];
   periodStart: Date;
   periodEnd: Date;
   status: PayoutStatus;
@@ -33,3 +42,7 @@ export interface IPayoutFilters {
   propertyId?: string;
   status?: PayoutStatus;
 }
+
+/** What's left to pay the landlord after deductions (kobo). */
+export const getNetAmount = (payout: Pick<IPayout, 'amount' | 'deductions'>) =>
+  payout.amount - payout.deductions.reduce((total, d) => total + d.amount, 0);

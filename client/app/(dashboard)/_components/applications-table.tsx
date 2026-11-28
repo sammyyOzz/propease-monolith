@@ -7,6 +7,7 @@ import { urlBuilder } from '@/lib/query-builder';
 import { formatDate } from '@/lib/format';
 import { Application, ApplicationStatus } from '@/types/application';
 import StatusBadge from '@/components/status-badge';
+import FilterChips from '@/components/filter-chips';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -121,21 +122,7 @@ export default function ApplicationsTable({
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex gap-2">
-          {STATUS_FILTERS.map((filter) => (
-            <button
-              key={filter.label}
-              onClick={() => setStatus(filter.value)}
-              className={`px-3 py-1 rounded text-sm transition-colors ${
-                status === filter.value ? 'bg-yellow-400 text-black font-medium' : 'bg-white/5 text-gray-400 hover:text-white'
-              }`}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <FilterChips options={STATUS_FILTERS} value={status} onChange={setStatus} />
 
       {error && <p className="text-red-500 mb-4">{error}</p>}
 

@@ -11,6 +11,8 @@ export interface IUnit {
   media: IMedia[];
   /** Naira per year */
   annualRent?: number;
+  /** Naira per year, facility management; set by admins only */
+  annualServiceCharge?: number;
 }
 
 export interface IUnitDocument extends IUnit, Document {}

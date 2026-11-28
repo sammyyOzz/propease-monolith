@@ -102,6 +102,29 @@ describe('buildRentSchedule', () => {
     expect(schedule.installments.map((i) => i.dueDate)).toEqual([d('2027-01-01'), d('2027-04-01')]);
   });
 
+  it('adds the service charge without charging interest on it', () => {
+    const schedule = buildRentSchedule({
+      ...base,
+      frequency: 'quarterly',
+      annualServiceCharge: 100_000_00,
+    });
+    expect(schedule.serviceChargeAmount).toBe(100_000_00);
+    expect(schedule.interestAmount).toBe(120_000_00);
+    expect(schedule.totalAmount).toBe(1_420_000_00);
+    expect(sum(schedule.installments.map((i) => i.amount))).toBe(1_420_000_00);
+  });
+
+  it('prorates the service charge with the period', () => {
+    const schedule = buildRentSchedule({
+      ...base,
+      periodMonths: 6,
+      frequency: 'full',
+      annualServiceCharge: 100_000_00,
+    });
+    expect(schedule.serviceChargeAmount).toBe(50_000_00);
+    expect(schedule.totalAmount).toBe(650_000_00);
+  });
+
   it('drops the interest when a short period leaves a single payment', () => {
     const schedule = buildRentSchedule({ ...base, periodMonths: 4, frequency: 'bi-annual' });
     expect(schedule.installments).toHaveLength(1);

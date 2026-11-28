@@ -1,6 +1,13 @@
 import { Document, Types } from 'mongoose';
 import { PaymentFrequency } from './payment.schedule';
 
+export enum InvoiceType {
+  /** Rent (+ service charge) for a tenancy period, paid on the tenant's chosen plan */
+  RENT = 'rent',
+  /** One-off amount billed to a tenant, e.g. a repair they're responsible for */
+  CHARGE = 'charge',
+}
+
 export enum InvoiceStatus {
   UNPAID = 'unpaid',
   PARTIALLY_PAID = 'partially_paid',
@@ -29,19 +36,28 @@ export interface IInstallment {
   reference?: string;
 }
 
-/** Rent for one tenancy period, with the installment schedule the tenant chose. */
+/**
+ * Money a tenant owes. Rent invoices cover one tenancy period with the
+ * installment schedule the tenant chose; charge invoices are a single payment.
+ */
 export interface IInvoice {
+  type: InvoiceType;
   tenant: Types.ObjectId;
   property: Types.ObjectId;
   unit: Types.ObjectId;
   landlord: Types.ObjectId;
   payer: Types.ObjectId;
-  periodStart: Date;
-  periodEnd: Date;
-  frequency: PaymentFrequency;
-  interestPercent: number;
+  /** Rent invoices only */
+  periodStart?: Date;
+  periodEnd?: Date;
+  frequency?: PaymentFrequency;
+  interestPercent?: number;
   rentAmount: number;
+  serviceChargeAmount: number;
   interestAmount: number;
+  /** Charge invoices only */
+  description?: string;
+  serviceRequest?: Types.ObjectId;
   totalAmount: number;
   amountPaid: number;
   installments: IInstallment[];
@@ -66,5 +82,6 @@ export interface IPaymentDocument extends IPayment, Document {}
 
 export interface IInvoiceFilters {
   propertyId?: string;
+  type?: InvoiceType;
   status?: InvoiceStatus;
 }

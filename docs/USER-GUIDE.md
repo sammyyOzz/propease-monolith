@@ -16,6 +16,8 @@ One account can be a landlord on some properties and a tenant on others.
 - **Add a tenant yourself:** Tenants → Add Tenant. Pick the property and a vacant unit.
 - **Give a tenant an account:** on the Tenants page, click the person-plus icon. Copy the link it shows and send it to the tenant.
 - **See applications:** open the property → Applications tab. PropEase admins approve or reject them.
+- **Report a problem:** open the property → Maintenance tab → New request. Pick the unit, or "Whole property" for shared areas.
+- **See costs:** the Maintenance tab also lists expenses. Costs you pay are taken off your next rent payout.
 
 ## Tenants and people looking to rent
 
@@ -25,13 +27,21 @@ One account can be a landlord on some properties and a tenant on others.
 - **Your rentals:** once approved, the unit appears under "My Rentals" on your dashboard. Click it for your tenancy details.
 - **Choose how to pay:** on your rental page, pick a plan (one-time, every 6 months, every 4 months, quarterly or monthly), check the schedule, then confirm.
 - **Pay:** click "Pay now" on the next installment. You'll pay on Paystack and come back to a confirmation page.
+- **Service charge:** some units have a yearly service charge for facility management (cleaning, security, etc.). It's added to your rent.
+- **Report a problem:** on your rental page → Maintenance & Services → New request. Add photos or videos if you can.
+- **Other charges:** if a repair is billed to you, it shows on your rental page as a one-off charge you pay with "Pay now".
 
 ## PropEase admins
 
 - **Admins can manage everything:** every property, unit and tenant, not just their own.
 - **Applications:** sidebar → Applications. Approve (enter the lease dates) or reject, with an optional note.
 - **Approving** creates the tenant record, marks the unit occupied, and declines other pending applications for that unit.
-- **Payouts:** sidebar → Payouts lists the rent owed to each landlord. Send the bank transfer, then click "Mark paid" and enter the transfer reference.
+- **Payouts:** sidebar → Payouts lists the rent owed to each landlord, minus any repair costs they pay. Send the bank transfer, then click "Mark paid" and enter the transfer reference.
+- **Service charge:** set it per unit on the property's Units tab (only admins can). It funds facility management.
+- **Vendors:** sidebar → Vendors → Add vendor. Record what services they offer and their bank details.
+- **Service requests:** sidebar → Service Requests. For each job: Assign a vendor → Start → Complete.
+- **Completing a job:** enter the cost and who pays. Landlord: taken off their payout. Tenant: billed to them. PropEase: we cover it.
+- **Pay vendors:** sidebar → Vendors → Payments. Pay the vendor, then click "Mark paid" with the transfer reference.
 
 ## Payment rules
 
@@ -39,3 +49,5 @@ One account can be a landlord on some properties and a tenant on others.
 - **Installment interest** is a flat % of the period's rent, split evenly across the payments. One-time payments have no interest.
 - **Installments are paid in order.** The next one unlocks once the previous one is paid.
 - **Landlords get the full rent** for each period (no interest), whatever plan the tenant chose. The payout appears as soon as the tenant sets up their plan.
+- **Service charge** is split across installments like rent, but has no interest and isn't paid to the landlord.
+- **Landlord repair costs** come off their oldest pending payout that can cover the cost. If none can, the cost waits for the next payout.

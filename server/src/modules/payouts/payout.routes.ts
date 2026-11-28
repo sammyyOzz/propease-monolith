@@ -3,7 +3,8 @@ import { authenticate, authorize } from '../../middleware/auth.middleware';
 import { validate, validateQuery } from '../../middleware/validation.middleware';
 import { UserRoles } from '../users/user.types';
 import { payoutController } from './payout.controller';
-import { markPayoutPaidSchema, payoutQuerySchema } from './payout.validation';
+import { payoutQuerySchema } from './payout.validation';
+import { markPaidSchema } from '../../utils/mark-paid';
 
 const router = Router();
 
@@ -61,7 +62,7 @@ router.post(
   '/:id/mark-paid',
   authenticate,
   authorize(UserRoles.ADMIN),
-  validate(markPayoutPaidSchema),
+  validate(markPaidSchema),
   payoutController.markPaid,
 );
 

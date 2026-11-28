@@ -7,9 +7,10 @@ import {
   PaymentFrequency,
   PAYMENT_FREQUENCIES,
 } from './payment.schedule';
-import { IInvoiceFilters, InstallmentStatus, PaymentStatus } from './payment.types';
+import { IInvoiceFilters, InstallmentStatus, InvoiceType, PaymentStatus } from './payment.types';
 import tenantService from '../tenants/tenant.service';
 import payoutService from '../payouts/payout.service';
+import expenseService from '../expenses/expense.service';
 import paystackService, { IPaystackTransaction } from '../../services/paystack.service';
 import { AuthenticatedUser } from '../../middleware/auth.middleware';
 import { IPaginationParams } from '../../types/pagination.types';
@@ -18,9 +19,9 @@ import { ownerScope } from '../../utils/owner-scope';
 import { config } from '../../config/config';
 import ApiError from '../../utils/api-error';
 import logger from '../../utils/logger';
+import { idOf } from '../../utils/id-of';
 
 const toKobo = (naira: number) => Math.round(naira * 100);
-const idOf = (ref: unknown) => ((ref as { _id?: unknown })?._id ?? ref) as mongoose.Types.ObjectId;
 
 class PaymentService {
   getPlans() {
@@ -33,7 +34,11 @@ class PaymentService {
   /** Price the tenancy's next uninvoiced rent period under a plan, without saving anything. */
   async getQuote(user: AuthenticatedUser, tenancyId: string, frequency: PaymentFrequency) {
     const tenancy = await tenantService.getMyTenancyById(tenancyId, user.userId);
-    const unit = tenancy.unit as unknown as { _id: mongoose.Types.ObjectId; annualRent?: number };
+    const unit = tenancy.unit as unknown as {
+      _id: mongoose.Types.ObjectId;
+      annualRent?: number;
+      annualServiceCharge?: number;
+    };
 
     if (!unit?.annualRent) {
       throw ApiError.badRequest(
@@ -44,7 +49,7 @@ class PaymentService {
     const latest = await paymentRepository.findLatestInvoiceForTenant(
       tenancy._id as mongoose.Types.ObjectId,
     );
-    const periodStart = latest ? latest.periodEnd : tenancy.leaseStartDate;
+    const periodStart = latest?.periodEnd ?? tenancy.leaseStartDate;
 
     if (periodStart >= tenancy.leaseEndDate) {
       throw ApiError.badRequest('All rent for this lease has already been invoiced');
@@ -58,6 +63,7 @@ class PaymentService {
       periodMonths: period.periodMonths,
       frequency,
       interestPercent,
+      annualServiceCharge: toKobo(unit.annualServiceCharge ?? 0),
     });
 
     return { tenancy, period, frequency, interestPercent, schedule };
@@ -72,6 +78,7 @@ class PaymentService {
 
     try {
       const invoice = await paymentRepository.createInvoice({
+        type: InvoiceType.RENT,
         tenant: tenancy._id as mongoose.Types.ObjectId,
         property: idOf(tenancy.property),
         unit: idOf(tenancy.unit),
@@ -82,12 +89,15 @@ class PaymentService {
         frequency,
         interestPercent: schedule.interestAmount > 0 ? interestPercent : 0,
         rentAmount: schedule.rentAmount,
+        serviceChargeAmount: schedule.serviceChargeAmount,
         interestAmount: schedule.interestAmount,
         totalAmount: schedule.totalAmount,
         installments: schedule.installments,
       });
 
       await payoutService.createForInvoice(invoice);
+      // Apply any landlord-paid costs that were waiting for a payout
+      await expenseService.settleLandlordDeductions(invoice.property);
 
       return invoice;
     } catch (error) {
@@ -97,6 +107,48 @@ class PaymentService {
       }
       throw error;
     }
+  }
+
+  /**
+   * Bill a tenant a one-off amount (e.g. a repair they're responsible for).
+   * It's a single installment, due now, paid through the normal checkout.
+   */
+  async createCharge({
+    tenancyId,
+    amount,
+    description,
+    serviceRequest,
+  }: {
+    tenancyId: mongoose.Types.ObjectId;
+    /** kobo */
+    amount: number;
+    description: string;
+    serviceRequest?: mongoose.Types.ObjectId;
+  }) {
+    const tenancy = await tenantService.findById(tenancyId);
+
+    if (!tenancy) {
+      throw ApiError.notFound('Tenant not found');
+    }
+
+    if (!tenancy.user) {
+      throw ApiError.badRequest(
+        'This tenant has no PropEase account to bill. Create one from the Tenants page first.',
+      );
+    }
+
+    return paymentRepository.createInvoice({
+      type: InvoiceType.CHARGE,
+      tenant: tenancy._id as mongoose.Types.ObjectId,
+      property: tenancy.property,
+      unit: tenancy.unit,
+      landlord: tenancy.owner,
+      payer: tenancy.user,
+      description,
+      serviceRequest,
+      totalAmount: amount,
+      installments: [{ sequence: 1, amount, dueDate: new Date() }],
+    });
   }
 
   async getMyInvoices(user: AuthenticatedUser, tenancyId: string) {

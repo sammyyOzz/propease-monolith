@@ -6,9 +6,19 @@ import ApiError from '../../utils/api-error';
 import { AuthenticatedUser } from '../../middleware/auth.middleware';
 import cloudinaryService from '../../services/cloudinary.service';
 import { findRemovedMedia } from '../../utils/media.schema';
+import { UserRoles } from '../users/user.types';
+
+/** The service charge funds PropEase's facility management, so only admins set it. */
+const assertCanSetServiceCharge = (user: AuthenticatedUser, data: Partial<IUnit>) => {
+  if (data.annualServiceCharge !== undefined && user.role !== UserRoles.ADMIN) {
+    throw ApiError.forbidden('Only PropEase admins can set the service charge');
+  }
+};
 
 class UnitService {
   async createUnit(user: AuthenticatedUser, unitData: Partial<IUnit> & { propertyId: string }) {
+    assertCanSetServiceCharge(user, unitData);
+
     const { propertyId, ...restData } = unitData;
 
     // Verify the property exists and belongs to the logged-in user
@@ -76,6 +86,8 @@ class UnitService {
   }
 
   async updateUnit(id: string, user: AuthenticatedUser, unitData: Partial<IUnit>) {
+    assertCanSetServiceCharge(user, unitData);
+
     // First, find the unit and verify ownership via property
     const unit = await unitRepository.findById(id);
 

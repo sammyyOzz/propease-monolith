@@ -47,6 +47,9 @@ export default function AvailableUnits({ propertyId, ownerId }: { propertyId: st
                     {unit.annualRent && (
                       <p className="text-yellow-400 font-semibold mt-1">{formatNaira(unit.annualRent)} / year</p>
                     )}
+                    {!!unit.annualServiceCharge && (
+                      <p className="text-gray-400 text-sm">+ {formatNaira(unit.annualServiceCharge)} service charge / year</p>
+                    )}
                   </div>
                   {!isOwner && (
                     <Link

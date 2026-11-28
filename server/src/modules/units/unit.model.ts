@@ -40,6 +40,11 @@ const unitSchema = new Schema<IUnitDocument>(
       type: Number,
       min: 0,
     },
+    // Naira per year, facility management; set by admins only
+    annualServiceCharge: {
+      type: Number,
+      min: 0,
+    },
   },
   {
     timestamps: true,

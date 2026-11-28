@@ -6,6 +6,9 @@ import tenantRoutes from '../modules/tenants/tenant.routes';
 import applicationRoutes from '../modules/applications/application.routes';
 import paymentRoutes from '../modules/payments/payment.routes';
 import payoutRoutes from '../modules/payouts/payout.routes';
+import expenseRoutes from '../modules/expenses/expense.routes';
+import vendorRoutes from '../modules/vendors/vendor.routes';
+import serviceRequestRoutes from '../modules/service-requests/service-request.routes';
 
 const router = express.Router();
 
@@ -16,5 +19,8 @@ router.use('/tenants', tenantRoutes);
 router.use('/applications', applicationRoutes);
 router.use('/payments', paymentRoutes);
 router.use('/payouts', payoutRoutes);
+router.use('/expenses', expenseRoutes);
+router.use('/vendors', vendorRoutes);
+router.use('/service-requests', serviceRequestRoutes);
 
 export default router;

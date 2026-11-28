@@ -1,5 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
-import { IInvoiceDocument, InstallmentStatus, InvoiceStatus } from './payment.types';
+import { IInvoiceDocument, InstallmentStatus, InvoiceStatus, InvoiceType } from './payment.types';
 import { PAYMENT_FREQUENCIES } from './payment.schedule';
 
 const installmentSchema = new Schema({
@@ -29,8 +29,18 @@ const installmentSchema = new Schema({
   },
 });
 
+// Period fields only apply to rent invoices
+function isRent(this: { type: InvoiceType }) {
+  return this.type === InvoiceType.RENT;
+}
+
 const invoiceSchema = new Schema<IInvoiceDocument>(
   {
+    type: {
+      type: String,
+      enum: Object.values(InvoiceType),
+      default: InvoiceType.RENT,
+    },
     tenant: {
       type: Schema.Types.ObjectId,
       ref: 'Tenant',
@@ -61,32 +71,45 @@ const invoiceSchema = new Schema<IInvoiceDocument>(
     },
     periodStart: {
       type: Date,
-      required: true,
+      required: isRent,
     },
     periodEnd: {
       type: Date,
-      required: true,
+      required: isRent,
     },
     frequency: {
       type: String,
       enum: PAYMENT_FREQUENCIES,
-      required: true,
+      required: isRent,
     },
     interestPercent: {
       type: Number,
-      required: true,
       min: 0,
+      default: 0,
     },
     // Amounts are in kobo
     rentAmount: {
       type: Number,
-      required: true,
       min: 0,
+      default: 0,
+    },
+    serviceChargeAmount: {
+      type: Number,
+      min: 0,
+      default: 0,
     },
     interestAmount: {
       type: Number,
-      required: true,
       min: 0,
+      default: 0,
+    },
+    description: {
+      type: String,
+      trim: true,
+    },
+    serviceRequest: {
+      type: Schema.Types.ObjectId,
+      ref: 'ServiceRequest',
     },
     totalAmount: {
       type: Number,
@@ -110,8 +133,15 @@ const invoiceSchema = new Schema<IInvoiceDocument>(
   { timestamps: true },
 );
 
-// One invoice per tenancy period
-invoiceSchema.index({ tenant: 1, periodStart: 1 }, { unique: true });
+// One rent invoice per tenancy period (charges have no period)
+invoiceSchema.index(
+  { tenant: 1, periodStart: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { type: InvoiceType.RENT },
+    name: 'tenant_rent_period_unique',
+  },
+);
 
 const Invoice = mongoose.model<IInvoiceDocument>('Invoice', invoiceSchema);
 

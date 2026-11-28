@@ -1,12 +1,13 @@
 import mongoose from 'mongoose';
 import payoutRepository from './payout.repository';
-import { IPayoutFilters, PayoutStatus } from './payout.types';
+import { IPayout, IPayoutFilters, PayoutStatus } from './payout.types';
 import { IInvoiceDocument } from '../payments/payment.types';
 import { AuthenticatedUser } from '../../middleware/auth.middleware';
 import { IPaginationParams } from '../../types/pagination.types';
 import { PaginationHelper } from '../../utils/pagination';
 import { ownerScope } from '../../utils/owner-scope';
 import ApiError from '../../utils/api-error';
+import { IMarkPaidInput, markPaidFields } from '../../utils/mark-paid';
 
 class PayoutService {
   /** The landlord is owed the period's rent (without interest) as soon as it's invoiced. */
@@ -33,11 +34,7 @@ class PayoutService {
     return PaginationHelper.formatResponse(data, page, limit, total);
   }
 
-  async markPaid(
-    id: string,
-    admin: AuthenticatedUser,
-    { reference, note }: { reference: string; note?: string },
-  ) {
+  async markPaid(id: string, admin: AuthenticatedUser, input: IMarkPaidInput) {
     const payout = await payoutRepository.findOne({ _id: id });
 
     if (!payout) {
@@ -48,13 +45,7 @@ class PayoutService {
       throw ApiError.badRequest('This payout has already been marked as paid');
     }
 
-    return payoutRepository.update(id, {
-      status: PayoutStatus.PAID,
-      paidAt: new Date(),
-      paidBy: new mongoose.Types.ObjectId(admin.userId),
-      reference,
-      note,
-    });
+    return payoutRepository.update(id, markPaidFields(admin, input) as Partial<IPayout>);
   }
 }
 

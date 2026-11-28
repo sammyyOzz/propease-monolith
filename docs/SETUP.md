@@ -42,6 +42,11 @@ This file is git-ignored, so create it yourself.
 - **Local testing:** the webhook can't reach `localhost`, but payments still confirm when the tenant returns to the callback page. Use a tunnel (e.g. ngrok) to test the webhook itself.
 - **Test cards:** listed in Paystack's docs under "Test Payments".
 
+## Upgrading an existing database
+
+- **Databases that had invoices before service requests were added:** drop the old invoice index once, or a tenant can't get more than one one-off charge:
+  `db.invoices.dropIndex("tenant_1_periodStart_1")`
+
 ## Making someone an admin
 
 There is no screen for this yet. Set the role in the database, then have the user log out and back in:

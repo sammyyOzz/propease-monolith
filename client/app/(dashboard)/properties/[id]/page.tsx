@@ -14,6 +14,9 @@ import { uploadFilesToCloudinary } from "@/lib/upload";
 import { useAuth } from "@/lib/auth";
 import { formatNaira } from "@/lib/format";
 import ApplicationsTable from "../../_components/applications-table";
+import ServiceRequestForm from "../../_components/service-request-form";
+import ServiceRequestsTable from "../../_components/service-requests-table";
+import ExpensesTable from "../../_components/expenses-table";
 import {
   Dialog,
   DialogContent,
@@ -23,13 +26,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-type Tab = "overview" | "units" | "applications";
+type Tab = "overview" | "units" | "applications" | "maintenance";
 
 export default function PropertyDetailPage() {
   const router = useRouter();
   const params = useParams();
   const propertyId = params.id as string;
   const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const [showRequestForm, setShowRequestForm] = useState(false);
+  const [requestsVersion, setRequestsVersion] = useState(0);
+  const [expensesVersion, setExpensesVersion] = useState(0);
 
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [property, setProperty] = useState<Property | null>(null);
@@ -46,6 +53,7 @@ export default function PropertyDetailPage() {
     floor: "",
     description: "",
     annualRent: "",
+    annualServiceCharge: "",
   });
   const [unitMedia, setUnitMedia] = useState<MediaPreview[]>([]);
   const [savingUnit, setSavingUnit] = useState(false);
@@ -91,6 +99,7 @@ export default function PropertyDetailPage() {
       floor: unit.floor || "",
       description: unit.description || "",
       annualRent: unit.annualRent?.toString() ?? "",
+      annualServiceCharge: unit.annualServiceCharge?.toString() ?? "",
     });
     setUnitMedia((unit.media ?? []).map(previewFromMedia));
     setShowForm(true);
@@ -99,7 +108,7 @@ export default function PropertyDetailPage() {
   const handleCancelForm = () => {
     setShowForm(false);
     setEditingUnit(null);
-    setFormData({ name: "", floor: "", description: "", annualRent: "" });
+    setFormData({ name: "", floor: "", description: "", annualRent: "", annualServiceCharge: "" });
     setUnitMedia([]);
   };
 
@@ -115,6 +124,9 @@ export default function PropertyDetailPage() {
       await api.put(urlBuilder.units.update(editingUnit._id), {
         ...formData,
         annualRent: formData.annualRent ? parseFloat(formData.annualRent) : undefined,
+        // Only admins may set the service charge, so only they send it
+        annualServiceCharge:
+          isAdmin && formData.annualServiceCharge ? parseFloat(formData.annualServiceCharge) : undefined,
         media: [...keptMedia, ...uploaded],
       });
       handleCancelForm();
@@ -242,6 +254,19 @@ export default function PropertyDetailPage() {
           >
             Applications
             {activeTab === "applications" && (
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-400" />
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab("maintenance")}
+            className={`pb-4 text-sm font-medium transition-colors relative ${
+              activeTab === "maintenance"
+                ? "text-yellow-400"
+                : "text-gray-400 hover:text-white"
+            }`}
+          >
+            Maintenance
+            {activeTab === "maintenance" && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-400" />
             )}
           </button>
@@ -381,6 +406,21 @@ export default function PropertyDetailPage() {
                       placeholder="e.g., 1200000"
                     />
                   </div>
+                  {isAdmin && (
+                    <div>
+                      <label className="block text-gray-400 text-sm mb-2">Service Charge / yr (₦)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={formData.annualServiceCharge}
+                        onChange={(e) =>
+                          setFormData({ ...formData, annualServiceCharge: e.target.value })
+                        }
+                        className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400"
+                        placeholder="Facility management"
+                      />
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="block text-gray-400 text-sm mb-2">Photos & Videos</label>
@@ -450,6 +490,11 @@ export default function PropertyDetailPage() {
                       </td>
                       <td className="py-4 px-4 text-gray-400">
                         {unit.annualRent ? formatNaira(unit.annualRent) : "—"}
+                        {!!unit.annualServiceCharge && (
+                          <span className="block text-xs text-gray-500">
+                            + {formatNaira(unit.annualServiceCharge)} service
+                          </span>
+                        )}
                       </td>
                       <td className="py-4 px-4">
                         <span
@@ -495,7 +540,39 @@ export default function PropertyDetailPage() {
       {/* Applications Tab */}
       {activeTab === "applications" && (
         <div className="bg-black rounded-lg border border-white/10 p-6">
-          <ApplicationsTable propertyId={propertyId} canReview={user?.role === "admin"} />
+          <ApplicationsTable propertyId={propertyId} canReview={isAdmin} />
+        </div>
+      )}
+
+      {/* Maintenance Tab */}
+      {activeTab === "maintenance" && (
+        <div className="space-y-6">
+          <div className="bg-black rounded-lg border border-white/10 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-white">Requests</h2>
+              <Button size="sm" onClick={() => setShowRequestForm(true)}>
+                New request
+              </Button>
+            </div>
+            <ServiceRequestsTable
+              mode="all"
+              propertyId={propertyId}
+              isAdmin={isAdmin}
+              refreshKey={requestsVersion}
+              onChanged={() => setExpensesVersion((v) => v + 1)}
+            />
+          </div>
+          <div className="bg-black rounded-lg border border-white/10 p-6">
+            <h2 className="text-lg font-semibold text-white mb-4">Expenses</h2>
+            <ExpensesTable propertyId={propertyId} refreshKey={expensesVersion} />
+          </div>
+          <ServiceRequestForm
+            open={showRequestForm}
+            onClose={() => setShowRequestForm(false)}
+            onCreated={() => setRequestsVersion((v) => v + 1)}
+            propertyId={propertyId}
+            units={units}
+          />
         </div>
       )}
 

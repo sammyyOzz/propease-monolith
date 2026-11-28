@@ -1,6 +1,27 @@
 import mongoose, { Schema } from 'mongoose';
 import { IPayoutDocument, PayoutStatus } from './payout.types';
 
+const deductionSchema = new Schema(
+  {
+    expense: {
+      type: Schema.Types.ObjectId,
+      ref: 'Expense',
+      required: true,
+    },
+    // kobo
+    amount: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    description: {
+      type: String,
+      required: true,
+    },
+  },
+  { _id: false },
+);
+
 const payoutSchema = new Schema<IPayoutDocument>(
   {
     invoice: {
@@ -35,6 +56,10 @@ const payoutSchema = new Schema<IPayoutDocument>(
       type: Number,
       required: true,
       min: 0,
+    },
+    deductions: {
+      type: [deductionSchema],
+      default: [],
     },
     periodStart: {
       type: Date,

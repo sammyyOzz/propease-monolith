@@ -17,6 +17,8 @@ export interface Unit {
   media: Media[];
   /** Naira per year */
   annualRent?: number;
+  /** Naira per year, facility management; set by admins */
+  annualServiceCharge?: number;
   createdAt: string;
   updatedAt: string;
 }

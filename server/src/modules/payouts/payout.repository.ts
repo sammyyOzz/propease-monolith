@@ -1,6 +1,6 @@
 import { FilterQuery, Types } from 'mongoose';
 import Payout from './payout.model';
-import { IPayout, IPayoutDocument, IPayoutFilters } from './payout.types';
+import { IPayout, IPayoutDocument, IPayoutFilters, PayoutStatus } from './payout.types';
 
 class PayoutRepository {
   async create(data: Partial<IPayout>): Promise<IPayoutDocument> {
@@ -36,6 +36,12 @@ class PayoutRepository {
     // updateOne + findOne: findByIdAndUpdate's return type hits TS2590 here
     await Payout.updateOne({ _id: id }, { $set: data });
     return this.findOne({ _id: id });
+  }
+
+  async findPendingForProperty(propertyId: Types.ObjectId): Promise<IPayoutDocument[]> {
+    return Payout.find({ property: propertyId, status: PayoutStatus.PENDING }).sort({
+      periodStart: 1,
+    });
   }
 
   buildFilter(filters: IPayoutFilters): FilterQuery<IPayout> {

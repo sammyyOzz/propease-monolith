@@ -70,6 +70,10 @@ class TenantService {
     return tenants;
   }
 
+  async findById(id: mongoose.Types.ObjectId | string) {
+    return Tenant.findById(id);
+  }
+
   async linkUserByEmail(userId: string, email: string) {
     await Tenant.updateMany(
       { email: email.toLowerCase(), user: { $exists: false } },
@@ -128,7 +132,7 @@ class TenantService {
   async getMyTenancies(userId: string) {
     return Tenant.find({ user: new mongoose.Types.ObjectId(userId) })
       .populate('property', 'title state lga country images usage propertyType')
-      .populate('unit', 'name floor description media annualRent')
+      .populate('unit', 'name floor description media annualRent annualServiceCharge')
       .sort({ leaseStartDate: -1 });
   }
 
@@ -138,7 +142,7 @@ class TenantService {
       user: new mongoose.Types.ObjectId(userId),
     })
       .populate('property', 'title state lga country images usage propertyType')
-      .populate('unit', 'name floor description media annualRent');
+      .populate('unit', 'name floor description media annualRent annualServiceCharge');
 
     if (!tenancy) {
       throw ApiError.notFound('Tenancy not found');

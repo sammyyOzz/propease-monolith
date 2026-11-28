@@ -8,6 +8,7 @@ import {
   IInvoiceFilters,
   InstallmentStatus,
   InvoiceStatus,
+  InvoiceType,
   IPayment,
   IPaymentDocument,
   PaymentStatus,
@@ -25,11 +26,11 @@ class PaymentRepository {
   }
 
   async findLatestInvoiceForTenant(tenantId: Types.ObjectId): Promise<IInvoiceDocument | null> {
-    return Invoice.findOne({ tenant: tenantId }).sort({ periodStart: -1 });
+    return Invoice.findOne({ tenant: tenantId, type: InvoiceType.RENT }).sort({ periodStart: -1 });
   }
 
   async findInvoicesForTenant(tenantId: Types.ObjectId): Promise<IInvoiceDocument[]> {
-    return Invoice.find({ tenant: tenantId }).sort({ periodStart: -1 });
+    return Invoice.find({ tenant: tenantId }).sort({ createdAt: -1 });
   }
 
   async findAllInvoices(
@@ -125,6 +126,10 @@ class PaymentRepository {
 
     if (filters.status) {
       filter.status = filters.status;
+    }
+
+    if (filters.type) {
+      filter.type = filters.type;
     }
 
     return filter;

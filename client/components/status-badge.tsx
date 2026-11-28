@@ -6,9 +6,17 @@ const STATUS_STYLES: Record<string, string> = {
   paid: 'bg-green-500/20 text-green-400',
   unpaid: 'bg-red-500/20 text-red-400',
   'partially paid': 'bg-yellow-400/20 text-yellow-400',
+  open: 'bg-yellow-400/20 text-yellow-400',
+  assigned: 'bg-blue-500/20 text-blue-400',
+  'in progress': 'bg-blue-500/20 text-blue-400',
+  completed: 'bg-green-500/20 text-green-400',
+  cancelled: 'bg-white/10 text-gray-400',
+  active: 'bg-green-500/20 text-green-400',
+  inactive: 'bg-white/10 text-gray-400',
 };
 
-export default function StatusBadge({ status }: { status: string }) {
+export default function StatusBadge({ status: rawStatus }: { status: string }) {
+  const status = rawStatus.replace(/_/g, ' ');
   return (
     <span
       className={`inline-block px-2 py-1 text-xs font-medium rounded capitalize ${

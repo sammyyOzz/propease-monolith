@@ -94,16 +94,19 @@ export default function RentPayments({ tenancyId }: { tenancyId: string }) {
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <p className="text-white font-medium">
-                  {formatDate(invoice.periodStart)} – {formatDate(invoice.periodEnd)}
+                  {invoice.type === 'charge'
+                    ? invoice.description
+                    : `${formatDate(invoice.periodStart!)} – ${formatDate(invoice.periodEnd!)}`}
                 </p>
                 <p className="text-gray-400 text-sm">
-                  {PAYMENT_FREQUENCY_LABELS[invoice.frequency]} · Paid {formatKobo(invoice.amountPaid)} of{' '}
-                  {formatKobo(invoice.totalAmount)}
+                  {invoice.type === 'charge' ? 'One-off charge' : PAYMENT_FREQUENCY_LABELS[invoice.frequency!]} · Paid{' '}
+                  {formatKobo(invoice.amountPaid)} of {formatKobo(invoice.totalAmount)}
+                  {invoice.serviceChargeAmount > 0 && ` · includes ${formatKobo(invoice.serviceChargeAmount)} service charge`}
                   {invoice.interestAmount > 0 &&
-                    ` (includes ${invoice.interestPercent}% installment interest of ${formatKobo(invoice.interestAmount)})`}
+                    ` · includes ${invoice.interestPercent}% installment interest of ${formatKobo(invoice.interestAmount)}`}
                 </p>
               </div>
-              <StatusBadge status={invoice.status.replace('_', ' ')} />
+              <StatusBadge status={invoice.status} />
             </div>
             <table className="w-full text-sm">
               <thead>
@@ -148,6 +151,7 @@ export default function RentPayments({ tenancyId }: { tenancyId: string }) {
           </p>
           <p className="text-gray-400 text-sm mb-4">
             Rent {formatKobo(quote.rentAmount)}
+            {quote.serviceChargeAmount > 0 && ` + service charge ${formatKobo(quote.serviceChargeAmount)}`}
             {plans && plans.installmentInterestPercent > 0 &&
               ` · Installment plans add ${plans.installmentInterestPercent}% interest`}
           </p>

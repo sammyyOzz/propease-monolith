@@ -27,7 +27,7 @@ class UnitRepository {
 
   async findPublic(filter: FilterQuery<IUnit> = {}): Promise<IUnitDocument[]> {
     return await Unit.find(filter)
-      .select('name floor description status media annualRent property')
+      .select('name floor description status media annualRent annualServiceCharge property')
       .sort({ name: 1 })
       .exec();
   }
