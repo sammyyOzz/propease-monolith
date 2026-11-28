@@ -1,0 +1,41 @@
+# PropEase User Guide
+
+How to use PropEase as a landlord, a tenant and a PropEase admin.
+One account can be a landlord on some properties and a tenant on others.
+
+## Getting started
+
+- **Sign up / log in:** use the buttons on the home page. Your dashboard shows your properties, rentals and applications.
+- **Got a set-password link?** PropEase created your account for you. Open the link, choose a password, and you're logged in. The link works once and expires after 72 hours.
+
+## Landlords
+
+- **Add a property:** Properties → Add Property. Units are created automatically from "Total Units".
+- **Set up units:** open the property → Units tab → edit a unit to set its name, floor, annual rent, and photos/videos.
+- **Annual rent is required** before tenants can pay for that unit.
+- **Add a tenant yourself:** Tenants → Add Tenant. Pick the property and a vacant unit.
+- **Give a tenant an account:** on the Tenants page, click the person-plus icon. Copy the link it shows and send it to the tenant.
+- **See applications:** open the property → Applications tab. PropEase admins approve or reject them.
+
+## Tenants and people looking to rent
+
+- **Find a place:** Browse Listings → open a property to see its available units, photos, videos and rent.
+- **Apply:** click Apply on a unit and fill in your details. You need an account first.
+- **Track applications:** your dashboard shows each application's status. You can withdraw a pending one.
+- **Your rentals:** once approved, the unit appears under "My Rentals" on your dashboard. Click it for your tenancy details.
+- **Choose how to pay:** on your rental page, pick a plan (one-time, every 6 months, every 4 months, quarterly or monthly), check the schedule, then confirm.
+- **Pay:** click "Pay now" on the next installment. You'll pay on Paystack and come back to a confirmation page.
+
+## PropEase admins
+
+- **Admins can manage everything:** every property, unit and tenant, not just their own.
+- **Applications:** sidebar → Applications. Approve (enter the lease dates) or reject, with an optional note.
+- **Approving** creates the tenant record, marks the unit occupied, and declines other pending applications for that unit.
+- **Payouts:** sidebar → Payouts lists the rent owed to each landlord. Send the bank transfer, then click "Mark paid" and enter the transfer reference.
+
+## Payment rules
+
+- **Rent periods** are 12 months from the lease start. A shorter final period is charged by month.
+- **Installment interest** is a flat % of the period's rent, split evenly across the payments. One-time payments have no interest.
+- **Installments are paid in order.** The next one unlocks once the previous one is paid.
+- **Landlords get the full rent** for each period (no interest), whatever plan the tenant chose. The payout appears as soon as the tenant sets up their plan.

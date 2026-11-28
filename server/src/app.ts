@@ -15,7 +15,14 @@ app.use(cors({
   credentials: true,
 }));
 
-app.use(express.json());
+app.use(
+  express.json({
+    // Keep the raw body so webhook signatures (e.g. Paystack) can be verified
+    verify: (req, res, buf) => {
+      (req as express.Request).rawBody = buf;
+    },
+  }),
+);
 app.use(express.urlencoded({ extended: true }));
 
 app.use((req, res, next) => {

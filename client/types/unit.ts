@@ -15,6 +15,8 @@ export interface Unit {
   property: string;
   tenant?: Tenant;
   media: Media[];
+  /** Naira per year */
+  annualRent?: number;
   createdAt: string;
   updatedAt: string;
 }

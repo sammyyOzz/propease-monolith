@@ -9,6 +9,8 @@ export interface IUnit {
   property: Types.ObjectId;
   tenant?: Types.ObjectId;
   media: IMedia[];
+  /** Naira per year */
+  annualRent?: number;
 }
 
 export interface IUnitDocument extends IUnit, Document {}

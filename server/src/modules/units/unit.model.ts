@@ -35,6 +35,11 @@ const unitSchema = new Schema<IUnitDocument>(
       type: [mediaSchema],
       default: [],
     },
+    // Naira per year
+    annualRent: {
+      type: Number,
+      min: 0,
+    },
   },
   {
     timestamps: true,

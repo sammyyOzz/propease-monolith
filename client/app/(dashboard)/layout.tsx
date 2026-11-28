@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Building2, Users, LogOut, ClipboardList } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, LogOut, ClipboardList, Banknote } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import Image from 'next/image';
 
@@ -12,7 +12,10 @@ const navLinks = [
   { href: '/tenants', label: 'Tenants', icon: Users },
 ];
 
-const adminLinks = [{ href: '/admin/applications', label: 'Applications', icon: ClipboardList }];
+const adminLinks = [
+  { href: '/admin/applications', label: 'Applications', icon: ClipboardList },
+  { href: '/admin/payouts', label: 'Payouts', icon: Banknote },
+];
 
 export default function DashboardLayout({
   children,

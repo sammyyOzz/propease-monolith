@@ -93,12 +93,7 @@ pnpm start
 
 ## 🔑 Environment Variables
 
-Create a `.env.local` file:
-
-```bash
-# API Configuration
-NEXT_PUBLIC_API_URL=http://localhost:5000
-```
+Create a `.env.local` file. The variables are listed in [docs/SETUP.md](../docs/SETUP.md).
 
 ---
 

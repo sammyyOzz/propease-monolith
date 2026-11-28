@@ -128,7 +128,7 @@ class TenantService {
   async getMyTenancies(userId: string) {
     return Tenant.find({ user: new mongoose.Types.ObjectId(userId) })
       .populate('property', 'title state lga country images usage propertyType')
-      .populate('unit', 'name floor description media')
+      .populate('unit', 'name floor description media annualRent')
       .sort({ leaseStartDate: -1 });
   }
 
@@ -138,7 +138,7 @@ class TenantService {
       user: new mongoose.Types.ObjectId(userId),
     })
       .populate('property', 'title state lga country images usage propertyType')
-      .populate('unit', 'name floor description media');
+      .populate('unit', 'name floor description media annualRent');
 
     if (!tenancy) {
       throw ApiError.notFound('Tenancy not found');

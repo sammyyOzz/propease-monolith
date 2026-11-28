@@ -129,4 +129,37 @@ export const urlBuilder = {
       return `/applications/${id}/reject`;
     },
   },
+
+  // Payments endpoints
+  payments: {
+    plans(): string {
+      return '/payments/plans';
+    },
+    quote(query: { tenancyId: string; frequency: string }): string {
+      return `/payments/quote${createQueryString(query)}`;
+    },
+    createInvoice(): string {
+      return '/payments/invoices';
+    },
+    myInvoices(query: { tenancyId: string }): string {
+      return `/payments/invoices/mine${createQueryString(query)}`;
+    },
+    pay(invoiceId: string, installmentId: string): string {
+      return `/payments/invoices/${invoiceId}/installments/${installmentId}/pay`;
+    },
+    verify(reference: string): string {
+      return `/payments/verify/${encodeURIComponent(reference)}`;
+    },
+  },
+
+  // Payouts endpoints
+  payouts: {
+    list(query?: { status?: string; propertyId?: string; page?: number; limit?: number }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/payouts${queryString}`;
+    },
+    markPaid(id: string): string {
+      return `/payouts/${id}/mark-paid`;
+    },
+  },
 };

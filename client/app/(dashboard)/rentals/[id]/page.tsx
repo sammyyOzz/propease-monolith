@@ -10,6 +10,7 @@ import { formatDate } from '@/lib/format';
 import { Tenancy } from '@/types/tenancy';
 import MediaGallery from '@/components/media-gallery';
 import { previewFromMedia } from '@/components/media-picker';
+import RentPayments from './rent-payments';
 
 /** Tenant sub-dashboard for one tenancy. */
 export default function RentalPage() {
@@ -83,6 +84,8 @@ export default function RentalPage() {
         {tenancy.unit?.description && <p className="text-gray-300 mt-6">{tenancy.unit.description}</p>}
         <MediaGallery items={(tenancy.unit?.media ?? []).map(previewFromMedia)} />
       </div>
+
+      <RentPayments tenancyId={tenancy._id} />
     </div>
   );
 }

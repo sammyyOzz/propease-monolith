@@ -5,6 +5,7 @@ import Link from 'next/link';
 import api from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
 import { useAuth } from '@/lib/auth';
+import { formatNaira } from '@/lib/format';
 import { Unit } from '@/types/unit';
 import MediaGallery from './media-gallery';
 import { previewFromMedia } from './media-picker';
@@ -43,6 +44,9 @@ export default function AvailableUnits({ propertyId, ownerId }: { propertyId: st
                   <div>
                     <h3 className="text-lg font-semibold text-white">{unit.name}</h3>
                     {unit.floor && <p className="text-sm text-gray-400">{unit.floor}</p>}
+                    {unit.annualRent && (
+                      <p className="text-yellow-400 font-semibold mt-1">{formatNaira(unit.annualRent)} / year</p>
+                    )}
                   </div>
                   {!isOwner && (
                     <Link

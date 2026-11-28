@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import MediaPicker, { MediaPreview, previewFromMedia } from "@/components/media-picker";
 import { uploadFilesToCloudinary } from "@/lib/upload";
 import { useAuth } from "@/lib/auth";
+import { formatNaira } from "@/lib/format";
 import ApplicationsTable from "../../_components/applications-table";
 import {
   Dialog,
@@ -44,6 +45,7 @@ export default function PropertyDetailPage() {
     name: "",
     floor: "",
     description: "",
+    annualRent: "",
   });
   const [unitMedia, setUnitMedia] = useState<MediaPreview[]>([]);
   const [savingUnit, setSavingUnit] = useState(false);
@@ -88,6 +90,7 @@ export default function PropertyDetailPage() {
       name: unit.name,
       floor: unit.floor || "",
       description: unit.description || "",
+      annualRent: unit.annualRent?.toString() ?? "",
     });
     setUnitMedia((unit.media ?? []).map(previewFromMedia));
     setShowForm(true);
@@ -96,7 +99,7 @@ export default function PropertyDetailPage() {
   const handleCancelForm = () => {
     setShowForm(false);
     setEditingUnit(null);
-    setFormData({ name: "", floor: "", description: "" });
+    setFormData({ name: "", floor: "", description: "", annualRent: "" });
     setUnitMedia([]);
   };
 
@@ -111,6 +114,7 @@ export default function PropertyDetailPage() {
 
       await api.put(urlBuilder.units.update(editingUnit._id), {
         ...formData,
+        annualRent: formData.annualRent ? parseFloat(formData.annualRent) : undefined,
         media: [...keptMedia, ...uploaded],
       });
       handleCancelForm();
@@ -324,7 +328,7 @@ export default function PropertyDetailPage() {
             <div className="mb-6 bg-white/5 border border-white/10 rounded-lg p-4">
               <h3 className="text-white font-medium mb-4">Edit Unit</h3>
               <form onSubmit={handleSubmitForm} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div>
                     <label className="block text-gray-400 text-sm mb-2">
                       Unit Name <span className="text-red-500">*</span>
@@ -362,6 +366,19 @@ export default function PropertyDetailPage() {
                       }
                       className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400"
                       placeholder="Optional description"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-gray-400 text-sm mb-2">Annual Rent (₦)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={formData.annualRent}
+                      onChange={(e) =>
+                        setFormData({ ...formData, annualRent: e.target.value })
+                      }
+                      className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400"
+                      placeholder="e.g., 1200000"
                     />
                   </div>
                 </div>
@@ -405,6 +422,9 @@ export default function PropertyDetailPage() {
                       Description
                     </th>
                     <th className="text-left text-gray-400 text-sm font-medium py-3 px-4">
+                      Annual Rent
+                    </th>
+                    <th className="text-left text-gray-400 text-sm font-medium py-3 px-4">
                       Status
                     </th>
                     <th className="text-left text-gray-400 text-sm font-medium py-3 px-4">
@@ -427,6 +447,9 @@ export default function PropertyDetailPage() {
                       </td>
                       <td className="py-4 px-4 text-gray-400">
                         {unit.description || "—"}
+                      </td>
+                      <td className="py-4 px-4 text-gray-400">
+                        {unit.annualRent ? formatNaira(unit.annualRent) : "—"}
                       </td>
                       <td className="py-4 px-4">
                         <span

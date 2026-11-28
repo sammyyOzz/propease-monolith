@@ -32,6 +32,15 @@ export const config = {
     apiKey: process.env.CLOUDINARY_API_KEY || '',
     apiSecret: process.env.CLOUDINARY_API_SECRET || '',
   },
+  paystack: {
+    secretKey: process.env.PAYSTACK_SECRET_KEY || '',
+    baseUrl: 'https://api.paystack.co',
+    /** Client page Paystack redirects to after checkout */
+    callbackUrl: process.env.PAYSTACK_CALLBACK_URL || 'http://localhost:3000/payments/callback',
+  },
+  payments: {
+    installmentInterestPercent: parseFloat(process.env.INSTALLMENT_INTEREST_PERCENT || '0'),
+  },
 } as const;
 
 if (!config.jwt.secret) {

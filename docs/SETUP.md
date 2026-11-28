@@ -1,0 +1,51 @@
+# PropEase Setup
+
+Everything you need to run PropEase, and where each key comes from.
+
+## Running locally
+
+1. **Server:** `cd server && yarn install && yarn dev` — the API runs on `http://localhost:5000`.
+2. **Client:** `cd client && pnpm install && pnpm dev` — the app runs on `http://localhost:3000`.
+3. **Redis** must be running before you start the server (default `localhost:6379`).
+4. **API docs** (Swagger) are at `http://localhost:5000/api-docs` once the server is running.
+
+## Server environment (`server/.env`)
+
+Copy `server/.env.example` to `server/.env` and fill these in.
+
+| Variable | What it's for |
+| --- | --- |
+| `PORT` | Port the API listens on. Default `5000`. |
+| `MONGODB_URL` | MongoDB connection string (e.g. from MongoDB Atlas → Connect). |
+| `JWT_SECRET` | Any long random string. Used to sign login tokens. Keep it secret. |
+| `JWT_ACCESS_EXPIRATION` / `JWT_REFRESH_EXPIRATION` | How long logins last, e.g. `30m` and `7d`. |
+| `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | Where Redis runs. Stores refresh tokens and set-password links. |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary dashboard → Settings → API Keys. Used to delete uploaded photos/videos. |
+| `PAYSTACK_SECRET_KEY` | Paystack dashboard → Settings → API Keys & Webhooks. Use the `sk_test_...` key until you go live. |
+| `PAYSTACK_CALLBACK_URL` | Page Paystack sends tenants back to after paying: `<client-url>/payments/callback`. |
+| `INSTALLMENT_INTEREST_PERCENT` | Flat interest added to the rent when a tenant pays in installments, e.g. `10`. |
+
+## Client environment (`client/.env.local`)
+
+This file is git-ignored, so create it yourself.
+
+| Variable | What it's for |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | The API base URL, including `/api/v1`, e.g. `http://localhost:5000/api/v1`. |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Same cloud name as the server. |
+| `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` | An **unsigned** upload preset (Cloudinary → Settings → Upload). It must allow images, videos and raw files. |
+
+## Paystack
+
+- **Test vs live:** `sk_test_...` keys take test cards only; switch to `sk_live_...` when you go live.
+- **Webhook:** in Paystack → Settings → API Keys & Webhooks, set the webhook URL to `<api-url>/api/v1/payments/webhook`.
+- **Local testing:** the webhook can't reach `localhost`, but payments still confirm when the tenant returns to the callback page. Use a tunnel (e.g. ngrok) to test the webhook itself.
+- **Test cards:** listed in Paystack's docs under "Test Payments".
+
+## Making someone an admin
+
+There is no screen for this yet. Set the role in the database, then have the user log out and back in:
+
+```js
+db.users.updateOne({ email: "person@example.com" }, { $set: { role: "admin" } })
+```

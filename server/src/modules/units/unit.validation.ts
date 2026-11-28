@@ -7,6 +7,7 @@ export const createUnitSchema: ObjectSchema = Joi.object({
   description: Joi.string().optional(),
   status: Joi.string().valid('vacant', 'occupied').optional(),
   media: Joi.array().items(mediaValidation).optional(),
+  annualRent: Joi.number().min(0).optional(),
   propertyId: Joi.string().required(),
 });
 
@@ -16,6 +17,7 @@ export const updateUnitSchema: ObjectSchema = Joi.object({
   description: Joi.string().optional(),
   status: Joi.string().valid('vacant', 'occupied').optional(),
   media: Joi.array().items(mediaValidation).optional(),
+  annualRent: Joi.number().min(0).optional(),
 });
 
 export const availableUnitsQuerySchema: ObjectSchema = Joi.object({
