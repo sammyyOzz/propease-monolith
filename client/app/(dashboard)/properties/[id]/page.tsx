@@ -17,6 +17,8 @@ import ApplicationsTable from "../../_components/applications-table";
 import ServiceRequestForm from "../../_components/service-request-form";
 import ServiceRequestsTable from "../../_components/service-requests-table";
 import ExpensesTable from "../../_components/expenses-table";
+import InspectionsTable from "../../_components/inspections-table";
+import RequestInspectionForm from "../../_components/request-inspection-form";
 import {
   Dialog,
   DialogContent,
@@ -26,7 +28,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-type Tab = "overview" | "units" | "applications" | "maintenance";
+type Tab = "overview" | "units" | "applications" | "maintenance" | "inspections";
+
+const TABS: { value: Tab; label: string }[] = [
+  { value: "overview", label: "Overview" },
+  { value: "units", label: "Units" },
+  { value: "applications", label: "Applications" },
+  { value: "maintenance", label: "Maintenance" },
+  { value: "inspections", label: "Inspections" },
+];
 
 export default function PropertyDetailPage() {
   const router = useRouter();
@@ -37,6 +47,8 @@ export default function PropertyDetailPage() {
   const [showRequestForm, setShowRequestForm] = useState(false);
   const [requestsVersion, setRequestsVersion] = useState(0);
   const [expensesVersion, setExpensesVersion] = useState(0);
+  const [showInspectionForm, setShowInspectionForm] = useState(false);
+  const [inspectionsVersion, setInspectionsVersion] = useState(0);
 
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [property, setProperty] = useState<Property | null>(null);
@@ -218,58 +230,22 @@ export default function PropertyDetailPage() {
       {/* Tab Bar */}
       <div className="border-b border-white/10 mb-6">
         <div className="flex gap-8">
-          <button
-            onClick={() => setActiveTab("overview")}
-            className={`pb-4 text-sm font-medium transition-colors relative ${
-              activeTab === "overview"
-                ? "text-yellow-400"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            Overview
-            {activeTab === "overview" && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-400" />
-            )}
-          </button>
-          <button
-            onClick={() => setActiveTab("units")}
-            className={`pb-4 text-sm font-medium transition-colors relative ${
-              activeTab === "units"
-                ? "text-yellow-400"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            Units
-            {activeTab === "units" && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-400" />
-            )}
-          </button>
-          <button
-            onClick={() => setActiveTab("applications")}
-            className={`pb-4 text-sm font-medium transition-colors relative ${
-              activeTab === "applications"
-                ? "text-yellow-400"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            Applications
-            {activeTab === "applications" && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-400" />
-            )}
-          </button>
-          <button
-            onClick={() => setActiveTab("maintenance")}
-            className={`pb-4 text-sm font-medium transition-colors relative ${
-              activeTab === "maintenance"
-                ? "text-yellow-400"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            Maintenance
-            {activeTab === "maintenance" && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-400" />
-            )}
-          </button>
+          {TABS.map((tab) => (
+            <button
+              key={tab.value}
+              onClick={() => setActiveTab(tab.value)}
+              className={`pb-4 text-sm font-medium transition-colors relative ${
+                activeTab === tab.value
+                  ? "text-yellow-400"
+                  : "text-gray-400 hover:text-white"
+              }`}
+            >
+              {tab.label}
+              {activeTab === tab.value && (
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-400" />
+              )}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -570,6 +546,26 @@ export default function PropertyDetailPage() {
             open={showRequestForm}
             onClose={() => setShowRequestForm(false)}
             onCreated={() => setRequestsVersion((v) => v + 1)}
+            propertyId={propertyId}
+            units={units}
+          />
+        </div>
+      )}
+
+      {/* Inspections Tab */}
+      {activeTab === "inspections" && (
+        <div className="bg-black rounded-lg border border-white/10 p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-white">Inspections</h2>
+            <Button size="sm" onClick={() => setShowInspectionForm(true)}>
+              Request inspection
+            </Button>
+          </div>
+          <InspectionsTable propertyId={propertyId} isAdmin={isAdmin} refreshKey={inspectionsVersion} />
+          <RequestInspectionForm
+            open={showInspectionForm}
+            onClose={() => setShowInspectionForm(false)}
+            onCreated={() => setInspectionsVersion((v) => v + 1)}
             propertyId={propertyId}
             units={units}
           />

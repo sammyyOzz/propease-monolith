@@ -18,6 +18,9 @@ One account can be a landlord on some properties and a tenant on others.
 - **See applications:** open the property → Applications tab. PropEase admins approve or reject them.
 - **Report a problem:** open the property → Maintenance tab → New request. Pick the unit, or "Whole property" for shared areas.
 - **See costs:** the Maintenance tab also lists expenses. Costs you pay are taken off your next rent payout.
+- **Request an inspection:** open the property → Inspections tab → Request inspection. Pick the whole property or one unit.
+- **Read the report:** when it's done, open the inspection on the Inspections tab to see the condition, findings, photos, videos and documents.
+- **Cancel an inspection:** you can cancel it until PropEase schedules the visit.
 
 ## Tenants and people looking to rent
 
@@ -42,6 +45,8 @@ One account can be a landlord on some properties and a tenant on others.
 - **Service requests:** sidebar → Service Requests. For each job: Assign a vendor → Start → Complete.
 - **Completing a job:** enter the cost and who pays. Landlord: taken off their payout. Tenant: billed to them. PropEase: we cover it.
 - **Pay vendors:** sidebar → Vendors → Payments. Pay the vendor, then click "Mark paid" with the transfer reference.
+- **Inspections:** sidebar → Inspections. Schedule the visit (date + inspector), then Submit report after it.
+- **A report needs** a summary and an overall condition (excellent, good, fair or poor). Add findings, photos, videos or a PDF.
 
 ## Payment rules
 

@@ -11,6 +11,12 @@ const STATUS_STYLES: Record<string, string> = {
   'in progress': 'bg-blue-500/20 text-blue-400',
   completed: 'bg-green-500/20 text-green-400',
   cancelled: 'bg-white/10 text-gray-400',
+  requested: 'bg-yellow-400/20 text-yellow-400',
+  scheduled: 'bg-blue-500/20 text-blue-400',
+  excellent: 'bg-green-500/20 text-green-400',
+  good: 'bg-green-500/20 text-green-400',
+  fair: 'bg-yellow-400/20 text-yellow-400',
+  poor: 'bg-red-500/20 text-red-400',
   active: 'bg-green-500/20 text-green-400',
   inactive: 'bg-white/10 text-gray-400',
 };

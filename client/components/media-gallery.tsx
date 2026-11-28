@@ -1,3 +1,4 @@
+import { FileText } from 'lucide-react';
 import { MediaPreview } from './media-picker';
 
 /** Grid of images/videos. Pass `onRemove` to show a remove button on each item. */
@@ -14,7 +15,17 @@ export default function MediaGallery({
     <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 gap-3">
       {items.map((item) => (
         <div key={item.id} className="relative aspect-square group">
-          {item.isVideo ? (
+          {item.kind === 'file' ? (
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full h-full flex flex-col items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 text-gray-300 hover:text-white text-xs p-2 text-center break-all"
+            >
+              <FileText size={28} />
+              {item.file?.name ?? 'Open document'}
+            </a>
+          ) : item.kind === 'video' ? (
             <video
               src={item.url}
               controls

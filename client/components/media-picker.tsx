@@ -7,19 +7,19 @@ import MediaGallery from './media-gallery';
 export interface MediaPreview {
   id: string;
   url: string;
-  isVideo: boolean;
+  kind: 'image' | 'video' | 'file';
   /** Set for newly selected files that still need uploading */
   file?: File;
   /** Set for already-uploaded media that carries Cloudinary metadata */
   media?: Media;
 }
 
-export const previewFromUrl = (url: string): MediaPreview => ({ id: url, url, isVideo: false });
+export const previewFromUrl = (url: string): MediaPreview => ({ id: url, url, kind: 'image' });
 
 export const previewFromMedia = (media: Media): MediaPreview => ({
   id: media.publicId,
   url: media.url,
-  isVideo: media.resourceType === 'video',
+  kind: media.resourceType === 'raw' ? 'file' : media.resourceType,
   media,
 });
 
@@ -44,7 +44,7 @@ export default function MediaPicker({
       id: `new-${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
       file,
       url: URL.createObjectURL(file),
-      isVideo: file.type.startsWith('video/'),
+      kind: file.type.startsWith('video/') ? 'video' : file.type.startsWith('image/') ? 'image' : 'file',
     }));
 
     onChange([...items, ...added]);

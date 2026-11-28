@@ -218,4 +218,24 @@ export const urlBuilder = {
       return `/expenses${queryString}`;
     },
   },
+
+  // Inspections
+  inspections: {
+    create(): string {
+      return '/inspections';
+    },
+    list(query?: { propertyId?: string; status?: string; page?: number; limit?: number }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/inspections${queryString}`;
+    },
+    schedule(id: string): string {
+      return `/inspections/${id}/schedule`;
+    },
+    report(id: string): string {
+      return `/inspections/${id}/report`;
+    },
+    cancel(id: string): string {
+      return `/inspections/${id}/cancel`;
+    },
+  },
 };
