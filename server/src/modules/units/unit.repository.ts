@@ -25,6 +25,13 @@ class UnitRepository {
       .exec();
   }
 
+  async findPublic(filter: FilterQuery<IUnit> = {}): Promise<IUnitDocument[]> {
+    return await Unit.find(filter)
+      .select('name floor description status media property')
+      .sort({ name: 1 })
+      .exec();
+  }
+
   async update(id: string, data: Partial<IUnit>): Promise<IUnitDocument | null> {
     return await Unit.findByIdAndUpdate(id, { $set: data }, { new: true })
       .populate('property', 'title owner')

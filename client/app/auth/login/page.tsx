@@ -18,7 +18,10 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await login(email, password);
+      // Return to the page that sent the user here (same-site paths only)
+      const next = new URLSearchParams(window.location.search).get("next");
+      const redirectTo = next?.startsWith("/") && !next.startsWith("//") ? next : undefined;
+      await login(email, password, redirectTo);
     } catch (err: any) {
       setError(err.message || "Invalid email or password");
     } finally {

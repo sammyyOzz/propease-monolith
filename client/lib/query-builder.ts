@@ -22,6 +22,9 @@ export const urlBuilder = {
     logout(): string {
       return '/auth/logout';
     },
+    setPassword(): string {
+      return '/auth/set-password';
+    },
   },
 
   // Properties endpoints
@@ -54,6 +57,9 @@ export const urlBuilder = {
       const queryString = query ? createQueryString(query) : '';
       return `/units${queryString}`;
     },
+    available(query: { propertyId: string }): string {
+      return `/units/available${createQueryString(query)}`;
+    },
     vacant(query?: { propertyId?: string }): string {
       const queryString = query ? createQueryString(query) : '';
       return `/units/vacant${queryString}`;
@@ -77,6 +83,15 @@ export const urlBuilder = {
     list(): string {
       return '/tenants';
     },
+    mine(): string {
+      return '/tenants/mine';
+    },
+    mineById(id: string): string {
+      return `/tenants/mine/${id}`;
+    },
+    createAccount(id: string): string {
+      return `/tenants/${id}/account`;
+    },
     create(): string {
       return '/tenants';
     },
@@ -88,6 +103,30 @@ export const urlBuilder = {
     },
     delete(id: string): string {
       return `/tenants/${id}`;
+    },
+  },
+
+  // Applications endpoints
+  applications: {
+    create(): string {
+      return '/applications';
+    },
+    list(query?: { propertyId?: string; status?: string; page?: number; limit?: number }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/applications${queryString}`;
+    },
+    mine(query?: { page?: number; limit?: number }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/applications/mine${queryString}`;
+    },
+    withdraw(id: string): string {
+      return `/applications/${id}/withdraw`;
+    },
+    approve(id: string): string {
+      return `/applications/${id}/approve`;
+    },
+    reject(id: string): string {
+      return `/applications/${id}/reject`;
     },
   },
 };

@@ -30,6 +30,20 @@ class AuthController {
     });
   });
 
+  setPassword = asyncHandler(async (req: Request, res: Response) => {
+    const { token, password } = req.body;
+    const result = await authService.setPassword(token, password);
+
+    res.status(200).json({
+      success: true,
+      message: 'Password set successfully',
+      data: {
+        user: result.user,
+        tokens: result.tokens,
+      },
+    });
+  });
+
   me = asyncHandler(async (req: Request, res: Response) => {
     const user = await authService.me(req.user!.email);
 

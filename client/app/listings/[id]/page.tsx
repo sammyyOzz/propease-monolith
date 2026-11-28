@@ -7,6 +7,7 @@ import Image from 'next/image';
 import api from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
 import { useAuth } from '@/lib/auth';
+import AvailableUnits from '@/components/available-units';
 
 interface Property {
   _id: string;
@@ -301,6 +302,8 @@ export default function ListingDetailPage() {
             </div>
           </div>
         )}
+
+        {property && <AvailableUnits propertyId={property._id} ownerId={property.owner?._id} />}
       </main>
     </div>
   );

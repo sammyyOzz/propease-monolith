@@ -18,6 +18,10 @@ export const updateUnitSchema: ObjectSchema = Joi.object({
   media: Joi.array().items(mediaValidation).optional(),
 });
 
+export const availableUnitsQuerySchema: ObjectSchema = Joi.object({
+  propertyId: Joi.string().required(),
+});
+
 export const unitQuerySchema: ObjectSchema = Joi.object({
   propertyId: Joi.string().required(),
   status: Joi.string().valid('vacant', 'occupied').optional(),

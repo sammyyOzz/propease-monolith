@@ -21,8 +21,9 @@ interface AuthTokens {
 interface AuthContextType {
   user: User | null;
   token: string | null;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, redirectTo?: string) => Promise<void>;
   signup: (firstName: string, lastName: string, email: string, password: string) => Promise<void>;
+  setPassword: (token: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   loading: boolean;
 }
@@ -70,19 +71,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const login = async (email: string, password: string) => {
+  const startSession = (user: User, tokens: AuthTokens, redirectTo = '/dashboard') => {
+    localStorage.setItem('accessToken', tokens.accessToken);
+    localStorage.setItem('refreshToken', tokens.refreshToken); // TODO: move this from localStorage
+    setUser(user);
+    setToken(tokens.accessToken);
+    router.push(redirectTo);
+  };
+
+  const login = async (email: string, password: string, redirectTo?: string) => {
     try {
       const response = await api.post<{ success: boolean; data: { user: User; tokens: AuthTokens } }>(
         urlBuilder.auth.login(),
         { email, password }
       );
 
-      const { user, tokens } = response.data;
-      localStorage.setItem('accessToken', tokens.accessToken);
-      localStorage.setItem('refreshToken', tokens.refreshToken); // TODO: move this from localStorage
-      setUser(user);
-      setToken(tokens.accessToken);
-      router.push('/dashboard');
+      startSession(response.data.user, response.data.tokens, redirectTo);
     } catch (error: any) {
       throw new Error(error.message || 'Login failed');
     }
@@ -95,13 +99,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         { firstName, lastName, email, password }
       );
 
-      const { user, tokens } = response.data;
-      localStorage.setItem('accessToken', tokens.accessToken);
-      setUser(user);
-      setToken(tokens.accessToken);
-      router.push('/dashboard');
+      startSession(response.data.user, response.data.tokens);
     } catch (error: any) {
       throw new Error(error.message || 'Signup failed');
+    }
+  };
+
+  const setPassword = async (token: string, password: string) => {
+    try {
+      const response = await api.post<{ success: boolean; data: { user: User; tokens: AuthTokens } }>(
+        urlBuilder.auth.setPassword(),
+        { token, password }
+      );
+
+      startSession(response.data.user, response.data.tokens);
+    } catch (error: any) {
+      throw new Error(error.message || 'Failed to set password');
     }
   };
 
@@ -119,7 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, signup, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, login, signup, setPassword, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );

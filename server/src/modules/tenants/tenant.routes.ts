@@ -18,6 +18,44 @@ const router = Router();
 
 /**
  * @swagger
+ * /v1/tenants/mine:
+ *   get:
+ *     summary: Get tenancies linked to the logged-in user (the user is the tenant)
+ *     tags: [Tenants]
+ *     security:
+ *       - bearerAuth: []
+ */
+router.get('/mine', authenticate, tenantController.getMyTenancies);
+
+/**
+ * @swagger
+ * /v1/tenants/mine/{id}:
+ *   get:
+ *     summary: Get one of the logged-in user's tenancies
+ *     tags: [Tenants]
+ *     security:
+ *       - bearerAuth: []
+ */
+router.get('/mine/:id', authenticate, tenantController.getMyTenancyById);
+
+/**
+ * @swagger
+ * /v1/tenants/{id}/account:
+ *   post:
+ *     summary: Create a user account for a tenant and return a one-time password setup token
+ *     tags: [Tenants]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       201:
+ *         description: Account created (setupToken returned) or linked to an existing user (setupToken null)
+ *       409:
+ *         description: Tenant already has an account
+ */
+router.post('/:id/account', authenticate, tenantController.createAccount);
+
+/**
+ * @swagger
  * /v1/tenants:
  *   get:
  *     summary: Get all tenants belonging to the logged-in user

@@ -42,6 +42,15 @@ class UnitController {
     });
   });
 
+  getAvailableUnits = asyncHandler(async (req: Request, res: Response) => {
+    const units = await unitService.getAvailableUnits(req.query.propertyId as string);
+
+    res.status(200).json({
+      success: true,
+      data: { units },
+    });
+  });
+
   updateUnit = asyncHandler(async (req: Request, res: Response) => {
     const user = req.user!;
     const { id } = req.params;

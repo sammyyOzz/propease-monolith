@@ -28,7 +28,7 @@ export interface IGuarantor {
   email: string;
 }
 
-export interface ITenant {
+export interface ITenantProfile {
   firstName: string;
   lastName: string;
   dateOfBirth: Date;
@@ -39,12 +39,16 @@ export interface ITenant {
   residentialAddress: IResidentialAddress;
   emergencyContact: IEmergencyContact;
   guarantor?: IGuarantor;
+}
+
+export interface ITenant extends ITenantProfile {
   property: Types.ObjectId;
   unit: Types.ObjectId;
   leaseStartDate: Date;
   leaseEndDate: Date;
   moveInDate: Date;
   owner: Types.ObjectId;
+  user?: Types.ObjectId;
 }
 
 export interface ITenantDocument extends ITenant, Document {}

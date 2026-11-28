@@ -11,6 +11,8 @@ import { Unit } from "@/types/unit";
 import { Button } from "@/components/ui/button";
 import MediaPicker, { MediaPreview, previewFromMedia } from "@/components/media-picker";
 import { uploadFilesToCloudinary } from "@/lib/upload";
+import { useAuth } from "@/lib/auth";
+import ApplicationsTable from "../../_components/applications-table";
 import {
   Dialog,
   DialogContent,
@@ -20,12 +22,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-type Tab = "overview" | "units";
+type Tab = "overview" | "units" | "applications";
 
 export default function PropertyDetailPage() {
   const router = useRouter();
   const params = useParams();
   const propertyId = params.id as string;
+  const { user } = useAuth();
 
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [property, setProperty] = useState<Property | null>(null);
@@ -222,6 +225,19 @@ export default function PropertyDetailPage() {
           >
             Units
             {activeTab === "units" && (
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-400" />
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab("applications")}
+            className={`pb-4 text-sm font-medium transition-colors relative ${
+              activeTab === "applications"
+                ? "text-yellow-400"
+                : "text-gray-400 hover:text-white"
+            }`}
+          >
+            Applications
+            {activeTab === "applications" && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-400" />
             )}
           </button>
@@ -450,6 +466,13 @@ export default function PropertyDetailPage() {
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Applications Tab */}
+      {activeTab === "applications" && (
+        <div className="bg-black rounded-lg border border-white/10 p-6">
+          <ApplicationsTable propertyId={propertyId} canReview={user?.role === "admin"} />
         </div>
       )}
 

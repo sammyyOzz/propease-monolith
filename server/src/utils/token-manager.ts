@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import jwt, { JwtPayload, Secret, SignOptions } from 'jsonwebtoken';
 import { config } from '../config/config';
 import { CACHE_TTL } from '../config/constants';
@@ -45,6 +46,11 @@ class TokenManager {
     const accessToken = this.generateAccessToken(payload);
     const refreshToken = this.generateRefreshToken(payload);
     return { accessToken, refreshToken };
+  }
+
+  /** Random, URL-safe token for one-time links (e.g. password setup). */
+  generateOpaqueToken(): string {
+    return crypto.randomBytes(32).toString('hex');
   }
 
   getRefreshTokenTTL(): number {

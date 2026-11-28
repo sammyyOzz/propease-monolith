@@ -64,6 +64,17 @@ class UnitService {
     return units;
   }
 
+  /** Public: vacant units of a listed property, for prospective tenants. */
+  async getAvailableUnits(propertyId: string) {
+    const property = await propertyRepository.findById(propertyId);
+
+    if (!property || !property.isAvailable) {
+      throw ApiError.notFound('Property not found');
+    }
+
+    return unitRepository.findPublic(unitRepository.buildFilter({ propertyId, status: 'vacant' }));
+  }
+
   async updateUnit(id: string, user: AuthenticatedUser, unitData: Partial<IUnit>) {
     // First, find the unit and verify ownership via property
     const unit = await unitRepository.findById(id);

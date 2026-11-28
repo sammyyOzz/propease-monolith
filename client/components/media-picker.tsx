@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { Media } from '@/types/media';
+import MediaGallery from './media-gallery';
 
 export interface MediaPreview {
   id: string;
@@ -72,40 +73,7 @@ export default function MediaPicker({
       />
       {hint && <p className="text-xs text-gray-500 mt-1">{hint}</p>}
 
-      {items.length > 0 && (
-        <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 gap-3">
-          {items.map((item) => (
-            <div key={item.id} className="relative aspect-square group">
-              {item.isVideo ? (
-                <video
-                  src={item.url}
-                  controls
-                  className="w-full h-full object-cover rounded-lg border border-white/10"
-                />
-              ) : (
-                <img
-                  src={item.url}
-                  alt={item.file ? 'New upload preview' : 'Saved media'}
-                  className="w-full h-full object-cover rounded-lg border border-white/10"
-                />
-              )}
-              <button
-                type="button"
-                onClick={() => handleRemove(item)}
-                className="absolute top-1 right-1 w-6 h-6 bg-black/70 hover:bg-red-500 text-white rounded-full flex items-center justify-center text-sm font-bold transition-colors"
-                aria-label="Remove media"
-              >
-                ×
-              </button>
-              {!item.file && (
-                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-black/60 text-xs text-white rounded">
-                  Saved
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
+      <MediaGallery items={items} onRemove={handleRemove} />
     </>
   );
 }

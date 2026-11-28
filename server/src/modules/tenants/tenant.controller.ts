@@ -26,6 +26,40 @@ class TenantController {
     });
   });
 
+  getMyTenancies = asyncHandler(async (req: Request, res: Response) => {
+    const tenancies = await tenantService.getMyTenancies(req.user!.userId);
+
+    res.status(200).json({
+      success: true,
+      data: { tenancies },
+    });
+  });
+
+  getMyTenancyById = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+
+    const tenancy = await tenantService.getMyTenancyById(id, req.user!.userId);
+
+    res.status(200).json({
+      success: true,
+      data: { tenancy },
+    });
+  });
+
+  createAccount = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+
+    const result = await tenantService.createAccount(id, req.user!);
+
+    res.status(201).json({
+      success: true,
+      message: result.linkedExistingUser
+        ? 'Tenant linked to an existing user account'
+        : 'Tenant account created',
+      data: result,
+    });
+  });
+
   getTenantById = asyncHandler(async (req: Request, res: Response) => {
     const user = req.user!;
     const { id } = req.params;

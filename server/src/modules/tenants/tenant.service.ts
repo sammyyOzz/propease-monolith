@@ -6,6 +6,10 @@ import { ITenant } from './tenant.types';
 import ApiError from '../../utils/api-error';
 import { AuthenticatedUser } from '../../middleware/auth.middleware';
 import { ownerScope } from '../../utils/owner-scope';
+import userRepository from '../users/user.repository';
+import redisService from '../../services/redis.service';
+import tokenManager from '../../utils/token-manager';
+import { CACHE_TTL } from '../../config/constants';
 
 class TenantService {
   async createTenant(user: AuthenticatedUser, tenantData: Partial<ITenant>) {
@@ -35,10 +39,17 @@ class TenantService {
       throw ApiError.badRequest('Unit is not vacant');
     }
 
+    // Link the tenant to an existing user account with the same email
+    const existingUser = tenantData.user
+      ? null
+      : await userRepository.findByEmail(tenantData.email!);
+    const linkedUser = tenantData.user ?? existingUser?._id;
+
     // Create the tenant
     const tenant = await Tenant.create({
       ...tenantData,
       owner: propertyDoc.owner,
+      user: linkedUser,
     });
 
     // Update the unit to occupied and set tenant reference
@@ -57,6 +68,83 @@ class TenantService {
       .sort({ createdAt: -1 });
 
     return tenants;
+  }
+
+  async linkUserByEmail(userId: string, email: string) {
+    await Tenant.updateMany(
+      { email: email.toLowerCase(), user: { $exists: false } },
+      { $set: { user: new mongoose.Types.ObjectId(userId) } },
+    );
+  }
+
+  /**
+   * Create a user account for a tenant that doesn't have one. Returns a
+   * one-time token the tenant uses to set their password. If a user with the
+   * tenant's email already exists, the tenant is linked to it instead.
+   */
+  async createAccount(id: string, user: AuthenticatedUser) {
+    const tenant = await Tenant.findOne({
+      _id: new mongoose.Types.ObjectId(id),
+      ...ownerScope(user),
+    });
+
+    if (!tenant) {
+      throw ApiError.notFound('Tenant not found');
+    }
+
+    if (tenant.user) {
+      throw ApiError.conflict('This tenant already has an account');
+    }
+
+    const existingUser = await userRepository.findByEmail(tenant.email);
+
+    if (existingUser) {
+      tenant.user = new mongoose.Types.ObjectId(String(existingUser._id));
+      await tenant.save();
+      return { linkedExistingUser: true, setupToken: null };
+    }
+
+    const newUser = await userRepository.createUser({
+      firstName: tenant.firstName,
+      lastName: tenant.lastName,
+      email: tenant.email,
+      // Unusable random password until the tenant sets their own via the link
+      password: tokenManager.generateOpaqueToken(),
+    });
+
+    tenant.user = new mongoose.Types.ObjectId(String(newUser._id));
+    await tenant.save();
+
+    const setupToken = tokenManager.generateOpaqueToken();
+    await redisService.setPasswordSetupToken(
+      setupToken,
+      String(newUser._id),
+      CACHE_TTL.PASSWORD_SETUP,
+    );
+
+    return { linkedExistingUser: false, setupToken };
+  }
+
+  async getMyTenancies(userId: string) {
+    return Tenant.find({ user: new mongoose.Types.ObjectId(userId) })
+      .populate('property', 'title state lga country images usage propertyType')
+      .populate('unit', 'name floor description media')
+      .sort({ leaseStartDate: -1 });
+  }
+
+  async getMyTenancyById(id: string, userId: string) {
+    const tenancy = await Tenant.findOne({
+      _id: new mongoose.Types.ObjectId(id),
+      user: new mongoose.Types.ObjectId(userId),
+    })
+      .populate('property', 'title state lga country images usage propertyType')
+      .populate('unit', 'name floor description media');
+
+    if (!tenancy) {
+      throw ApiError.notFound('Tenancy not found');
+    }
+
+    return tenancy;
   }
 
   async getTenantById(id: string, user: AuthenticatedUser) {

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Building2, Users, LogOut } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, LogOut, ClipboardList } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import Image from 'next/image';
 
@@ -12,13 +12,16 @@ const navLinks = [
   { href: '/tenants', label: 'Tenants', icon: Users },
 ];
 
+const adminLinks = [{ href: '/admin/applications', label: 'Applications', icon: ClipboardList }];
+
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const visibleLinks = user?.role === 'admin' ? [...navLinks, ...adminLinks] : navLinks;
 
   const handleLogout = () => {
     logout();
@@ -38,7 +41,7 @@ export default function DashboardLayout({
         {/* Navigation */}
         <nav className="flex-1 px-4 py-4">
           <ul className="space-y-2">
-            {navLinks.map((link) => {
+            {visibleLinks.map((link) => {
               const Icon = link.icon;
               const isActive = pathname === link.href;
 

@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
-import api from '@/lib/api';
+import { Plus, Pencil, Trash2, UserPlus } from 'lucide-react';
+import api, { getErrorMessage } from '@/lib/api';
+import { formatDate } from '@/lib/format';
 import { urlBuilder } from '@/lib/query-builder';
 import { Button } from '@/components/ui/button';
 import {
@@ -32,6 +33,7 @@ interface Tenant {
     _id: string;
     name: string;
   };
+  user?: string;
 }
 
 export default function TenantsPage() {
@@ -41,6 +43,8 @@ export default function TenantsPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [tenantToDelete, setTenantToDelete] = useState<Tenant | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [accountResult, setAccountResult] = useState<{ tenant: Tenant; setupLink: string | null } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const fetchTenants = async () => {
     try {
@@ -69,12 +73,28 @@ export default function TenantsPage() {
     return { text: 'Active', color: 'text-green-500' };
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+  const handleCreateAccount = async (tenant: Tenant) => {
+    try {
+      const response = await api.post<{ data: { setupToken: string | null } }>(
+        urlBuilder.tenants.createAccount(tenant._id),
+        {}
+      );
+      const { setupToken } = response.data;
+      setCopied(false);
+      setAccountResult({
+        tenant,
+        setupLink: setupToken ? `${window.location.origin}/auth/set-password?token=${setupToken}` : null,
+      });
+      await fetchTenants();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to create account'));
+    }
+  };
+
+  const handleCopyLink = async () => {
+    if (!accountResult?.setupLink) return;
+    await navigator.clipboard.writeText(accountResult.setupLink);
+    setCopied(true);
   };
 
   const handleDeleteClick = (tenant: Tenant) => {
@@ -234,6 +254,17 @@ export default function TenantsPage() {
                     </td>
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-2">
+                        {!tenant.user && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Create account"
+                            className="h-8 w-8 text-gray-400 hover:text-yellow-400 hover:bg-yellow-400/10"
+                            onClick={() => handleCreateAccount(tenant)}
+                          >
+                            <UserPlus className="h-4 w-4" />
+                          </Button>
+                        )}
                         <Link href={`/tenants/${tenant._id}/edit`}>
                           <Button
                             variant="ghost"
@@ -260,6 +291,40 @@ export default function TenantsPage() {
           </table>
         </div>
       </div>
+
+      {/* Account created Dialog */}
+      <Dialog open={!!accountResult} onOpenChange={(open) => !open && setAccountResult(null)}>
+        <DialogContent className="bg-black border border-white/10 text-white">
+          <DialogHeader>
+            <DialogTitle>
+              {accountResult?.setupLink ? 'Account Created' : 'Account Linked'}
+            </DialogTitle>
+            <DialogDescription className="text-gray-400">
+              {accountResult?.setupLink
+                ? `Send this link to ${accountResult.tenant.firstName} so they can set their password. It works once and expires in 72 hours.`
+                : `${accountResult?.tenant.email} already had a PropEase account, so the tenant record is now linked to it.`}
+            </DialogDescription>
+          </DialogHeader>
+          {accountResult?.setupLink && (
+            <div className="flex gap-2">
+              <input
+                readOnly
+                value={accountResult.setupLink}
+                onFocus={(e) => e.target.select()}
+                className="flex-1 px-3 py-2 bg-white/5 border border-white/10 rounded text-gray-300 text-sm"
+              />
+              <Button onClick={handleCopyLink} className="bg-yellow-400 text-black hover:bg-yellow-300">
+                {copied ? 'Copied' : 'Copy'}
+              </Button>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAccountResult(null)} className="border-white/20 text-white hover:bg-white/5">
+              Done
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

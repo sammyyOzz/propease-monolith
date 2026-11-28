@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, isAuthenticated } from "@/lib/auth";
 import ListProperties from "../_components/list-properties";
+import MyRentals from "../_components/my-rentals";
+import MyApplications from "../_components/my-applications";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -24,6 +26,8 @@ export default function DashboardPage() {
           Hello, {user?.firstName} {user?.lastName}!
         </p>
         <ListProperties />
+        <MyRentals />
+        <MyApplications />
       </main>
     </div>
   );

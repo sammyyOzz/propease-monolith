@@ -1,19 +1,13 @@
 import tokenManager from '../../utils/token-manager';
 import ApiError from '../../utils/api-error';
 import redisService from '../../services/redis.service';
-import { IUser } from '../users/user.types';
+import { IUser, IUserDocument } from '../users/user.types';
 import userRepository from '../users/user.repository';
 import { omit } from '../../utils/omit';
+import tenantService from '../tenants/tenant.service';
 
 class AuthService {
-  async signup(userData: Partial<IUser>) {
-    const existingUser = await userRepository.findByEmail(userData.email!);
-    if (existingUser) {
-      throw ApiError.conflict('Email already registered');
-    }
-
-    const user = await userRepository.createUser(userData);
-
+  private async issueSession(user: IUserDocument) {
     const { accessToken, refreshToken } = tokenManager.generateTokenPair(
       String(user._id),
       user.email,
@@ -34,6 +28,20 @@ class AuthService {
     };
   }
 
+  async signup(userData: Partial<IUser>) {
+    const existingUser = await userRepository.findByEmail(userData.email!);
+    if (existingUser) {
+      throw ApiError.conflict('Email already registered');
+    }
+
+    const user = await userRepository.createUser(userData);
+
+    // Link any tenant records a landlord/admin already created with this email
+    await tenantService.linkUserByEmail(String(user._id), user.email);
+
+    return this.issueSession(user);
+  }
+
   async login(email: string, password: string) {
     const user = await userRepository.findByEmail(email);
     if (!user) {
@@ -45,24 +53,22 @@ class AuthService {
       throw ApiError.unauthorized('Invalid credentials');
     }
 
-    const { accessToken, refreshToken } = tokenManager.generateTokenPair(
-      String(user._id),
-      user.email,
-      user.role,
-    );
+    return this.issueSession(user);
+  }
 
-    await redisService.setRefreshToken(
-      String(user._id),
-      refreshToken,
-      tokenManager.getRefreshTokenTTL(),
-    );
+  async setPassword(token: string, password: string) {
+    const userId = await redisService.getPasswordSetupUserId(token);
+    const user = userId ? await userRepository.findById(userId) : null;
 
-    const safeUser = omit(user.toObject(), ['password', '__v']);
+    if (!user) {
+      throw ApiError.badRequest('This link is invalid or has expired');
+    }
 
-    return {
-      user: safeUser,
-      tokens: { accessToken, refreshToken },
-    };
+    user.password = password;
+    await user.save();
+    await redisService.deletePasswordSetupToken(token);
+
+    return this.issueSession(user);
   }
 
   async me(email: string) {
@@ -93,19 +99,9 @@ class AuthService {
       throw ApiError.unauthorized('User not found');
     }
 
-    const { accessToken, refreshToken } = tokenManager.generateTokenPair(
-      String(user._id),
-      user.email,
-      user.role,
-    );
+    const { tokens } = await this.issueSession(user);
 
-    await redisService.setRefreshToken(
-      String(user._id),
-      refreshToken,
-      tokenManager.getRefreshTokenTTL(),
-    );
-
-    return { accessToken, refreshToken };
+    return tokens;
   }
 
   async logout(userId: string): Promise<void> {

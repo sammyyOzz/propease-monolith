@@ -17,6 +17,10 @@ class PropertyRepository {
     return await Property.findOne({ _id: id, ...ownerScope(user) });
   }
 
+  async findIds(filter: FilterQuery<IProperty>) {
+    return await Property.find(filter).distinct('_id');
+  }
+
   async findAll(
     filter: FilterQuery<IProperty> = {},
     skip: number = 0,
