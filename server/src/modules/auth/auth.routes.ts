@@ -2,7 +2,12 @@ import express from 'express';
 import { authController } from './auth.controller';
 import { authenticate } from '../../middleware/auth.middleware';
 import { validate } from '../../middleware/validation.middleware';
-import { refreshTokenSchema, signinSchema, signupSchema } from './auth.validation';
+import {
+  refreshTokenSchema,
+  setPasswordSchema,
+  signinSchema,
+  signupSchema,
+} from './auth.validation';
 
 const router = express.Router();
 
@@ -186,6 +191,35 @@ router.post('/login', validate(signinSchema), authController.login);
  *               $ref: '#/components/schemas/Error'
  */
 router.post('/refresh', validate(refreshTokenSchema), authController.refreshToken);
+
+/**
+ * @swagger
+ * /v1/auth/set-password:
+ *   post:
+ *     summary: Set a password using a one-time setup link token, then log in
+ *     tags: [Authentication]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [token, password]
+ *             properties:
+ *               token:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *                 format: password
+ *                 minLength: 6
+ *     responses:
+ *       200:
+ *         description: Password set; returns user and tokens
+ *       400:
+ *         description: Invalid or expired link
+ */
+router.post('/set-password', validate(setPasswordSchema), authController.setPassword);
 
 /**
  * @swagger

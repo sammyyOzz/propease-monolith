@@ -1,19 +1,26 @@
 import mongoose from 'mongoose';
 import Tenant from './tenant.model';
-import Property from '../properties/property.model';
+import propertyRepository from '../properties/property.repository';
 import Unit from '../units/unit.model';
 import { ITenant } from './tenant.types';
 import ApiError from '../../utils/api-error';
+import { AuthenticatedUser } from '../../middleware/auth.middleware';
+import { ownerScope } from '../../utils/owner-scope';
+import userRepository from '../users/user.repository';
+import redisService from '../../services/redis.service';
+import tokenManager from '../../utils/token-manager';
+import { CACHE_TTL } from '../../config/constants';
+import { notifications } from '../../services/email/notifications';
 
 class TenantService {
-  async createTenant(ownerId: string, tenantData: Partial<ITenant>) {
+  async createTenant(user: AuthenticatedUser, tenantData: Partial<ITenant>) {
     const { property, unit } = tenantData;
 
     // Verify the property belongs to the logged-in user
-    const propertyDoc = await Property.findOne({
-      _id: new mongoose.Types.ObjectId(property as unknown as string),
-      owner: new mongoose.Types.ObjectId(ownerId),
-    });
+    const propertyDoc = await propertyRepository.findManageable(
+      property as unknown as string,
+      user,
+    );
 
     if (!propertyDoc) {
       throw ApiError.notFound('Property not found or you do not have permission to add tenants to it');
@@ -33,10 +40,17 @@ class TenantService {
       throw ApiError.badRequest('Unit is not vacant');
     }
 
+    // Link the tenant to an existing user account with the same email
+    const existingUser = tenantData.user
+      ? null
+      : await userRepository.findByEmail(tenantData.email!);
+    const linkedUser = tenantData.user ?? existingUser?._id;
+
     // Create the tenant
     const tenant = await Tenant.create({
       ...tenantData,
-      owner: new mongoose.Types.ObjectId(ownerId),
+      owner: propertyDoc.owner,
+      user: linkedUser,
     });
 
     // Update the unit to occupied and set tenant reference
@@ -48,8 +62,8 @@ class TenantService {
     return tenant;
   }
 
-  async getTenantsByOwner(ownerId: string) {
-    const tenants = await Tenant.find({ owner: new mongoose.Types.ObjectId(ownerId) })
+  async getTenantsByOwner(user: AuthenticatedUser) {
+    const tenants = await Tenant.find(ownerScope(user))
       .populate('property', 'title')
       .populate('unit', 'name')
       .sort({ createdAt: -1 });
@@ -57,10 +71,93 @@ class TenantService {
     return tenants;
   }
 
-  async getTenantById(id: string, ownerId: string) {
+  async findById(id: mongoose.Types.ObjectId | string) {
+    return Tenant.findById(id);
+  }
+
+  async linkUserByEmail(userId: string, email: string) {
+    await Tenant.updateMany(
+      { email: email.toLowerCase(), user: { $exists: false } },
+      { $set: { user: new mongoose.Types.ObjectId(userId) } },
+    );
+  }
+
+  /**
+   * Create a user account for a tenant that doesn't have one. Returns a
+   * one-time token the tenant uses to set their password. If a user with the
+   * tenant's email already exists, the tenant is linked to it instead.
+   */
+  async createAccount(id: string, user: AuthenticatedUser) {
     const tenant = await Tenant.findOne({
       _id: new mongoose.Types.ObjectId(id),
-      owner: new mongoose.Types.ObjectId(ownerId),
+      ...ownerScope(user),
+    });
+
+    if (!tenant) {
+      throw ApiError.notFound('Tenant not found');
+    }
+
+    if (tenant.user) {
+      throw ApiError.conflict('This tenant already has an account');
+    }
+
+    const existingUser = await userRepository.findByEmail(tenant.email);
+
+    if (existingUser) {
+      tenant.user = new mongoose.Types.ObjectId(String(existingUser._id));
+      await tenant.save();
+      return { linkedExistingUser: true, setupToken: null };
+    }
+
+    const newUser = await userRepository.createUser({
+      firstName: tenant.firstName,
+      lastName: tenant.lastName,
+      email: tenant.email,
+      // Unusable random password until the tenant sets their own via the link
+      password: tokenManager.generateOpaqueToken(),
+    });
+
+    tenant.user = new mongoose.Types.ObjectId(String(newUser._id));
+    await tenant.save();
+
+    const setupToken = tokenManager.generateOpaqueToken();
+    await redisService.setPasswordSetupToken(
+      setupToken,
+      String(newUser._id),
+      CACHE_TTL.PASSWORD_SETUP,
+    );
+
+    notifications.passwordSetup({ to: tenant.email, name: tenant.firstName, token: setupToken });
+
+    return { linkedExistingUser: false, setupToken };
+  }
+
+  async getMyTenancies(userId: string) {
+    return Tenant.find({ user: new mongoose.Types.ObjectId(userId) })
+      .populate('property', 'title state lga country images usage propertyType')
+      .populate('unit', 'name floor description media annualRent annualServiceCharge')
+      .sort({ leaseStartDate: -1 });
+  }
+
+  async getMyTenancyById(id: string, userId: string) {
+    const tenancy = await Tenant.findOne({
+      _id: new mongoose.Types.ObjectId(id),
+      user: new mongoose.Types.ObjectId(userId),
+    })
+      .populate('property', 'title state lga country images usage propertyType')
+      .populate('unit', 'name floor description media annualRent annualServiceCharge');
+
+    if (!tenancy) {
+      throw ApiError.notFound('Tenancy not found');
+    }
+
+    return tenancy;
+  }
+
+  async getTenantById(id: string, user: AuthenticatedUser) {
+    const tenant = await Tenant.findOne({
+      _id: new mongoose.Types.ObjectId(id),
+      ...ownerScope(user),
     })
       .populate('property')
       .populate('unit');
@@ -72,11 +169,11 @@ class TenantService {
     return tenant;
   }
 
-  async updateTenant(id: string, ownerId: string, tenantData: Partial<ITenant>) {
+  async updateTenant(id: string, user: AuthenticatedUser, tenantData: Partial<ITenant>) {
     // Find existing tenant
     const existingTenant = await Tenant.findOne({
       _id: new mongoose.Types.ObjectId(id),
-      owner: new mongoose.Types.ObjectId(ownerId),
+      ...ownerScope(user),
     });
 
     if (!existingTenant) {
@@ -90,14 +187,17 @@ class TenantService {
     // Check if property is changing
     if (property && property.toString() !== oldPropertyId) {
       // Verify new property belongs to owner
-      const newProperty = await Property.findOne({
-        _id: new mongoose.Types.ObjectId(property as unknown as string),
-        owner: new mongoose.Types.ObjectId(ownerId),
-      });
+      const newProperty = await propertyRepository.findManageable(
+        property as unknown as string,
+        user,
+      );
 
       if (!newProperty) {
         throw ApiError.notFound('New property not found or you do not have permission');
       }
+
+      // Keep the tenant's owner in sync with the landlord of the new property
+      tenantData.owner = newProperty.owner;
 
       // If unit is also changing
       if (unit && unit.toString() !== oldUnitId) {
@@ -171,11 +271,11 @@ class TenantService {
     return updatedTenant;
   }
 
-  async deleteTenant(id: string, ownerId: string) {
+  async deleteTenant(id: string, user: AuthenticatedUser) {
     // Find the tenant
     const tenant = await Tenant.findOne({
       _id: new mongoose.Types.ObjectId(id),
-      owner: new mongoose.Types.ObjectId(ownerId),
+      ...ownerScope(user),
     });
 
     if (!tenant) {

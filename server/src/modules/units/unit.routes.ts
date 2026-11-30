@@ -6,6 +6,7 @@ import {
   createUnitSchema,
   updateUnitSchema,
   unitQuerySchema,
+  availableUnitsQuerySchema,
 } from './unit.validation';
 
 const router = Router();
@@ -16,6 +17,22 @@ const router = Router();
  *   name: Units
  *   description: Unit management endpoints
  */
+
+/**
+ * @swagger
+ * /v1/units/available:
+ *   get:
+ *     summary: Public list of vacant units (with media) for a listed property
+ *     tags: [Units]
+ *     security: []
+ *     parameters:
+ *       - in: query
+ *         name: propertyId
+ *         required: true
+ *         schema:
+ *           type: string
+ */
+router.get('/available', validateQuery(availableUnitsQuerySchema), unitController.getAvailableUnits);
 
 /**
  * @swagger

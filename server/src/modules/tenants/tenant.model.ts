@@ -1,111 +1,10 @@
 import mongoose, { Schema } from 'mongoose';
-import { ITenantDocument, Gender } from './tenant.types';
+import { ITenantDocument } from './tenant.types';
+import { tenantProfileDefinition } from './tenant.profile';
 
 const tenantSchema = new Schema<ITenantDocument>(
   {
-    firstName: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    lastName: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    dateOfBirth: {
-      type: Date,
-      required: true,
-    },
-    gender: {
-      type: String,
-      enum: Object.values(Gender),
-      required: true,
-    },
-    nationality: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    email: {
-      type: String,
-      required: true,
-      lowercase: true,
-      trim: true,
-    },
-    phone: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    residentialAddress: {
-      country: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-      state: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-      lga: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-    },
-    emergencyContact: {
-      firstName: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-      lastName: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-      relationship: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-      phone: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-      email: {
-        type: String,
-        required: true,
-        lowercase: true,
-        trim: true,
-      },
-    },
-    guarantor: {
-      firstName: {
-        type: String,
-        trim: true,
-      },
-      lastName: {
-        type: String,
-        trim: true,
-      },
-      relationship: {
-        type: String,
-        trim: true,
-      },
-      phone: {
-        type: String,
-        trim: true,
-      },
-      email: {
-        type: String,
-        lowercase: true,
-        trim: true,
-      },
-    },
+    ...tenantProfileDefinition,
     property: {
       type: Schema.Types.ObjectId,
       ref: 'Property',
@@ -132,6 +31,11 @@ const tenantSchema = new Schema<ITenantDocument>(
       type: Schema.Types.ObjectId,
       ref: 'User',
       required: true,
+    },
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      index: true,
     },
   },
   { timestamps: true },

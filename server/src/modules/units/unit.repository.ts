@@ -1,6 +1,6 @@
 import Unit from './unit.model';
 import { IUnit, IUnitDocument, IUnitFilters } from './unit.types';
-import { FilterQuery } from 'mongoose';
+import { FilterQuery, Types } from 'mongoose';
 
 class UnitRepository {
   async create(data: Partial<IUnit>): Promise<IUnitDocument> {
@@ -25,6 +25,13 @@ class UnitRepository {
       .exec();
   }
 
+  async findPublic(filter: FilterQuery<IUnit> = {}): Promise<IUnitDocument[]> {
+    return await Unit.find(filter)
+      .select('name floor description status media annualRent annualServiceCharge property')
+      .sort({ name: 1 })
+      .exec();
+  }
+
   async update(id: string, data: Partial<IUnit>): Promise<IUnitDocument | null> {
     return await Unit.findByIdAndUpdate(id, { $set: data }, { new: true })
       .populate('property', 'title owner')
@@ -33,6 +40,10 @@ class UnitRepository {
 
   async delete(id: string): Promise<IUnitDocument | null> {
     return await Unit.findByIdAndDelete(id);
+  }
+
+  async deleteByProperty(propertyId: Types.ObjectId) {
+    await Unit.deleteMany({ property: propertyId });
   }
 
   buildFilter(filters: IUnitFilters): FilterQuery<IUnit> {

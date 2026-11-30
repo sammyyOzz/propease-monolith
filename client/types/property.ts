@@ -4,7 +4,8 @@ export interface Property {
   description: string;
   price: number;
   propertyType: 'duplex' | 'shortlet' | 'warehouse' | 'high-rise-building' | 'penthouse' | 'estate';
-  category: 'for-rent' | 'for-sale' | 'company-owned' | 'third-party';
+  usage: 'residential' | 'commercial' | 'shortlet' | 'estate';
+  category: 'for-rent' | 'company-owned' | 'third-party';
   country: string;
   state: string;
   lga: string;

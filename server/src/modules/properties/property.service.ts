@@ -7,6 +7,10 @@ import ApiError from '../../utils/api-error';
 import cloudinaryService from '../../services/cloudinary.service';
 import logger from '../../utils/logger';
 import Unit from '../units/unit.model';
+import Tenant from '../tenants/tenant.model';
+import unitRepository from '../units/unit.repository';
+import applicationRepository from '../applications/application.repository';
+import { AuthenticatedUser } from '../../middleware/auth.middleware';
 
 class PropertyService {
   async createProperty(
@@ -72,12 +76,12 @@ class PropertyService {
 
   async updateProperty(
     id: string,
-    ownerId: string,
+    user: AuthenticatedUser,
     propertyData: Partial<IProperty> & { removedImages?: string[] },
   ) {
     logger.info(`Update property called with removedImages:`, propertyData.removedImages);
 
-    const existingProperty = await propertyRepository.findByIdAndOwner(id, ownerId);
+    const existingProperty = await propertyRepository.findManageable(id, user);
 
     if (!existingProperty) {
       throw ApiError.notFound('Property not found or you do not have permission to update it');
@@ -135,19 +139,38 @@ class PropertyService {
       });
     }
 
-    const updatedProperty = await propertyRepository.update(id, ownerId, restData);
+    const updatedProperty = await propertyRepository.update(id, user, restData);
 
     return updatedProperty;
   }
 
-  async deleteProperty(id: string, ownerId: string) {
-    const existingProperty = await propertyRepository.findByIdAndOwner(id, ownerId);
+  async deleteProperty(id: string, user: AuthenticatedUser) {
+    const existingProperty = await propertyRepository.findManageable(id, user);
 
     if (!existingProperty) {
       throw ApiError.notFound('Property not found or you do not have permission to delete it');
     }
 
-    await propertyRepository.delete(id, ownerId);
+    // Tenant records carry rent and payment history, so they must be removed first
+    if (await Tenant.exists({ property: existingProperty._id })) {
+      throw ApiError.badRequest(
+        'This property has tenants. Remove its tenants before deleting the property.',
+      );
+    }
+
+    const propertyId = existingProperty._id as mongoose.Types.ObjectId;
+    const units = await unitRepository.findAll({ property: propertyId });
+
+    await propertyRepository.delete(id, user);
+    await unitRepository.deleteByProperty(propertyId);
+    await applicationRepository.rejectPendingForProperty(
+      propertyId,
+      'This property is no longer listed',
+    );
+
+    // Files last, once the records are gone
+    await cloudinaryService.deleteMedia(units.flatMap((unit) => unit.media));
+    await cloudinaryService.deleteImages(existingProperty.images);
   }
 }
 

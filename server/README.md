@@ -148,29 +148,7 @@ npm install
 
 ### Environment Configuration
 
-Create a `.env` file:
-
-```bash
-PORT=5000
-MONGODB_URL=mongodb://localhost:27017/propease
-HOST=localhost
-NODE_ENV=development
-
-# JWT Configuration
-JWT_SECRET=your_super_secret_key
-JWT_ACCESS_EXPIRATION=30m
-JWT_REFRESH_EXPIRATION=7d
-
-# Redis Configuration
-REDIS_HOST=localhost
-REDIS_PORT=6379
-REDIS_PASSWORD=
-
-# Cloudinary Configuration
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-```
+Copy `.env.example` to `.env`. Every variable (including Paystack keys) is explained in [docs/SETUP.md](../docs/SETUP.md).
 
 ### Running the Server
 

@@ -2,7 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Building2, Users, LogOut } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, LogOut, ClipboardList, Banknote, Wrench, HardHat, ClipboardCheck, ShieldCheck, MessageSquare, UserCog } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import api from '@/lib/api';
+import { urlBuilder } from '@/lib/query-builder';
 import { useAuth } from '@/lib/auth';
 import Image from 'next/image';
 
@@ -10,6 +13,19 @@ const navLinks = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/properties', label: 'Properties', icon: Building2 },
   { href: '/tenants', label: 'Tenants', icon: Users },
+  { href: '/messages', label: 'Messages', icon: MessageSquare },
+];
+
+const UNREAD_POLL_MS = 30_000;
+
+const adminLinks = [
+  { href: '/admin/applications', label: 'Applications', icon: ClipboardList },
+  { href: '/admin/payouts', label: 'Payouts', icon: Banknote },
+  { href: '/admin/service-requests', label: 'Service Requests', icon: Wrench },
+  { href: '/admin/vendors', label: 'Vendors', icon: HardHat },
+  { href: '/admin/inspections', label: 'Inspections', icon: ClipboardCheck },
+  { href: '/admin/screenings', label: 'Screenings', icon: ShieldCheck },
+  { href: '/admin/users', label: 'Users', icon: UserCog },
 ];
 
 export default function DashboardLayout({
@@ -18,7 +34,22 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const visibleLinks = user?.role === 'admin' ? [...navLinks, ...adminLinks] : navLinks;
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  // Unread conversations badge on "Messages"
+  useEffect(() => {
+    if (!user) return;
+    const refresh = () =>
+      api
+        .get<{ data: { count: number } }>(urlBuilder.conversations.unreadCount())
+        .then((response) => setUnreadMessages(response.data.count))
+        .catch(() => undefined);
+    refresh();
+    const timer = setInterval(refresh, UNREAD_POLL_MS);
+    return () => clearInterval(timer);
+  }, [user, pathname]);
 
   const handleLogout = () => {
     logout();
@@ -27,7 +58,7 @@ export default function DashboardLayout({
   return (
     <div className="flex min-h-screen bg-black">
       {/* Sidebar */}
-      <aside className="fixed left-0 top-0 h-screen w-64 bg-black border-r border-white/10 flex flex-col">
+      <aside className="fixed left-0 top-0 h-screen w-64 bg-black border-r border-white/10 flex flex-col print:hidden">
         {/* Logo */}
         <div className="p-6">
           <Link href="/" className="text-xl font-bold text-yellow-400">
@@ -38,7 +69,7 @@ export default function DashboardLayout({
         {/* Navigation */}
         <nav className="flex-1 px-4 py-4">
           <ul className="space-y-2">
-            {navLinks.map((link) => {
+            {visibleLinks.map((link) => {
               const Icon = link.icon;
               const isActive = pathname === link.href;
 
@@ -54,6 +85,11 @@ export default function DashboardLayout({
                   >
                     <Icon size={20} />
                     <span>{link.label}</span>
+                    {link.href === '/messages' && unreadMessages > 0 && (
+                      <span className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-yellow-400 text-black text-xs font-semibold flex items-center justify-center">
+                        {unreadMessages}
+                      </span>
+                    )}
                   </Link>
                 </li>
               );
@@ -74,8 +110,8 @@ export default function DashboardLayout({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 ml-64">
-        <div className="h-18 bg-black border-b border-white/10">
+      <main className="flex-1 ml-64 print:ml-0">
+        <div className="h-18 bg-black border-b border-white/10 print:hidden">
 
         </div>
         <div className="bg-[#0A0A0A] min-h-screen">

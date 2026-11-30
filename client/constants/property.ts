@@ -7,9 +7,15 @@ export const PROPERTY_TYPES = [
   { value: 'estate', label: 'Estate' },
 ];
 
+export const PROPERTY_USAGES = [
+  { value: 'residential', label: 'Residential' },
+  { value: 'commercial', label: 'Commercial' },
+  { value: 'shortlet', label: 'Shortlet' },
+  { value: 'estate', label: 'Estate' },
+];
+
 export const CATEGORIES = [
   { value: 'for-rent', label: 'For Rent' },
-  { value: 'for-sale', label: 'For Sale' },
   { value: 'company-owned', label: 'Company Owned' },
   { value: 'third-party', label: 'Third Party' },
 ];

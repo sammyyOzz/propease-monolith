@@ -7,29 +7,25 @@ import Image from 'next/image';
 import api from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
 import { useAuth } from '@/lib/auth';
+import AvailableUnits from '@/components/available-units';
+import { formatNaira } from '@/lib/format';
+import { Property } from '@/types/property';
+import { PROPERTY_TYPES, PROPERTY_USAGES } from '@/constants/property';
 
-interface Property {
-  _id: string;
-  title: string;
-  description: string;
-  price: number;
-  location: string;
-  bedrooms: number;
-  bathrooms: number;
-  images: string[];
-  isAvailable: boolean;
+interface Listing extends Property {
   owner: {
     _id: string;
+    firstName: string;
+    lastName: string;
     email: string;
   };
-  createdAt: string;
 }
 
 export default function ListingDetailPage() {
   const params = useParams();
   const id = params.id as string;
 
-  const [property, setProperty] = useState<Property | null>(null);
+  const [property, setProperty] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedImage, setSelectedImage] = useState(0);
@@ -67,7 +63,7 @@ export default function ListingDetailPage() {
     const fetchProperty = async () => {
       try {
         setLoading(true);
-        const response = await api.get<{ data: { property: Property } }>(urlBuilder.properties.get(id));
+        const response = await api.get<{ data: { property: Listing } }>(urlBuilder.properties.get(id));
         setProperty(response.data.property);
       } catch (err: any) {
         setError(err.message || 'Failed to load property');
@@ -246,7 +242,9 @@ export default function ListingDetailPage() {
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h1 className="text-3xl font-bold text-white mb-2">{property.title}</h1>
-                  <p className="text-gray-400">{property.location}</p>
+                  <p className="text-gray-400">
+                    {property.lga}, {property.state}
+                  </p>
                 </div>
                 <div className={`px-3 py-1 text-sm font-medium rounded ${
                   property.isAvailable
@@ -258,18 +256,21 @@ export default function ListingDetailPage() {
               </div>
 
               <p className="text-3xl font-bold text-yellow-400 mb-6">
-                ${property.price.toLocaleString()}
+                {formatNaira(property.price)}
               </p>
 
               <div className="grid grid-cols-2 gap-4 mb-6">
-                <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-                  <p className="text-gray-400 text-sm">Bedrooms</p>
-                  <p className="text-2xl font-semibold text-white">{property.bedrooms}</p>
-                </div>
-                <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-                  <p className="text-gray-400 text-sm">Bathrooms</p>
-                  <p className="text-2xl font-semibold text-white">{property.bathrooms}</p>
-                </div>
+                {[
+                  ['Type', PROPERTY_TYPES.find((t) => t.value === property.propertyType)?.label ?? property.propertyType],
+                  ['Usage', PROPERTY_USAGES.find((u) => u.value === property.usage)?.label ?? '—'],
+                  ['Size', `${property.size} sqm`],
+                  ['Units', property.totalUnits ?? '—'],
+                ].map(([label, value]) => (
+                  <div key={label} className="bg-white/5 border border-white/10 rounded-lg p-4">
+                    <p className="text-gray-400 text-sm">{label}</p>
+                    <p className="text-2xl font-semibold text-white">{value}</p>
+                  </div>
+                ))}
               </div>
 
               <div className="bg-white/5 border border-white/10 rounded-lg p-6 mb-6">
@@ -279,9 +280,9 @@ export default function ListingDetailPage() {
 
               <div className="bg-white/5 border border-white/10 rounded-lg p-6">
                 <h2 className="text-lg font-semibold text-white mb-3">Contact Owner</h2>
-                {/* <p className="text-gray-300">
-                  <span className="text-gray-400">Name:</span> {`${property.owner.firstName} ${property.owner.lastName}`}
-                </p> */}
+                <p className="text-gray-300">
+                  <span className="text-gray-400">Name:</span> {property.owner.firstName} {property.owner.lastName}
+                </p>
                 <p className="text-gray-300">
                   <span className="text-gray-400">Email:</span> {property.owner.email}
                 </p>
@@ -301,6 +302,8 @@ export default function ListingDetailPage() {
             </div>
           </div>
         )}
+
+        {property && <AvailableUnits propertyId={property._id} ownerId={property.owner?._id} />}
       </main>
     </div>
   );

@@ -82,6 +82,19 @@ class RedisService {
     await this.delete(key);
   }
 
+  async setPasswordSetupToken(token: string, userId: string, ttl: number): Promise<void> {
+    await this.set(`password_setup:${token}`, { userId }, ttl);
+  }
+
+  async getPasswordSetupUserId(token: string): Promise<string | null> {
+    const value = await this.get<{ userId: string }>(`password_setup:${token}`);
+    return value && typeof value === 'object' ? value.userId : null;
+  }
+
+  async deletePasswordSetupToken(token: string): Promise<void> {
+    await this.delete(`password_setup:${token}`);
+  }
+
   async deletePattern(pattern: string): Promise<void> {
     try {
       const client = this.getClient();

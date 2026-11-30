@@ -1,11 +1,16 @@
 import { Document, Types } from 'mongoose';
 
+export const PROPERTY_USAGES = ['residential', 'commercial', 'shortlet', 'estate'] as const;
+
+export type PropertyUsage = (typeof PROPERTY_USAGES)[number];
+
 export interface IProperty {
   title: string;
   description: string;
   price: number;
   propertyType: 'duplex' | 'shortlet' | 'warehouse' | 'high-rise-building' | 'penthouse' | 'estate';
-  category: 'for-rent' | 'for-sale' | 'company-owned' | 'third-party';
+  usage: PropertyUsage;
+  category: 'for-rent' | 'company-owned' | 'third-party';
   country: string;
   state: string;
   lga: string;

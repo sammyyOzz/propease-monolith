@@ -1,6 +1,7 @@
 import { v2 as cloudinary } from 'cloudinary';
 import { config } from '../config/config';
 import logger from '../utils/logger';
+import { IMedia } from '../types/media.types';
 
 cloudinary.config({
   cloud_name: config.cloudinary.cloudName,
@@ -54,7 +55,9 @@ class CloudinaryService {
   async deleteImages(urls: string[]): Promise<void> {
     logger.info(`Attempting to delete ${urls.length} images from Cloudinary`);
 
-    const deletePromises = urls.map(async (url) => {
+    const media: IMedia[] = [];
+
+    urls.forEach((url) => {
       const publicId = this.extractPublicId(url);
 
       logger.info(`Extracted public_id "${publicId}" from URL: ${url}`);
@@ -64,11 +67,19 @@ class CloudinaryService {
         return;
       }
 
+      media.push({ url, publicId, resourceType: 'image' });
+    });
+
+    await this.deleteMedia(media);
+  }
+
+  async deleteMedia(media: IMedia[]): Promise<void> {
+    const deletePromises = media.map(async ({ publicId, resourceType }) => {
       try {
-        const result = await cloudinary.uploader.destroy(publicId);
+        const result = await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
         logger.info(`Cloudinary destroy result for ${publicId}:`, result);
       } catch (error) {
-        logger.error(`Failed to delete image from Cloudinary: ${publicId}`, error);
+        logger.error(`Failed to delete ${resourceType} from Cloudinary: ${publicId}`, error);
         // Don't throw - deletion failure shouldn't block the update
       }
     });

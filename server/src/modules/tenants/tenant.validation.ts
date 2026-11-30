@@ -1,32 +1,8 @@
 import Joi, { ObjectSchema } from 'joi';
+import { tenantProfileValidation } from './tenant.profile';
 
 export const createTenantSchema: ObjectSchema = Joi.object({
-  firstName: Joi.string().min(1).required(),
-  lastName: Joi.string().min(1).required(),
-  dateOfBirth: Joi.date().required(),
-  gender: Joi.string().valid('male', 'female', 'other').required(),
-  nationality: Joi.string().min(1).required(),
-  email: Joi.string().email().required(),
-  phone: Joi.string().min(1).required(),
-  residentialAddress: Joi.object({
-    country: Joi.string().required(),
-    state: Joi.string().required(),
-    lga: Joi.string().required(),
-  }).required(),
-  emergencyContact: Joi.object({
-    firstName: Joi.string().min(1).required(),
-    lastName: Joi.string().min(1).required(),
-    relationship: Joi.string().min(1).required(),
-    phone: Joi.string().min(1).required(),
-    email: Joi.string().email().required(),
-  }).required(),
-  guarantor: Joi.object({
-    firstName: Joi.string().min(1).optional(),
-    lastName: Joi.string().min(1).optional(),
-    relationship: Joi.string().min(1).optional(),
-    phone: Joi.string().min(1).optional(),
-    email: Joi.string().email().optional(),
-  }).optional(),
+  ...tenantProfileValidation,
   property: Joi.string().required(),
   unit: Joi.string().required(),
   leaseStartDate: Joi.date().required(),
@@ -55,11 +31,11 @@ export const updateTenantSchema: ObjectSchema = Joi.object({
     email: Joi.string().email().optional(),
   }).optional(),
   guarantor: Joi.object({
-    firstName: Joi.string().min(1).optional(),
-    lastName: Joi.string().min(1).optional(),
-    relationship: Joi.string().min(1).optional(),
-    phone: Joi.string().min(1).optional(),
-    email: Joi.string().email().optional(),
+    firstName: Joi.string().min(1).allow('').optional(),
+    lastName: Joi.string().min(1).allow('').optional(),
+    relationship: Joi.string().min(1).allow('').optional(),
+    phone: Joi.string().min(1).allow('').optional(),
+    email: Joi.string().email().allow('').optional(),
   }).optional(),
   property: Joi.string().optional(),
   unit: Joi.string().optional(),

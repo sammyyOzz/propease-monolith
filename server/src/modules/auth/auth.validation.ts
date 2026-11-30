@@ -15,3 +15,8 @@ export const signinSchema: ObjectSchema = Joi.object({
 export const refreshTokenSchema: ObjectSchema = Joi.object({
   refreshToken: Joi.string().required(),
 });
+
+export const setPasswordSchema: ObjectSchema = Joi.object({
+  token: Joi.string().required(),
+  password: Joi.string().min(6).required(),
+});
