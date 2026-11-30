@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import api, { getErrorMessage } from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
 import { formatDate, formatKobo } from '@/lib/format';
@@ -74,9 +75,13 @@ export default function AdminPayoutsPage() {
               {payouts.map((payout) => (
                 <tr key={payout._id} className="border-b border-white/10 last:border-b-0">
                   <td className="py-3 px-4">
-                    <p className="text-white">
+                    <Link
+                      href={`/statement?landlordId=${payout.landlord?._id}`}
+                      className="text-white hover:text-yellow-400"
+                      title="Landlord statement"
+                    >
                       {payout.landlord?.firstName} {payout.landlord?.lastName}
-                    </p>
+                    </Link>
                     <p className="text-gray-400 text-sm">{payout.landlord?.email}</p>
                   </td>
                   <td className="py-3 px-4 text-gray-300">

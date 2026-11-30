@@ -19,6 +19,7 @@ Copy `server/.env.example` to `server/.env` and fill these in.
 | `MONGODB_URL` | MongoDB connection string (e.g. from MongoDB Atlas → Connect). |
 | `JWT_SECRET` | Any long random string. Used to sign login tokens. Keep it secret. |
 | `JWT_ACCESS_EXPIRATION` / `JWT_REFRESH_EXPIRATION` | How long logins last, e.g. `30m` and `7d`. |
+| `RATE_LIMIT_WINDOW_MS` / `RATE_LIMIT_MAX_REQUESTS` | Requests allowed per IP per window. Default 100 per 15 min is too low (Messages polls every 15–30s); use about `1000`. |
 | `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | Where Redis runs. Stores refresh tokens and set-password links. |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary dashboard → Settings → API Keys. Used to delete uploaded photos/videos. |
 | `PAYSTACK_SECRET_KEY` | Paystack dashboard → Settings → API Keys & Webhooks. Use the `sk_test_...` key until you go live. |

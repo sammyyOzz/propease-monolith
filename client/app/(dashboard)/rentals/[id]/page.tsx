@@ -16,6 +16,7 @@ import { Tenancy } from '@/types/tenancy';
 import MediaGallery from '@/components/media-gallery';
 import { previewFromMedia } from '@/components/media-picker';
 import RentPayments from './rent-payments';
+import PaymentHistory from './payment-history';
 
 /** Tenant sub-dashboard for one tenancy. */
 export default function RentalPage() {
@@ -93,6 +94,7 @@ export default function RentalPage() {
       </div>
 
       <RentPayments tenancyId={tenancy._id} />
+      <PaymentHistory tenancyId={tenancy._id} />
 
       <div className="bg-black rounded-lg border border-white/10 p-6 mt-6">
         <div className="flex items-center justify-between mb-4">

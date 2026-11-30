@@ -11,6 +11,9 @@ One account can be a landlord on some properties and a tenant on others.
 
 ## Landlords
 
+- **Your numbers:** the dashboard shows occupied units, rent collected (paid out to you), rent outstanding, and repair costs.
+- **One property's numbers:** open the property → Overview tab shows the same figures for just that property.
+- **Statement:** dashboard → "Income & expenditure statement", or a property's Statement tab. Pick dates, then "Print / Save PDF".
 - **Add a property:** Properties → Add Property. Units are created automatically from "Total Units".
 - **Set up units:** open the property → Units tab → edit a unit to set its name, floor, annual rent, and photos/videos.
 - **Annual rent is required** before tenants can pay for that unit.
@@ -33,6 +36,8 @@ One account can be a landlord on some properties and a tenant on others.
 - **Track applications:** your dashboard shows each application's status. You can withdraw a pending one.
 - **Your rentals:** once approved, the unit appears under "My Rentals" on your dashboard. Click it for your tenancy details.
 - **Choose how to pay:** on your rental page, pick a plan (one-time, every 6 months, every 4 months, quarterly or monthly), check the schedule, then confirm.
+- **What's due:** the top of your rental page shows your next (or overdue) payment and when it's due.
+- **Receipts:** "Payment history" on your rental page lists every payment with its reference.
 - **Pay:** click "Pay now" on the next installment. You'll pay on Paystack and come back to a confirmation page.
 - **Service charge:** some units have a yearly service charge for facility management (cleaning, security, etc.). It's added to your rent.
 - **Report a problem:** on your rental page → Maintenance & Services → New request. Add photos or videos if you can.
@@ -42,6 +47,9 @@ One account can be a landlord on some properties and a tenant on others.
 
 ## PropEase admins
 
+- **Admin dashboard:** your home page shows what needs attention (applications, screenings, requests, inspections), money in and out, and overdue rent.
+- **Overdue rent:** the dashboard lists every overdue installment with the tenant's phone number, oldest first.
+- **Landlord statements:** on the Payouts page, click a landlord's name to see and print their statement.
 - **Admins can manage everything:** every property, unit and tenant, not just their own.
 - **Applications:** sidebar → Applications. Approve (enter the lease dates) or reject, with an optional note.
 - **Approving** creates the tenant record, marks the unit occupied, and declines other pending applications for that unit.

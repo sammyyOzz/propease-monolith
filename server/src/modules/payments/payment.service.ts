@@ -156,6 +156,33 @@ class PaymentService {
     return paymentRepository.findInvoicesForTenant(tenancy._id as mongoose.Types.ObjectId);
   }
 
+  /** Receipts: successful payments for one of the user's tenancies, newest first. */
+  async getPaymentHistory(user: AuthenticatedUser, tenancyId: string) {
+    const invoices = await this.getMyInvoices(user, tenancyId);
+    const payments = await paymentRepository.findSuccessfulPayments(
+      invoices.map((invoice) => invoice._id as mongoose.Types.ObjectId),
+    );
+    const invoiceById = new Map(invoices.map((invoice) => [String(invoice._id), invoice]));
+
+    return payments.map((payment) => {
+      const invoice = invoiceById.get(String(payment.invoice))!;
+      const installment = invoice.installments.find(
+        (i) => String(i._id) === String(payment.installment),
+      );
+      return {
+        reference: payment.reference,
+        amount: payment.amount,
+        paidAt: payment.paidAt,
+        channel: payment.channel,
+        invoiceType: invoice.type,
+        description:
+          invoice.type === InvoiceType.CHARGE
+            ? invoice.description
+            : `Rent installment ${installment?.sequence ?? ''} of ${invoice.installments.length}`,
+      };
+    });
+  }
+
   /** Admins see all invoices; landlords see those for their properties. */
   async getInvoices(user: AuthenticatedUser, filters: IInvoiceFilters, params: IPaginationParams) {
     const { page, limit, skip } = PaginationHelper.validateAndNormalize(params);

@@ -91,6 +91,12 @@ class PaymentRepository {
     return Payment.create(data);
   }
 
+  async findSuccessfulPayments(invoiceIds: Types.ObjectId[]): Promise<IPaymentDocument[]> {
+    return Payment.find({ invoice: { $in: invoiceIds }, status: PaymentStatus.SUCCESS }).sort({
+      paidAt: -1,
+    });
+  }
+
   async findPayment(filter: FilterQuery<IPayment>): Promise<IPaymentDocument | null> {
     return Payment.findOne(filter);
   }

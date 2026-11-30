@@ -57,7 +57,7 @@ export default function DashboardLayout({
   return (
     <div className="flex min-h-screen bg-black">
       {/* Sidebar */}
-      <aside className="fixed left-0 top-0 h-screen w-64 bg-black border-r border-white/10 flex flex-col">
+      <aside className="fixed left-0 top-0 h-screen w-64 bg-black border-r border-white/10 flex flex-col print:hidden">
         {/* Logo */}
         <div className="p-6">
           <Link href="/" className="text-xl font-bold text-yellow-400">
@@ -109,8 +109,8 @@ export default function DashboardLayout({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 ml-64">
-        <div className="h-18 bg-black border-b border-white/10">
+      <main className="flex-1 ml-64 print:ml-0">
+        <div className="h-18 bg-black border-b border-white/10 print:hidden">
 
         </div>
         <div className="bg-[#0A0A0A] min-h-screen">

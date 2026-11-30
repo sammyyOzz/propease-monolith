@@ -48,6 +48,15 @@ class PaymentController {
     });
   });
 
+  getPaymentHistory = asyncHandler(async (req: Request, res: Response) => {
+    const payments = await paymentService.getPaymentHistory(
+      req.user!,
+      req.query.tenancyId as string,
+    );
+
+    res.status(200).json({ success: true, data: { payments } });
+  });
+
   getInvoices = asyncHandler(async (req: Request, res: Response) => {
     const filters = {
       propertyId: req.query.propertyId as string | undefined,

@@ -150,6 +150,9 @@ export const urlBuilder = {
     verify(reference: string): string {
       return `/payments/verify/${encodeURIComponent(reference)}`;
     },
+    history(query: { tenancyId: string }): string {
+      return `/payments/history${createQueryString(query)}`;
+    },
   },
 
   // Payouts endpoints
@@ -292,6 +295,23 @@ export const urlBuilder = {
     },
     reply(id: string): string {
       return `/conversations/${id}/messages`;
+    },
+  },
+
+  // Dashboards & statements
+  dashboard: {
+    landlord(query?: { propertyId?: string }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/dashboard/landlord${queryString}`;
+    },
+    statement(query: { propertyId?: string; landlordId?: string; from?: string; to?: string }): string {
+      return `/dashboard/statement${createQueryString(query)}`;
+    },
+    admin(): string {
+      return '/dashboard/admin';
+    },
+    overdue(): string {
+      return '/dashboard/admin/overdue';
     },
   },
 };

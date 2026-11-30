@@ -6,6 +6,8 @@ import { useAuth, isAuthenticated } from "@/lib/auth";
 import ListProperties from "../_components/list-properties";
 import MyRentals from "../_components/my-rentals";
 import MyApplications from "../_components/my-applications";
+import LandlordSummary from "../_components/landlord-summary";
+import AdminOverview from "../_components/admin-overview";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -25,9 +27,19 @@ export default function DashboardPage() {
         <p className="font-bold text-2xl mb-6 text-white">
           Hello, {user?.firstName} {user?.lastName}!
         </p>
-        <ListProperties />
-        <MyRentals />
-        <MyApplications />
+        {user?.role === "admin" ? (
+          <>
+            <AdminOverview />
+            <ListProperties />
+          </>
+        ) : (
+          <>
+            <LandlordSummary />
+            <ListProperties />
+            <MyRentals />
+            <MyApplications />
+          </>
+        )}
       </main>
     </div>
   );

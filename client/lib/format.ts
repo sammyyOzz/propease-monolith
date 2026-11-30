@@ -18,3 +18,12 @@ export const formatDateTime = (dateString: string) =>
     hour: 'numeric',
     minute: '2-digit',
   });
+
+/** Short money for stat tiles, e.g. ₦1.2M (amount in kobo). */
+export const formatKoboCompact = (kobo: number) =>
+  new Intl.NumberFormat('en-NG', {
+    style: 'currency',
+    currency: 'NGN',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(kobo / 100);

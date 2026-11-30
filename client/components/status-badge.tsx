@@ -17,6 +17,7 @@ const STATUS_STYLES: Record<string, string> = {
   good: 'bg-green-500/20 text-green-400',
   fair: 'bg-yellow-400/20 text-yellow-400',
   poor: 'bg-red-500/20 text-red-400',
+  'paid out': 'bg-green-500/20 text-green-400',
   passed: 'bg-green-500/20 text-green-400',
   failed: 'bg-red-500/20 text-red-400',
   verified: 'bg-green-500/20 text-green-400',

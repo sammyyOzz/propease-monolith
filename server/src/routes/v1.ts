@@ -13,6 +13,7 @@ import inspectionRoutes from '../modules/inspections/inspection.routes';
 import screeningRoutes from '../modules/screenings/screening.routes';
 import documentRoutes from '../modules/documents/document.routes';
 import conversationRoutes from '../modules/conversations/conversation.routes';
+import dashboardRoutes from '../modules/dashboard/dashboard.routes';
 
 const router = express.Router();
 
@@ -30,5 +31,6 @@ router.use('/inspections', inspectionRoutes);
 router.use('/screenings', screeningRoutes);
 router.use('/documents', documentRoutes);
 router.use('/conversations', conversationRoutes);
+router.use('/dashboard', dashboardRoutes);
 
 export default router;

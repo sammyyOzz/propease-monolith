@@ -20,6 +20,8 @@ import ExpensesTable from "../../_components/expenses-table";
 import InspectionsTable from "../../_components/inspections-table";
 import RequestInspectionForm from "../../_components/request-inspection-form";
 import DocumentsSection from "../../_components/documents-section";
+import LandlordSummary from "../../_components/landlord-summary";
+import StatementView from "../../_components/statement-view";
 import {
   Dialog,
   DialogContent,
@@ -29,7 +31,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-type Tab = "overview" | "units" | "applications" | "maintenance" | "inspections" | "documents";
+type Tab = "overview" | "units" | "applications" | "maintenance" | "inspections" | "documents" | "statement";
 
 const TABS: { value: Tab; label: string }[] = [
   { value: "overview", label: "Overview" },
@@ -38,6 +40,7 @@ const TABS: { value: Tab; label: string }[] = [
   { value: "maintenance", label: "Maintenance" },
   { value: "inspections", label: "Inspections" },
   { value: "documents", label: "Documents" },
+  { value: "statement", label: "Statement" },
 ];
 
 export default function PropertyDetailPage() {
@@ -252,6 +255,7 @@ export default function PropertyDetailPage() {
       </div>
 
       {/* Overview Tab */}
+      {activeTab === "overview" && property && <LandlordSummary propertyId={propertyId} />}
       {activeTab === "overview" && property && (
         <div className="bg-black rounded-lg border border-white/10 p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -586,6 +590,16 @@ export default function PropertyDetailPage() {
                 name: `${unit.tenant!.firstName} ${unit.tenant!.lastName} (${unit.name})`,
               }))}
           />
+        </div>
+      )}
+
+      {/* Statement Tab */}
+      {activeTab === "statement" && (
+        <div className="bg-black rounded-lg border border-white/10 p-6">
+          <h2 className="text-lg font-semibold text-white mb-4">
+            Income & expenditure — {property?.title}
+          </h2>
+          <StatementView propertyId={propertyId} />
         </div>
       )}
 

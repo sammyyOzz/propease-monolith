@@ -53,6 +53,20 @@ export default function RentPayments({ tenancyId }: { tenancyId: string }) {
       });
   }, [tenancyId, frequency, invoices]);
 
+  // Earliest unpaid installment across all invoices
+  const nextDue = invoices
+    .flatMap((invoice) =>
+      invoice.installments
+        .filter((installment) => installment.status === 'pending')
+        .map((installment) => ({
+          amount: installment.amount,
+          dueDate: installment.dueDate,
+          label: invoice.type === 'charge' ? invoice.description : `Rent installment ${installment.sequence}`,
+          overdue: new Date(installment.dueDate) < new Date(),
+        }))
+    )
+    .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())[0];
+
   const handleCreatePlan = async () => {
     setBusy(true);
     setError('');
@@ -86,6 +100,20 @@ export default function RentPayments({ tenancyId }: { tenancyId: string }) {
     <div className="bg-black rounded-lg border border-white/10 p-6 mt-6">
       <h2 className="text-lg font-semibold text-white mb-4">Rent</h2>
       {error && <p className="text-red-500 mb-4">{error}</p>}
+
+      {nextDue && (
+        <div
+          className={`mb-6 rounded-lg border p-4 ${
+            nextDue.overdue ? 'border-red-500/50 bg-red-500/10' : 'border-yellow-400/30 bg-yellow-400/5'
+          }`}
+        >
+          <p className="text-sm text-gray-400">{nextDue.overdue ? 'Overdue payment' : 'Next payment'}</p>
+          <p className="text-2xl font-semibold text-white">{formatKobo(nextDue.amount)}</p>
+          <p className="text-sm text-gray-300">
+            {nextDue.overdue ? 'Was due' : 'Due'} {formatDate(nextDue.dueDate)} · {nextDue.label}
+          </p>
+        </div>
+      )}
 
       {invoices.map((invoice) => {
         const nextDue = invoice.installments.find((i) => i.status === 'pending');

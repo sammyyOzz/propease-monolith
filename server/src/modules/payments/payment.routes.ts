@@ -86,6 +86,22 @@ router.get(
 
 /**
  * @swagger
+ * /v1/payments/history:
+ *   get:
+ *     summary: Successful payments (receipts) for one of the logged-in user's tenancies
+ *     tags: [Payments]
+ *     security:
+ *       - bearerAuth: []
+ */
+router.get(
+  '/history',
+  authenticate,
+  validateQuery(myInvoicesQuerySchema),
+  paymentController.getPaymentHistory,
+);
+
+/**
+ * @swagger
  * /v1/payments/invoices:
  *   get:
  *     summary: List invoices (admins see all; landlords see their properties')
