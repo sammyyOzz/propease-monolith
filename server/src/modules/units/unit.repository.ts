@@ -1,6 +1,6 @@
 import Unit from './unit.model';
 import { IUnit, IUnitDocument, IUnitFilters } from './unit.types';
-import { FilterQuery } from 'mongoose';
+import { FilterQuery, Types } from 'mongoose';
 
 class UnitRepository {
   async create(data: Partial<IUnit>): Promise<IUnitDocument> {
@@ -40,6 +40,10 @@ class UnitRepository {
 
   async delete(id: string): Promise<IUnitDocument | null> {
     return await Unit.findByIdAndDelete(id);
+  }
+
+  async deleteByProperty(propertyId: Types.ObjectId) {
+    await Unit.deleteMany({ property: propertyId });
   }
 
   buildFilter(filters: IUnitFilters): FilterQuery<IUnit> {

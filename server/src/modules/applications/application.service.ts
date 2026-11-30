@@ -5,6 +5,7 @@ import {
   IApplication,
   IApplicationFilters,
   IApproveApplicationData,
+  IApplicationDocument,
 } from './application.types';
 import { ITenantProfile } from '../tenants/tenant.types';
 import propertyRepository from '../properties/property.repository';
@@ -16,6 +17,8 @@ import { IPaginationParams } from '../../types/pagination.types';
 import { PaginationHelper } from '../../utils/pagination';
 import { ownerScope } from '../../utils/owner-scope';
 import ApiError from '../../utils/api-error';
+import userRepository from '../users/user.repository';
+import { notifications } from '../../services/email/notifications';
 
 interface IApplyData {
   unit: string;
@@ -147,6 +150,8 @@ class ApplicationService {
       'This unit has been let to another applicant',
     );
 
+    await this.notifyDecision(application, true, data.reviewNote);
+
     return approved;
   }
 
@@ -159,11 +164,35 @@ class ApplicationService {
 
     this.assertPending(application.status);
 
-    return applicationRepository.update(id, {
+    const rejected = await applicationRepository.update(id, {
       status: ApplicationStatus.REJECTED,
       reviewedBy: new mongoose.Types.ObjectId(admin.userId),
       reviewedAt: new Date(),
       reviewNote,
+    });
+
+    await this.notifyDecision(application, false, reviewNote);
+
+    return rejected;
+  }
+
+  private async notifyDecision(
+    application: IApplicationDocument,
+    approved: boolean,
+    note?: string,
+  ) {
+    const [applicant, property] = await Promise.all([
+      userRepository.findById(String(application.applicant)),
+      propertyRepository.findById(String(application.property)),
+    ]);
+    if (!applicant) return;
+
+    notifications.applicationDecision({
+      to: applicant.email,
+      name: applicant.firstName,
+      approved,
+      propertyTitle: property?.title ?? 'the property',
+      note,
     });
   }
 

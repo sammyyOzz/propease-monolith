@@ -24,6 +24,8 @@ const STATUS_STYLES: Record<string, string> = {
   mismatch: 'bg-red-500/20 text-red-400',
   'not found': 'bg-red-500/20 text-red-400',
   'not applicable': 'bg-white/10 text-gray-400',
+  admin: 'bg-blue-500/20 text-blue-400',
+  user: 'bg-white/10 text-gray-300',
   active: 'bg-green-500/20 text-green-400',
   inactive: 'bg-white/10 text-gray-400',
 };

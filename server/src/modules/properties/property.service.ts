@@ -7,6 +7,9 @@ import ApiError from '../../utils/api-error';
 import cloudinaryService from '../../services/cloudinary.service';
 import logger from '../../utils/logger';
 import Unit from '../units/unit.model';
+import Tenant from '../tenants/tenant.model';
+import unitRepository from '../units/unit.repository';
+import applicationRepository from '../applications/application.repository';
 import { AuthenticatedUser } from '../../middleware/auth.middleware';
 
 class PropertyService {
@@ -148,7 +151,26 @@ class PropertyService {
       throw ApiError.notFound('Property not found or you do not have permission to delete it');
     }
 
+    // Tenant records carry rent and payment history, so they must be removed first
+    if (await Tenant.exists({ property: existingProperty._id })) {
+      throw ApiError.badRequest(
+        'This property has tenants. Remove its tenants before deleting the property.',
+      );
+    }
+
+    const propertyId = existingProperty._id as mongoose.Types.ObjectId;
+    const units = await unitRepository.findAll({ property: propertyId });
+
     await propertyRepository.delete(id, user);
+    await unitRepository.deleteByProperty(propertyId);
+    await applicationRepository.rejectPendingForProperty(
+      propertyId,
+      'This property is no longer listed',
+    );
+
+    // Files last, once the records are gone
+    await cloudinaryService.deleteMedia(units.flatMap((unit) => unit.media));
+    await cloudinaryService.deleteImages(existingProperty.images);
   }
 }
 

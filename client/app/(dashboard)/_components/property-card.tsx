@@ -1,5 +1,6 @@
 "use client";
 
+import { formatNaira } from "@/lib/format";
 import { Property } from "@/types/property";
 import Image from "next/image";
 import { useState } from "react";
@@ -67,7 +68,7 @@ function PropertyCard({
             {property.title}
           </h3>
           <p className="text-yellow-400 font-bold mb-2">
-            ${property.price.toLocaleString()}
+            {formatNaira(property.price)}
           </p>
           <p className="text-gray-400 text-sm mb-3">{property.state}, {property.lga}</p>
           <div className="flex items-center gap-4 text-sm text-gray-400 mb-4">

@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 import payoutRepository from './payout.repository';
-import { IPayout, IPayoutFilters, PayoutStatus } from './payout.types';
+import { getNetAmount, IPayout, IPayoutFilters, PayoutStatus } from './payout.types';
+import userRepository from '../users/user.repository';
+import { notifications } from '../../services/email/notifications';
 import { IInvoiceDocument } from '../payments/payment.types';
 import { AuthenticatedUser } from '../../middleware/auth.middleware';
 import { IPaginationParams } from '../../types/pagination.types';
@@ -45,7 +47,22 @@ class PayoutService {
       throw ApiError.badRequest('This payout has already been marked as paid');
     }
 
-    return payoutRepository.update(id, markPaidFields(admin, input) as Partial<IPayout>);
+    const updated = await payoutRepository.update(
+      id,
+      markPaidFields(admin, input) as Partial<IPayout>,
+    );
+
+    const landlord = await userRepository.findById(String(payout.landlord));
+    if (landlord) {
+      notifications.payoutSent({
+        to: landlord.email,
+        name: landlord.firstName,
+        amount: getNetAmount(payout),
+        reference: input.reference,
+      });
+    }
+
+    return updated;
   }
 }
 

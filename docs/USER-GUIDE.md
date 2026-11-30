@@ -14,6 +14,7 @@ One account can be a landlord on some properties and a tenant on others.
 - **Your numbers:** the dashboard shows occupied units, rent collected (paid out to you), rent outstanding, and repair costs.
 - **One property's numbers:** open the property → Overview tab shows the same figures for just that property.
 - **Statement:** dashboard → "Income & expenditure statement", or a property's Statement tab. Pick dates, then "Print / Save PDF".
+- **Delete a property:** only possible once it has no tenants. Its units go with it, and pending applications are declined.
 - **Add a property:** Properties → Add Property. Units are created automatically from "Total Units".
 - **Set up units:** open the property → Units tab → edit a unit to set its name, floor, annual rent, and photos/videos.
 - **Annual rent is required** before tenants can pay for that unit.
@@ -50,6 +51,8 @@ One account can be a landlord on some properties and a tenant on others.
 - **Admin dashboard:** your home page shows what needs attention (applications, screenings, requests, inspections), money in and out, and overdue rent.
 - **Overdue rent:** the dashboard lists every overdue installment with the tenant's phone number, oldest first.
 - **Landlord statements:** on the Payouts page, click a landlord's name to see and print their statement.
+- **Users:** sidebar → Users. Search anyone, "Make admin" / "Remove admin", or "Message" them (e.g. a landlord).
+- **Emails:** PropEase emails people about new messages, payments, inspection reports, application decisions and payouts.
 - **Admins can manage everything:** every property, unit and tenant, not just their own.
 - **Applications:** sidebar → Applications. Approve (enter the lease dates) or reject, with an optional note.
 - **Approving** creates the tenant record, marks the unit occupied, and declines other pending applications for that unit.

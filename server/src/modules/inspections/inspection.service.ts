@@ -15,6 +15,8 @@ import { IPaginationParams } from '../../types/pagination.types';
 import { PaginationHelper } from '../../utils/pagination';
 import { ownerScope } from '../../utils/owner-scope';
 import ApiError from '../../utils/api-error';
+import userRepository from '../users/user.repository';
+import { notifications } from '../../services/email/notifications';
 
 const OPEN_STATUSES = [InspectionStatus.REQUESTED, InspectionStatus.SCHEDULED];
 
@@ -91,7 +93,7 @@ class InspectionService {
       throw ApiError.badRequest('Schedule the inspection before submitting a report');
     }
 
-    return inspectionRepository.update(id, {
+    const completed = await inspectionRepository.update(id, {
       status: InspectionStatus.COMPLETED,
       report: {
         summary: data.summary,
@@ -102,6 +104,19 @@ class InspectionService {
         submittedBy: new Types.ObjectId(admin.userId),
       },
     });
+
+    const landlord = await userRepository.findById(String(inspection.landlord));
+    if (landlord && completed) {
+      notifications.inspectionReport({
+        to: landlord.email,
+        name: landlord.firstName,
+        propertyTitle: (completed.property as unknown as { title: string }).title,
+        condition: data.condition,
+        propertyId: String(inspection.property),
+      });
+    }
+
+    return completed;
   }
 
   /** Admins can cancel any open inspection; the landlord can cancel theirs until it's scheduled. */

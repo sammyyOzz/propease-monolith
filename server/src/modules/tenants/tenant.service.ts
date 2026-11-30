@@ -10,6 +10,7 @@ import userRepository from '../users/user.repository';
 import redisService from '../../services/redis.service';
 import tokenManager from '../../utils/token-manager';
 import { CACHE_TTL } from '../../config/constants';
+import { notifications } from '../../services/email/notifications';
 
 class TenantService {
   async createTenant(user: AuthenticatedUser, tenantData: Partial<ITenant>) {
@@ -125,6 +126,8 @@ class TenantService {
       String(newUser._id),
       CACHE_TTL.PASSWORD_SETUP,
     );
+
+    notifications.passwordSetup({ to: tenant.email, name: tenant.firstName, token: setupToken });
 
     return { linkedExistingUser: false, setupToken };
   }

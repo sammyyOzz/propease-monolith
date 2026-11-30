@@ -273,7 +273,7 @@ export default function PropertyDetailPage() {
             </div>
             <div>
               <h3 className="text-gray-400 text-sm mb-1">Price</h3>
-              <p className="text-white">${property.price.toLocaleString()}</p>
+              <p className="text-white">{formatNaira(property.price)}</p>
             </div>
             <div>
               <h3 className="text-gray-400 text-sm mb-1">Size</h3>

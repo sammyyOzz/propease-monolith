@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Building2, Users, LogOut, ClipboardList, Banknote, Wrench, HardHat, ClipboardCheck, ShieldCheck, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, LogOut, ClipboardList, Banknote, Wrench, HardHat, ClipboardCheck, ShieldCheck, MessageSquare, UserCog } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
@@ -25,6 +25,7 @@ const adminLinks = [
   { href: '/admin/vendors', label: 'Vendors', icon: HardHat },
   { href: '/admin/inspections', label: 'Inspections', icon: ClipboardCheck },
   { href: '/admin/screenings', label: 'Screenings', icon: ShieldCheck },
+  { href: '/admin/users', label: 'Users', icon: UserCog },
 ];
 
 export default function DashboardLayout({

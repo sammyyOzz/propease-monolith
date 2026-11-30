@@ -7,7 +7,13 @@ import {
   PaymentFrequency,
   PAYMENT_FREQUENCIES,
 } from './payment.schedule';
-import { IInvoiceFilters, InstallmentStatus, InvoiceType, PaymentStatus } from './payment.types';
+import {
+  IInvoiceDocument,
+  IInvoiceFilters,
+  InstallmentStatus,
+  InvoiceType,
+  PaymentStatus,
+} from './payment.types';
 import tenantService from '../tenants/tenant.service';
 import payoutService from '../payouts/payout.service';
 import expenseService from '../expenses/expense.service';
@@ -20,6 +26,15 @@ import { config } from '../../config/config';
 import ApiError from '../../utils/api-error';
 import logger from '../../utils/logger';
 import { idOf } from '../../utils/id-of';
+import userRepository from '../users/user.repository';
+import { notifications } from '../../services/email/notifications';
+
+/** What a payment was for, e.g. "Rent installment 2 of 4" or a charge's description. */
+const describePayment = (invoice: IInvoiceDocument, installmentId: unknown) => {
+  if (invoice.type === InvoiceType.CHARGE) return invoice.description ?? 'One-off charge';
+  const installment = invoice.installments.find((i) => String(i._id) === String(installmentId));
+  return `Rent installment ${installment?.sequence ?? ''} of ${invoice.installments.length}`;
+};
 
 const toKobo = (naira: number) => Math.round(naira * 100);
 
@@ -166,19 +181,13 @@ class PaymentService {
 
     return payments.map((payment) => {
       const invoice = invoiceById.get(String(payment.invoice))!;
-      const installment = invoice.installments.find(
-        (i) => String(i._id) === String(payment.installment),
-      );
       return {
         reference: payment.reference,
         amount: payment.amount,
         paidAt: payment.paidAt,
         channel: payment.channel,
         invoiceType: invoice.type,
-        description:
-          invoice.type === InvoiceType.CHARGE
-            ? invoice.description
-            : `Rent installment ${installment?.sequence ?? ''} of ${invoice.installments.length}`,
+        description: describePayment(invoice, payment.installment),
       };
     });
   }
@@ -320,13 +329,25 @@ class PaymentService {
     // Another call already applied this payment
     if (!claimed) return;
 
-    await paymentRepository.markInstallmentPaid(
+    const invoice = await paymentRepository.markInstallmentPaid(
       payment.invoice,
       payment.installment,
       payment.amount,
       payment.reference,
       paidAt,
     );
+
+    const payer = await userRepository.findById(String(payment.payer));
+    if (invoice && payer) {
+      notifications.paymentReceived({
+        to: payer.email,
+        name: payer.firstName,
+        amount: payment.amount,
+        description: describePayment(invoice, payment.installment),
+        reference: payment.reference,
+        tenancyId: String(invoice.tenant),
+      });
+    }
   }
 }
 

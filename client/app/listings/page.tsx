@@ -6,32 +6,12 @@ import Image from 'next/image';
 import api from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
 import { useAuth } from '@/lib/auth';
+import { formatNaira } from '@/lib/format';
+import { Property } from '@/types/property';
+import { PaginatedResponse } from '@/types/api-response';
+import { NIGERIA_STATES, PROPERTY_TYPES, PROPERTY_USAGES } from '@/constants/property';
 
-interface Property {
-  _id: string;
-  title: string;
-  description: string;
-  price: number;
-  location: string;
-  bedrooms: number;
-  bathrooms: number;
-  images: string[];
-  isAvailable: boolean;
-}
-
-interface PaginatedResponse<T> {
-  data: {
-    data: T[]
-  };
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    pages: number;
-    hasNext: boolean;
-    hasPrev: boolean;
-  };
-}
+const emptyFilters = { state: '', minPrice: '', maxPrice: '', propertyType: '', usage: '' };
 
 export default function ListingsPage() {
   const [properties, setProperties] = useState<Property[]>([]);
@@ -40,56 +20,47 @@ export default function ListingsPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  // Filter states
-  const [location, setLocation] = useState('');
-  const [minPrice, setMinPrice] = useState('');
-  const [maxPrice, setMaxPrice] = useState('');
-  const [bedrooms, setBedrooms] = useState('');
-  const [bathrooms, setBathrooms] = useState('');
+  const [filters, setFilters] = useState(emptyFilters);
+  // The filters the current results were fetched with (used when paging)
+  const [appliedFilters, setAppliedFilters] = useState(emptyFilters);
 
   const { user } = useAuth();
 
-  const fetchProperties = useCallback(async (currentPage = 1) => {
+  const fetchProperties = useCallback(async (currentPage: number, activeFilters: typeof emptyFilters) => {
     try {
       setLoading(true);
-      const params = new URLSearchParams();
-      params.append('page', currentPage.toString());
-      params.append('limit', '12');
-      if (location) params.append('location', location);
-      if (minPrice) params.append('minPrice', minPrice);
-      if (maxPrice) params.append('maxPrice', maxPrice);
-      if (bedrooms) params.append('bedrooms', bedrooms);
-      if (bathrooms) params.append('bathrooms', bathrooms);
-
-      const response = await api.get<PaginatedResponse<Property>>(urlBuilder.properties.list(Object.fromEntries(params)));
+      // Only send filters that are set; the API rejects unknown or empty ones
+      const query = Object.fromEntries(Object.entries(activeFilters).filter(([, value]) => value));
+      const response = await api.get<PaginatedResponse<Property>>(
+        urlBuilder.properties.list({ ...query, page: currentPage, limit: 12 })
+      );
       setProperties(response.data.data);
-      setTotalPages(response.pagination?.pages);
-      setPage(response.pagination?.page);
+      setTotalPages(response.data.pagination?.pages ?? 1);
+      setPage(response.data.pagination?.page ?? 1);
     } catch (err: any) {
       setError(err.message || 'Failed to load properties');
     } finally {
       setLoading(false);
     }
-  }, [location, minPrice, maxPrice, bedrooms, bathrooms]);
+  }, []);
 
   useEffect(() => {
-    fetchProperties(1);
-  }, []);
+    fetchProperties(1, emptyFilters);
+  }, [fetchProperties]);
+
+  const setFilter = (field: keyof typeof emptyFilters, value: string) =>
+    setFilters((prev) => ({ ...prev, [field]: value }));
 
   const handleFilterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setPage(1);
-    fetchProperties(1);
+    setAppliedFilters(filters);
+    fetchProperties(1, filters);
   };
 
   const handleClearFilters = () => {
-    setLocation('');
-    setMinPrice('');
-    setMaxPrice('');
-    setBedrooms('');
-    setBathrooms('');
-    setPage(1);
-    fetchProperties(1);
+    setFilters(emptyFilters);
+    setAppliedFilters(emptyFilters);
+    fetchProperties(1, emptyFilters);
   };
 
   return (
@@ -138,22 +109,21 @@ export default function ListingsPage() {
         <div className="bg-white/5 border border-white/10 rounded-lg p-6 mb-8">
           <form onSubmit={handleFilterSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
-              <label className="block text-sm font-medium text-white mb-1">Location</label>
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="City, neighborhood..."
-                className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400"
-              />
+              <label className="block text-sm font-medium text-white mb-1">State</label>
+              <select value={filters.state} onChange={(e) => setFilter('state', e.target.value)} className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                <option value="" className="bg-black">Any</option>
+                {NIGERIA_STATES.map((state) => (
+                  <option key={state} value={state} className="bg-black">{state}</option>
+                ))}
+              </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white mb-1">Min Price</label>
+              <label className="block text-sm font-medium text-white mb-1">Min Price (₦)</label>
               <input
                 type="number"
-                value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
+                value={filters.minPrice}
+                onChange={(e) => setFilter('minPrice', e.target.value)}
                 placeholder="0"
                 min="0"
                 className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400"
@@ -161,11 +131,11 @@ export default function ListingsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white mb-1">Max Price</label>
+              <label className="block text-sm font-medium text-white mb-1">Max Price (₦)</label>
               <input
                 type="number"
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
+                value={filters.maxPrice}
+                onChange={(e) => setFilter('maxPrice', e.target.value)}
                 placeholder="Any"
                 min="0"
                 className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400"
@@ -173,32 +143,22 @@ export default function ListingsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white mb-1">Bedrooms</label>
-              <select
-                value={bedrooms}
-                onChange={(e) => setBedrooms(e.target.value)}
-                className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
-              >
+              <label className="block text-sm font-medium text-white mb-1">Property Type</label>
+              <select value={filters.propertyType} onChange={(e) => setFilter('propertyType', e.target.value)} className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white focus:outline-none focus:ring-2 focus:ring-yellow-400">
                 <option value="" className="bg-black">Any</option>
-                <option value="1" className="bg-black">1+</option>
-                <option value="2" className="bg-black">2+</option>
-                <option value="3" className="bg-black">3+</option>
-                <option value="4" className="bg-black">4+</option>
-                <option value="5" className="bg-black">5+</option>
+                {PROPERTY_TYPES.map((t) => (
+                  <option key={t.value} value={t.value} className="bg-black">{t.label}</option>
+                ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white mb-1">Bathrooms</label>
-              <select
-                value={bathrooms}
-                onChange={(e) => setBathrooms(e.target.value)}
-                className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
-              >
+              <label className="block text-sm font-medium text-white mb-1">Usage</label>
+              <select value={filters.usage} onChange={(e) => setFilter('usage', e.target.value)} className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white focus:outline-none focus:ring-2 focus:ring-yellow-400">
                 <option value="" className="bg-black">Any</option>
-                <option value="1" className="bg-black">1+</option>
-                <option value="2" className="bg-black">2+</option>
-                <option value="3" className="bg-black">3+</option>
+                {PROPERTY_USAGES.map((u) => (
+                  <option key={u.value} value={u.value} className="bg-black">{u.label}</option>
+                ))}
               </select>
             </div>
 
@@ -256,7 +216,7 @@ export default function ListingsPage() {
                   onClick={() => {
                     const newPage = Math.max(1, page - 1);
                     setPage(newPage);
-                    fetchProperties(newPage);
+                    fetchProperties(newPage, appliedFilters);
                   }}
                   disabled={page === 1}
                   className="px-4 py-2 border border-white/20 text-white rounded hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
@@ -270,7 +230,7 @@ export default function ListingsPage() {
                   onClick={() => {
                     const newPage = Math.min(totalPages, page + 1);
                     setPage(newPage);
-                    fetchProperties(newPage);
+                    fetchProperties(newPage, appliedFilters);
                   }}
                   disabled={page === totalPages}
                   className="px-4 py-2 border border-white/20 text-white rounded hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
@@ -305,11 +265,13 @@ function PropertyCard({ property }: { property: Property }) {
       </div>
       <div className="p-4">
         <h3 className="text-lg font-semibold text-white mb-1">{property.title}</h3>
-        <p className="text-yellow-400 font-bold mb-2">${property.price.toLocaleString()}</p>
-        <p className="text-gray-400 text-sm mb-3">{property.location}</p>
-        <div className="flex items-center gap-4 text-sm text-gray-400 mb-4">
-          <span>{property.bedrooms} beds</span>
-          <span>{property.bathrooms} baths</span>
+        <p className="text-yellow-400 font-bold mb-2">{formatNaira(property.price)}</p>
+        <p className="text-gray-400 text-sm mb-3">
+          {property.lga}, {property.state}
+        </p>
+        <div className="flex items-center gap-4 text-sm text-gray-400 mb-4 capitalize">
+          <span>{property.usage ?? property.propertyType.replace(/-/g, ' ')}</span>
+          {property.totalUnits !== undefined && <span>{property.totalUnits} units</span>}
         </div>
         <Link
           href={`/listings/${property._id}`}

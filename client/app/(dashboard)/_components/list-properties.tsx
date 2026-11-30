@@ -32,8 +32,8 @@ function ListProperties() {
           urlBuilder.properties.mine({ page: currentPage, limit: 10 }),
         );
         setProperties(response.data?.data);
-        setTotalPages(response.pagination?.pages);
-        setPage(response.pagination?.page);
+        setTotalPages(response.data?.pagination?.pages ?? 1);
+        setPage(response.data?.pagination?.page ?? 1);
       } catch (err: any) {
         if (err.status === 401) {
           router.push("/auth/login");

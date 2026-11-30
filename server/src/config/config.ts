@@ -45,6 +45,20 @@ export const config = {
     /** Which identity-verification provider to use (see services/identity) */
     provider: process.env.IDENTITY_PROVIDER || 'dojah',
   },
+  email: {
+    /** Which email provider to use (see services/email) */
+    provider: process.env.EMAIL_PROVIDER || 'resend',
+    /** e.g. "PropEase <notifications@yourdomain.com>" (must be a verified domain) */
+    from: process.env.EMAIL_FROM || '',
+    /** Where "new message from a user" emails for the PropEase team go */
+    adminNotificationEmail: process.env.ADMIN_NOTIFICATION_EMAIL || '',
+  },
+  resend: {
+    apiKey: process.env.RESEND_API_KEY || '',
+    baseUrl: process.env.RESEND_BASE_URL || 'https://api.resend.com',
+  },
+  /** The web app's address, used for links in emails */
+  clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
   dojah: {
     appId: process.env.DOJAH_APP_ID || '',
     secretKey: process.env.DOJAH_SECRET_KEY || '',

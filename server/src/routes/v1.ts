@@ -14,6 +14,7 @@ import screeningRoutes from '../modules/screenings/screening.routes';
 import documentRoutes from '../modules/documents/document.routes';
 import conversationRoutes from '../modules/conversations/conversation.routes';
 import dashboardRoutes from '../modules/dashboard/dashboard.routes';
+import userRoutes from '../modules/users/user.routes';
 
 const router = express.Router();
 
@@ -32,5 +33,6 @@ router.use('/screenings', screeningRoutes);
 router.use('/documents', documentRoutes);
 router.use('/conversations', conversationRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/users', userRoutes);
 
 export default router;

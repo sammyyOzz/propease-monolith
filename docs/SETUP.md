@@ -25,6 +25,11 @@ Copy `server/.env.example` to `server/.env` and fill these in.
 | `PAYSTACK_SECRET_KEY` | Paystack dashboard → Settings → API Keys & Webhooks. Use the `sk_test_...` key until you go live. |
 | `PAYSTACK_CALLBACK_URL` | Page Paystack sends tenants back to after paying: `<client-url>/payments/callback`. |
 | `INSTALLMENT_INTEREST_PERCENT` | Flat interest added to the rent when a tenant pays in installments, e.g. `10`. |
+| `RESEND_API_KEY` | Resend dashboard → API Keys. Leave empty to skip emails (they're logged instead). |
+| `EMAIL_FROM` | Sender, e.g. `PropEase <notifications@yourdomain.com>`. The domain must be verified in Resend. |
+| `ADMIN_NOTIFICATION_EMAIL` | Team inbox that gets an email when a tenant or landlord sends a message. |
+| `CLIENT_URL` | The web app's address, used for links in emails, e.g. `https://app.propease.ng`. |
+| `EMAIL_PROVIDER` | Which email service to use. Only `resend` for now. |
 | `IDENTITY_PROVIDER` | Which identity-check service screening uses. Only `dojah` for now. |
 | `DOJAH_APP_ID` / `DOJAH_SECRET_KEY` | Dojah dashboard → Developers → Configuration. Keep the secret key on the server only. |
 | `DOJAH_BASE_URL` | `https://sandbox.dojah.io` for testing, `https://api.dojah.io` for real checks. |
@@ -53,6 +58,13 @@ This file is git-ignored, so create it yourself.
 - **What's stored:** only the last 4 digits of the NIN/BVN and the match result. The full number and photo are never saved.
 - **Switching provider later:** add a class in `server/src/services/identity/` that implements `IdentityVerificationProvider`, register it in `index.ts`, and set `IDENTITY_PROVIDER`.
 
+## Resend (emails)
+
+- **Emails sent:** new messages, payment receipts, inspection reports ready, application decisions, payouts sent, and set-password links.
+- **Domain:** add and verify your sending domain in Resend before using it in `EMAIL_FROM`.
+- **Safe to leave off:** without `RESEND_API_KEY`, nothing is sent and the app works as normal.
+- **Switching provider later:** add a class in `server/src/services/email/` that implements `EmailProvider`, register it in `index.ts`, and set `EMAIL_PROVIDER`.
+
 ## Upgrading an existing database
 
 - **Databases that had invoices before service requests were added:** drop the old invoice index once, or a tenant can't get more than one one-off charge:
@@ -60,7 +72,8 @@ This file is git-ignored, so create it yourself.
 
 ## Making someone an admin
 
-There is no screen for this yet. Set the role in the database, then have the user log out and back in:
+- **Usually:** an admin opens sidebar → Users and clicks "Make admin". It applies within 30 minutes, or when they next log in.
+- **The very first admin** has to be set in the database, then log out and back in:
 
 ```js
 db.users.updateOne({ email: "person@example.com" }, { $set: { role: "admin" } })

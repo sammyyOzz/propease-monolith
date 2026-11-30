@@ -10,7 +10,7 @@ class PropertyRepository {
   }
 
   async findById(id: string): Promise<IPropertyDocument | null> {
-    return await Property.findById(id).populate('owner', 'name email');
+    return await Property.findById(id).populate('owner', 'firstName lastName email');
   }
 
   async findManageable(id: string, user: AuthenticatedUser): Promise<IPropertyDocument | null> {
@@ -28,7 +28,7 @@ class PropertyRepository {
   ): Promise<{ data: IPropertyDocument[]; total: number }> {
     const [data, total] = await Promise.all([
       Property.find(filter)
-        .populate('owner', 'name email')
+        .populate('owner', 'firstName lastName email')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -48,7 +48,7 @@ class PropertyRepository {
       { _id: id, ...ownerScope(user) },
       { $set: data },
       { new: true },
-    ).populate('owner', 'name email');
+    ).populate('owner', 'firstName lastName email');
   }
 
   async delete(id: string, user: AuthenticatedUser): Promise<IPropertyDocument | null> {

@@ -56,6 +56,13 @@ class ApplicationRepository {
     );
   }
 
+  async rejectPendingForProperty(propertyId: Types.ObjectId, reviewNote: string) {
+    await Application.updateMany(
+      { property: propertyId, status: ApplicationStatus.PENDING },
+      { $set: { status: ApplicationStatus.REJECTED, reviewNote, reviewedAt: new Date() } },
+    );
+  }
+
   buildFilter(filters: IApplicationFilters): FilterQuery<IApplication> {
     const filter: FilterQuery<IApplication> = {};
 

@@ -15,6 +15,7 @@ import { IPaginationParams } from '../../types/pagination.types';
 import { PaginationHelper } from '../../utils/pagination';
 import { idOf } from '../../utils/id-of';
 import ApiError from '../../utils/api-error';
+import { notifications } from '../../services/email/notifications';
 
 const sideOf = (user: AuthenticatedUser): ConversationSide =>
   user.role === UserRoles.ADMIN ? 'admin' : 'user';
@@ -147,6 +148,18 @@ class ConversationService {
     // The sender has obviously read their own message
     conversation.set(side === 'user' ? 'userLastReadAt' : 'adminLastReadAt', now);
     await conversation.save();
+
+    // Email the other side: the user when PropEase writes, the team inbox when the user writes
+    const participant =
+      side === 'admin' ? await userRepository.findById(String(conversation.user)) : null;
+    notifications.newMessage({
+      toUser: participant?.email,
+      toAdmins: side === 'user',
+      recipientName: participant?.firstName,
+      subject: conversation.subject,
+      body,
+      conversationId: String(conversation._id),
+    });
 
     return message.populate('sender', 'firstName lastName');
   }

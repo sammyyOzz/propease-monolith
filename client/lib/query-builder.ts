@@ -314,4 +314,15 @@ export const urlBuilder = {
       return '/dashboard/admin/overdue';
     },
   },
+
+  // Users (admin)
+  users: {
+    list(query?: { search?: string; role?: string; page?: number; limit?: number }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/users${queryString}`;
+    },
+    setRole(id: string): string {
+      return `/users/${id}/role`;
+    },
+  },
 };
