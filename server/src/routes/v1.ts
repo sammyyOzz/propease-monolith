@@ -11,6 +11,8 @@ import vendorRoutes from '../modules/vendors/vendor.routes';
 import serviceRequestRoutes from '../modules/service-requests/service-request.routes';
 import inspectionRoutes from '../modules/inspections/inspection.routes';
 import screeningRoutes from '../modules/screenings/screening.routes';
+import documentRoutes from '../modules/documents/document.routes';
+import conversationRoutes from '../modules/conversations/conversation.routes';
 
 const router = express.Router();
 
@@ -26,5 +28,7 @@ router.use('/vendors', vendorRoutes);
 router.use('/service-requests', serviceRequestRoutes);
 router.use('/inspections', inspectionRoutes);
 router.use('/screenings', screeningRoutes);
+router.use('/documents', documentRoutes);
+router.use('/conversations', conversationRoutes);
 
 export default router;

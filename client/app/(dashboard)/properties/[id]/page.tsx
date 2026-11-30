@@ -19,6 +19,7 @@ import ServiceRequestsTable from "../../_components/service-requests-table";
 import ExpensesTable from "../../_components/expenses-table";
 import InspectionsTable from "../../_components/inspections-table";
 import RequestInspectionForm from "../../_components/request-inspection-form";
+import DocumentsSection from "../../_components/documents-section";
 import {
   Dialog,
   DialogContent,
@@ -28,7 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-type Tab = "overview" | "units" | "applications" | "maintenance" | "inspections";
+type Tab = "overview" | "units" | "applications" | "maintenance" | "inspections" | "documents";
 
 const TABS: { value: Tab; label: string }[] = [
   { value: "overview", label: "Overview" },
@@ -36,6 +37,7 @@ const TABS: { value: Tab; label: string }[] = [
   { value: "applications", label: "Applications" },
   { value: "maintenance", label: "Maintenance" },
   { value: "inspections", label: "Inspections" },
+  { value: "documents", label: "Documents" },
 ];
 
 export default function PropertyDetailPage() {
@@ -568,6 +570,21 @@ export default function PropertyDetailPage() {
             onCreated={() => setInspectionsVersion((v) => v + 1)}
             propertyId={propertyId}
             units={units}
+          />
+        </div>
+      )}
+
+      {/* Documents Tab */}
+      {activeTab === "documents" && (
+        <div className="bg-black rounded-lg border border-white/10 p-6">
+          <DocumentsSection
+            propertyId={propertyId}
+            tenants={units
+              .filter((unit) => unit.tenant)
+              .map((unit) => ({
+                _id: unit.tenant!._id,
+                name: `${unit.tenant!.firstName} ${unit.tenant!.lastName} (${unit.name})`,
+              }))}
           />
         </div>
       )}

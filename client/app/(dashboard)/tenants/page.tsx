@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, Pencil, Trash2, UserPlus, ShieldCheck } from 'lucide-react';
+import { Plus, Pencil, Trash2, UserPlus, ShieldCheck, MessageSquare } from 'lucide-react';
+import NewConversationDialog from '../_components/new-conversation-dialog';
 import api, { getErrorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
@@ -48,6 +49,7 @@ export default function TenantsPage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [accountResult, setAccountResult] = useState<{ tenant: Tenant; setupLink: string | null } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [messaging, setMessaging] = useState<Tenant | null>(null);
 
   const fetchTenants = async () => {
     try {
@@ -268,6 +270,17 @@ export default function TenantsPage() {
                     </td>
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-2">
+                        {user?.role === 'admin' && tenant.user && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Message tenant"
+                            className="h-8 w-8 text-gray-400 hover:text-yellow-400 hover:bg-yellow-400/10"
+                            onClick={() => setMessaging(tenant)}
+                          >
+                            <MessageSquare className="h-4 w-4" />
+                          </Button>
+                        )}
                         {user?.role === 'admin' && (
                           <Button
                             variant="ghost"
@@ -316,6 +329,17 @@ export default function TenantsPage() {
           </table>
         </div>
       </div>
+
+      <NewConversationDialog
+        open={!!messaging}
+        onClose={() => setMessaging(null)}
+        onCreated={(id) => router.push(`/messages?c=${id}`)}
+        recipient={
+          messaging
+            ? { userId: messaging.user!, tenancyId: messaging._id, name: `${messaging.firstName} ${messaging.lastName}` }
+            : undefined
+        }
+      />
 
       {/* Account created Dialog */}
       <Dialog open={!!accountResult} onOpenChange={(open) => !open && setAccountResult(null)}>

@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ServiceRequestForm from '../../_components/service-request-form';
 import ServiceRequestsTable from '../../_components/service-requests-table';
+import DocumentsSection from '../../_components/documents-section';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -102,6 +103,10 @@ export default function RentalPage() {
           </Button>
         </div>
         <ServiceRequestsTable mode="mine" tenancyId={tenancy._id} refreshKey={requestsVersion} />
+      </div>
+
+      <div className="bg-black rounded-lg border border-white/10 p-6 mt-6">
+        <DocumentsSection tenancyId={tenancy._id} />
       </div>
 
       <ServiceRequestForm

@@ -2,7 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Building2, Users, LogOut, ClipboardList, Banknote, Wrench, HardHat, ClipboardCheck, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, LogOut, ClipboardList, Banknote, Wrench, HardHat, ClipboardCheck, ShieldCheck, MessageSquare } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import api from '@/lib/api';
+import { urlBuilder } from '@/lib/query-builder';
 import { useAuth } from '@/lib/auth';
 import Image from 'next/image';
 
@@ -10,7 +13,10 @@ const navLinks = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/properties', label: 'Properties', icon: Building2 },
   { href: '/tenants', label: 'Tenants', icon: Users },
+  { href: '/messages', label: 'Messages', icon: MessageSquare },
 ];
+
+const UNREAD_POLL_MS = 30_000;
 
 const adminLinks = [
   { href: '/admin/applications', label: 'Applications', icon: ClipboardList },
@@ -29,6 +35,20 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const { logout, user } = useAuth();
   const visibleLinks = user?.role === 'admin' ? [...navLinks, ...adminLinks] : navLinks;
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  // Unread conversations badge on "Messages"
+  useEffect(() => {
+    if (!user) return;
+    const refresh = () =>
+      api
+        .get<{ data: { count: number } }>(urlBuilder.conversations.unreadCount())
+        .then((response) => setUnreadMessages(response.data.count))
+        .catch(() => undefined);
+    refresh();
+    const timer = setInterval(refresh, UNREAD_POLL_MS);
+    return () => clearInterval(timer);
+  }, [user, pathname]);
 
   const handleLogout = () => {
     logout();
@@ -64,6 +84,11 @@ export default function DashboardLayout({
                   >
                     <Icon size={20} />
                     <span>{link.label}</span>
+                    {link.href === '/messages' && unreadMessages > 0 && (
+                      <span className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-yellow-400 text-black text-xs font-semibold flex items-center justify-center">
+                        {unreadMessages}
+                      </span>
+                    )}
                   </Link>
                 </li>
               );

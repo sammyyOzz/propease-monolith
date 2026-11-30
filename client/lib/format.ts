@@ -10,3 +10,11 @@ export const formatNaira = (naira: number) =>
 
 /** Payment amounts from the API are in kobo. */
 export const formatKobo = (kobo: number) => formatNaira(kobo / 100);
+
+export const formatDateTime = (dateString: string) =>
+  new Date(dateString).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });

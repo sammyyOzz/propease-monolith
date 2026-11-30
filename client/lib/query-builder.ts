@@ -261,4 +261,37 @@ export const urlBuilder = {
       return `/screenings/${id}/decision`;
     },
   },
+
+  // Documents
+  documents: {
+    upload(): string {
+      return '/documents';
+    },
+    list(query: { propertyId: string } | { tenancyId: string }): string {
+      return `/documents${createQueryString(query)}`;
+    },
+    delete(id: string): string {
+      return `/documents/${id}`;
+    },
+  },
+
+  // Messages
+  conversations: {
+    start(): string {
+      return '/conversations';
+    },
+    list(query?: { unread?: boolean; page?: number; limit?: number }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/conversations${queryString}`;
+    },
+    unreadCount(): string {
+      return '/conversations/unread-count';
+    },
+    get(id: string): string {
+      return `/conversations/${id}`;
+    },
+    reply(id: string): string {
+      return `/conversations/${id}/messages`;
+    },
+  },
 };

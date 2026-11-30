@@ -6,6 +6,7 @@ One account can be a landlord on some properties and a tenant on others.
 ## Getting started
 
 - **Sign up / log in:** use the buttons on the home page. Your dashboard shows your properties, rentals and applications.
+- **Messages:** sidebar → Messages to talk to the PropEase team. A number on "Messages" means you have unread replies.
 - **Got a set-password link?** PropEase created your account for you. Open the link, choose a password, and you're logged in. The link works once and expires after 72 hours.
 
 ## Landlords
@@ -22,6 +23,8 @@ One account can be a landlord on some properties and a tenant on others.
 - **Request an inspection:** open the property → Inspections tab → Request inspection. Pick the whole property or one unit.
 - **Read the report:** when it's done, open the inspection on the Inspections tab to see the condition, findings, photos, videos and documents.
 - **Cancel an inspection:** you can cancel it until PropEase schedules the visit.
+- **Documents:** open the property → Documents tab → Upload. Choose who can see it: landlord & tenant, or landlord only.
+- **For one tenant or all:** pick a tenant to share a document with just them, or "Whole property" for every tenant.
 
 ## Tenants and people looking to rent
 
@@ -33,6 +36,8 @@ One account can be a landlord on some properties and a tenant on others.
 - **Pay:** click "Pay now" on the next installment. You'll pay on Paystack and come back to a confirmation page.
 - **Service charge:** some units have a yearly service charge for facility management (cleaning, security, etc.). It's added to your rent.
 - **Report a problem:** on your rental page → Maintenance & Services → New request. Add photos or videos if you can.
+- **Documents:** your rental page lists your lease and other shared documents. Upload your own (e.g. ID) there too.
+- **Message PropEase:** sidebar → Messages → New message. Pick the rental it's about.
 - **Other charges:** if a repair is billed to you, it shows on your rental page as a one-off charge you pay with "Pay now".
 
 ## PropEase admins
@@ -50,6 +55,9 @@ One account can be a landlord on some properties and a tenant on others.
 - **Identity check:** enter the person's NIN or BVN and click "Run identity check". It compares their name and date of birth with the official record.
 - **Background checks:** record employment, previous landlord and guarantor checks, upload documents (ID, payslips), then "Save checks".
 - **Decide:** Pass or Fail the screening. This can't be changed, so save your checks first. All screenings are under sidebar → Screenings.
+- **Messages:** sidebar → Messages shows every conversation. Reply as PropEase; tenants' messages are never shown to landlords.
+- **Message a tenant first:** on the Tenants page, click the message icon (tenant needs an account).
+- **Admin-only documents:** on a property's Documents tab, choose "PropEase only" to hide a file from the landlord.
 - **Inspections:** sidebar → Inspections. Schedule the visit (date + inspector), then Submit report after it.
 - **A report needs** a summary and an overall condition (excellent, good, fair or poor). Add findings, photos, videos or a PDF.
 
