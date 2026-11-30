@@ -41,6 +41,16 @@ export const config = {
   payments: {
     installmentInterestPercent: parseFloat(process.env.INSTALLMENT_INTEREST_PERCENT || '0'),
   },
+  identity: {
+    /** Which identity-verification provider to use (see services/identity) */
+    provider: process.env.IDENTITY_PROVIDER || 'dojah',
+  },
+  dojah: {
+    appId: process.env.DOJAH_APP_ID || '',
+    secretKey: process.env.DOJAH_SECRET_KEY || '',
+    /** https://sandbox.dojah.io for testing, https://api.dojah.io for live checks */
+    baseUrl: process.env.DOJAH_BASE_URL || 'https://sandbox.dojah.io',
+  },
 } as const;
 
 if (!config.jwt.secret) {

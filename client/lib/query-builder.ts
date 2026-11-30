@@ -238,4 +238,27 @@ export const urlBuilder = {
       return `/inspections/${id}/cancel`;
     },
   },
+
+  // Screenings
+  screenings: {
+    open(): string {
+      return '/screenings';
+    },
+    list(query?: { propertyId?: string; status?: string; page?: number; limit?: number }): string {
+      const queryString = query ? createQueryString(query) : '';
+      return `/screenings${queryString}`;
+    },
+    get(id: string): string {
+      return `/screenings/${id}`;
+    },
+    update(id: string): string {
+      return `/screenings/${id}`;
+    },
+    identityCheck(id: string): string {
+      return `/screenings/${id}/identity-check`;
+    },
+    decide(id: string): string {
+      return `/screenings/${id}/decision`;
+    },
+  },
 };

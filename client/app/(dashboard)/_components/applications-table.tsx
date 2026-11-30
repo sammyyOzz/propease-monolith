@@ -1,10 +1,13 @@
 'use client';
 
 import { Fragment, useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import api, { getErrorMessage } from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
 import { formatDate } from '@/lib/format';
+import { openScreening } from '@/lib/screening';
 import { Application, ApplicationStatus } from '@/types/application';
 import StatusBadge from '@/components/status-badge';
 import FilterChips from '@/components/filter-chips';
@@ -70,6 +73,16 @@ export default function ApplicationsTable({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on filter change
     fetchApplications();
   }, [fetchApplications]);
+
+  const router = useRouter();
+
+  const handleScreen = async (application: Application) => {
+    try {
+      router.push(`/screenings/${await openScreening({ applicationId: application._id })}`);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to start screening'));
+    }
+  };
 
   const openReview = (application: Application, action: 'approve' | 'reject') => {
     setReviewing({ application, action });
@@ -142,6 +155,7 @@ export default function ApplicationsTable({
                 <th className="text-left py-3 px-4 text-sm font-medium text-gray-400">Applied</th>
                 <th className="text-left py-3 px-4 text-sm font-medium text-gray-400">Desired Move-in</th>
                 <th className="text-left py-3 px-4 text-sm font-medium text-gray-400">Status</th>
+                <th className="text-left py-3 px-4 text-sm font-medium text-gray-400">Screening</th>
                 {canReview && <th className="py-3 px-4"></th>}
               </tr>
             </thead>
@@ -176,6 +190,19 @@ export default function ApplicationsTable({
                       <td className="py-3 px-4">
                         <StatusBadge status={application.status} />
                       </td>
+                      <td className="py-3 px-4">
+                        {application.screening ? (
+                          <Link href={`/screenings/${application.screening._id}`} title="Open screening">
+                            <StatusBadge status={application.screening.status} />
+                          </Link>
+                        ) : canReview && application.status === 'pending' ? (
+                          <Button size="sm" variant="outline" onClick={() => handleScreen(application)}>
+                            Screen
+                          </Button>
+                        ) : (
+                          <span className="text-gray-500">—</span>
+                        )}
+                      </td>
                       {canReview && (
                         <td className="py-3 px-4">
                           {application.status === 'pending' && (
@@ -194,7 +221,7 @@ export default function ApplicationsTable({
                     {expanded && (
                       <tr className="border-b border-white/10 bg-white/5">
                         <td></td>
-                        <td colSpan={7} className="py-4 px-4 text-sm">
+                        <td colSpan={8} className="py-4 px-4 text-sm">
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-gray-300">
                             <p><span className="text-gray-400">Phone:</span> {profile.phone}</p>
                             <p><span className="text-gray-400">Date of birth:</span> {formatDate(profile.dateOfBirth)}</p>

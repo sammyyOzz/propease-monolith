@@ -16,6 +16,7 @@ One account can be a landlord on some properties and a tenant on others.
 - **Add a tenant yourself:** Tenants → Add Tenant. Pick the property and a vacant unit.
 - **Give a tenant an account:** on the Tenants page, click the person-plus icon. Copy the link it shows and send it to the tenant.
 - **See applications:** open the property → Applications tab. PropEase admins approve or reject them.
+- **Screening results:** the Applications tab shows each applicant's screening status. Click it to see the checks.
 - **Report a problem:** open the property → Maintenance tab → New request. Pick the unit, or "Whole property" for shared areas.
 - **See costs:** the Maintenance tab also lists expenses. Costs you pay are taken off your next rent payout.
 - **Request an inspection:** open the property → Inspections tab → Request inspection. Pick the whole property or one unit.
@@ -45,6 +46,10 @@ One account can be a landlord on some properties and a tenant on others.
 - **Service requests:** sidebar → Service Requests. For each job: Assign a vendor → Start → Complete.
 - **Completing a job:** enter the cost and who pays. Landlord: taken off their payout. Tenant: billed to them. PropEase: we cover it.
 - **Pay vendors:** sidebar → Vendors → Payments. Pay the vendor, then click "Mark paid" with the transfer reference.
+- **Screen an applicant:** on an application, click "Screen". For an existing tenant, click the shield icon on the Tenants page.
+- **Identity check:** enter the person's NIN or BVN and click "Run identity check". It compares their name and date of birth with the official record.
+- **Background checks:** record employment, previous landlord and guarantor checks, upload documents (ID, payslips), then "Save checks".
+- **Decide:** Pass or Fail the screening. This can't be changed, so save your checks first. All screenings are under sidebar → Screenings.
 - **Inspections:** sidebar → Inspections. Schedule the visit (date + inspector), then Submit report after it.
 - **A report needs** a summary and an overall condition (excellent, good, fair or poor). Add findings, photos, videos or a PDF.
 

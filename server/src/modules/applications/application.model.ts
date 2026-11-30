@@ -52,6 +52,10 @@ const applicationSchema = new Schema<IApplicationDocument>(
       type: Schema.Types.ObjectId,
       ref: 'Tenant',
     },
+    screening: {
+      type: Schema.Types.ObjectId,
+      ref: 'Screening',
+    },
   },
   { timestamps: true },
 );

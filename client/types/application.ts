@@ -13,5 +13,6 @@ export interface Application {
   status: ApplicationStatus;
   reviewNote?: string;
   reviewedAt?: string;
+  screening?: { _id: string; status: 'in_progress' | 'passed' | 'failed' };
   createdAt: string;
 }

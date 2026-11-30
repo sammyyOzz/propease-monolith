@@ -30,6 +30,7 @@ class ApplicationRepository {
         .populate('applicant', 'firstName lastName email')
         .populate('property', 'title state lga')
         .populate('unit', 'name status')
+        .populate('screening', 'status')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)

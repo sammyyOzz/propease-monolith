@@ -10,6 +10,7 @@ import expenseRoutes from '../modules/expenses/expense.routes';
 import vendorRoutes from '../modules/vendors/vendor.routes';
 import serviceRequestRoutes from '../modules/service-requests/service-request.routes';
 import inspectionRoutes from '../modules/inspections/inspection.routes';
+import screeningRoutes from '../modules/screenings/screening.routes';
 
 const router = express.Router();
 
@@ -24,5 +25,6 @@ router.use('/expenses', expenseRoutes);
 router.use('/vendors', vendorRoutes);
 router.use('/service-requests', serviceRequestRoutes);
 router.use('/inspections', inspectionRoutes);
+router.use('/screenings', screeningRoutes);
 
 export default router;

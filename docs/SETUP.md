@@ -24,6 +24,9 @@ Copy `server/.env.example` to `server/.env` and fill these in.
 | `PAYSTACK_SECRET_KEY` | Paystack dashboard → Settings → API Keys & Webhooks. Use the `sk_test_...` key until you go live. |
 | `PAYSTACK_CALLBACK_URL` | Page Paystack sends tenants back to after paying: `<client-url>/payments/callback`. |
 | `INSTALLMENT_INTEREST_PERCENT` | Flat interest added to the rent when a tenant pays in installments, e.g. `10`. |
+| `IDENTITY_PROVIDER` | Which identity-check service screening uses. Only `dojah` for now. |
+| `DOJAH_APP_ID` / `DOJAH_SECRET_KEY` | Dojah dashboard → Developers → Configuration. Keep the secret key on the server only. |
+| `DOJAH_BASE_URL` | `https://sandbox.dojah.io` for testing, `https://api.dojah.io` for real checks. |
 
 ## Client environment (`client/.env.local`)
 
@@ -41,6 +44,13 @@ This file is git-ignored, so create it yourself.
 - **Webhook:** in Paystack → Settings → API Keys & Webhooks, set the webhook URL to `<api-url>/api/v1/payments/webhook`.
 - **Local testing:** the webhook can't reach `localhost`, but payments still confirm when the tenant returns to the callback page. Use a tunnel (e.g. ngrok) to test the webhook itself.
 - **Test cards:** listed in Paystack's docs under "Test Payments".
+
+## Dojah (identity checks)
+
+- **When it runs:** only when an admin clicks "Run identity check" on a screening. Live checks are charged to your Dojah wallet.
+- **Sandbox numbers:** NIN `70123456789` and BVN `22222222222` return test data on the sandbox URL.
+- **What's stored:** only the last 4 digits of the NIN/BVN and the match result. The full number and photo are never saved.
+- **Switching provider later:** add a class in `server/src/services/identity/` that implements `IdentityVerificationProvider`, register it in `index.ts`, and set `IDENTITY_PROVIDER`.
 
 ## Upgrading an existing database
 

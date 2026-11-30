@@ -20,6 +20,7 @@ export interface IApplication {
   reviewedAt?: Date;
   reviewNote?: string;
   tenant?: Types.ObjectId;
+  screening?: Types.ObjectId;
 }
 
 export interface IApplicationDocument extends IApplication, Document {}

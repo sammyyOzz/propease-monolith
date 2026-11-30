@@ -2,9 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Plus, Pencil, Trash2, UserPlus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Plus, Pencil, Trash2, UserPlus, ShieldCheck } from 'lucide-react';
 import api, { getErrorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/format';
+import { useAuth } from '@/lib/auth';
+import { openScreening } from '@/lib/screening';
 import { urlBuilder } from '@/lib/query-builder';
 import { Button } from '@/components/ui/button';
 import {
@@ -71,6 +74,17 @@ export default function TenantsPage() {
       return { text: 'Expired', color: 'text-red-500' };
     }
     return { text: 'Active', color: 'text-green-500' };
+  };
+
+  const router = useRouter();
+  const { user } = useAuth();
+
+  const handleScreen = async (tenant: Tenant) => {
+    try {
+      router.push(`/screenings/${await openScreening({ tenantId: tenant._id })}`);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to open screening'));
+    }
   };
 
   const handleCreateAccount = async (tenant: Tenant) => {
@@ -254,6 +268,17 @@ export default function TenantsPage() {
                     </td>
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-2">
+                        {user?.role === 'admin' && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Background screening"
+                            className="h-8 w-8 text-gray-400 hover:text-yellow-400 hover:bg-yellow-400/10"
+                            onClick={() => handleScreen(tenant)}
+                          >
+                            <ShieldCheck className="h-4 w-4" />
+                          </Button>
+                        )}
                         {!tenant.user && (
                           <Button
                             variant="ghost"
