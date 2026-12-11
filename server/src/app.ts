@@ -6,12 +6,13 @@ import routes from './routes';
 import errorMiddleware from './middleware/error.middleware';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger';
+import { config } from './config/config';
 
 const app = express();
 
 app.use(helmet());
 app.use(cors({ 
-  origin: 'http://localhost:3000',
+  origin: config.clientUrl,
   credentials: true,
 }));
 

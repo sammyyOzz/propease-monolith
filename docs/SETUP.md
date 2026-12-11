@@ -44,6 +44,15 @@ This file is git-ignored, so create it yourself.
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Same cloud name as the server. |
 | `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` | An **unsigned** upload preset (Cloudinary → Settings → Upload). It must allow images, videos and raw files. |
 
+## Deploying to Render
+
+- **Create:** Render → New → Blueprint → pick this repo. `render.yaml` sets up the API, the web app and Redis.
+- **Fill in the blanks:** Render asks for each secret on first deploy. Use the same values as your local `.env` files.
+- **URLs:** set `CLIENT_URL`, `PAYSTACK_CALLBACK_URL` and `HOST` on the API, and `NEXT_PUBLIC_API_URL` on the web app, using the `.onrender.com` URLs Render gives you.
+- **After changing `NEXT_PUBLIC_*`:** redeploy the web app; these values are fixed at build time.
+- **MongoDB Atlas:** under Network Access, allow `0.0.0.0/0` so Render can connect.
+- **Free plan:** services sleep after ~15 min idle, so the first request afterwards is slow.
+
 ## Paystack
 
 - **Test vs live:** `sk_test_...` keys take test cards only; switch to `sk_live_...` when you go live.
