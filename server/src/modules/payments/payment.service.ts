@@ -28,6 +28,7 @@ import logger from '../../utils/logger';
 import { idOf } from '../../utils/id-of';
 import userRepository from '../users/user.repository';
 import { notifications } from '../../services/email/notifications';
+import cacheService from '../../services/cache.service';
 
 /** What a payment was for, e.g. "Rent installment 2 of 4" or a charge's description. */
 const describePayment = (invoice: IInvoiceDocument, installmentId: unknown) => {
@@ -336,6 +337,9 @@ class PaymentService {
       payment.reference,
       paidAt,
     );
+
+    // The verify route is a GET, so the cache middleware won't clear the cache for it
+    await cacheService.invalidateAll();
 
     const payer = await userRepository.findById(String(payment.payer));
     if (invoice && payer) {

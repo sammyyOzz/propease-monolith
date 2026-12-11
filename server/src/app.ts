@@ -11,10 +11,14 @@ import { config } from './config/config';
 const app = express();
 
 app.use(helmet());
-app.use(cors({ 
-  origin: config.clientUrl,
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: config.clientUrl,
+    credentials: true,
+    // Let browsers reuse the preflight answer for 2 hours (Chrome's cap) instead of 5 seconds
+    maxAge: 7200,
+  }),
+);
 
 app.use(
   express.json({

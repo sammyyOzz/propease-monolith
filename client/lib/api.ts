@@ -98,13 +98,27 @@ async function handleResponse<T>(response: Response): Promise<T> {
   return response.json();
 }
 
+/** GETs currently on their way, so identical ones share a single request. */
+const inFlightGets = new Map<string, Promise<unknown>>();
+
 export const api = {
   async get<T>(path: string, options: RequestOptions = {}): Promise<T> {
-    const response = await fetchWithAuth(`${API_URL}${path}`, {
-      ...options,
-      method: 'GET',
-    });
-    return handleResponse<T>(response);
+    const request = () =>
+      fetchWithAuth(`${API_URL}${path}`, { ...options, method: 'GET' }).then((response) =>
+        handleResponse<T>(response)
+      );
+
+    // Custom options (e.g. an abort signal) get their own request
+    if (Object.keys(options).length > 0) return request();
+
+    // Several components (or React StrictMode's double effects in dev) asking
+    // for the same data at the same moment share one request
+    const pending = inFlightGets.get(path);
+    if (pending) return pending as Promise<T>;
+
+    const promise = request().finally(() => inFlightGets.delete(path));
+    inFlightGets.set(path, promise);
+    return promise;
   },
 
   async post<T>(path: string, body: any, options: RequestOptions = {}): Promise<T> {

@@ -67,6 +67,15 @@ class RedisService {
     }
   }
 
+  async increment(key: string): Promise<number> {
+    try {
+      return await this.getClient().incr(key);
+    } catch (error) {
+      logger.error('Redis INCR error:', error);
+      throw error;
+    }
+  }
+
   async setRefreshToken(userId: string, refreshToken: string, ttl: number): Promise<void> {
     const key = `refresh_token:${userId}`;
     await this.set(key, refreshToken, ttl);

@@ -40,7 +40,7 @@ export default function DashboardLayout({
 
   // Unread conversations badge on "Messages"
   useEffect(() => {
-    if (!user) return;
+    if (!user?._id) return;
     const refresh = () =>
       api
         .get<{ data: { count: number } }>(urlBuilder.conversations.unreadCount())
@@ -49,7 +49,7 @@ export default function DashboardLayout({
     refresh();
     const timer = setInterval(refresh, UNREAD_POLL_MS);
     return () => clearInterval(timer);
-  }, [user, pathname]);
+  }, [user?._id]);
 
   const handleLogout = () => {
     logout();

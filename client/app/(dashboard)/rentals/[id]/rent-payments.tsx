@@ -18,6 +18,8 @@ export default function RentPayments({ tenancyId }: { tenancyId: string }) {
   const [quoteMessage, setQuoteMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // Bumped after creating a plan, so the next period gets re-priced
+  const [planVersion, setPlanVersion] = useState(0);
 
   const fetchInvoices = useCallback(async () => {
     try {
@@ -39,7 +41,7 @@ export default function RentPayments({ tenancyId }: { tenancyId: string }) {
       .catch(() => setPlans(null));
   }, [fetchInvoices]);
 
-  // Price the next rent period whenever the chosen plan (or the invoices) change
+  // Price the next rent period whenever the chosen plan changes or a plan is created
   useEffect(() => {
     api
       .get<{ data: { quote: RentQuote } }>(urlBuilder.payments.quote({ tenancyId, frequency }))
@@ -51,7 +53,7 @@ export default function RentPayments({ tenancyId }: { tenancyId: string }) {
         setQuote(null);
         setQuoteMessage(getErrorMessage(err, 'Unable to price the next rent period'));
       });
-  }, [tenancyId, frequency, invoices]);
+  }, [tenancyId, frequency, planVersion]);
 
   // Earliest unpaid installment across all invoices
   const nextDue = invoices
@@ -73,6 +75,7 @@ export default function RentPayments({ tenancyId }: { tenancyId: string }) {
     try {
       await api.post(urlBuilder.payments.createInvoice(), { tenancyId, frequency });
       await fetchInvoices();
+      setPlanVersion((v) => v + 1);
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to create payment plan'));
     } finally {

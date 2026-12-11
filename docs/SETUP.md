@@ -20,7 +20,7 @@ Copy `server/.env.example` to `server/.env` and fill these in.
 | `JWT_SECRET` | Any long random string. Used to sign login tokens. Keep it secret. |
 | `JWT_ACCESS_EXPIRATION` / `JWT_REFRESH_EXPIRATION` | How long logins last, e.g. `30m` and `7d`. |
 | `RATE_LIMIT_WINDOW_MS` / `RATE_LIMIT_MAX_REQUESTS` | Requests allowed per IP per window. Default 100 per 15 min is too low (Messages polls every 15–30s); use about `1000`. |
-| `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | Where Redis runs. Stores refresh tokens and set-password links. |
+| `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | Where Redis runs. Stores refresh tokens, set-password links and the API response cache. |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary dashboard → Settings → API Keys. Used to delete uploaded photos/videos. |
 | `PAYSTACK_SECRET_KEY` | Paystack dashboard → Settings → API Keys & Webhooks. Use the `sk_test_...` key until you go live. |
 | `PAYSTACK_CALLBACK_URL` | Page Paystack sends tenants back to after paying: `<client-url>/payments/callback`. |
@@ -73,6 +73,13 @@ This file is git-ignored, so create it yourself.
 - **Domain:** add and verify your sending domain in Resend before using it in `EMAIL_FROM`.
 - **Safe to leave off:** without `RESEND_API_KEY`, nothing is sent and the app works as normal.
 - **Switching provider later:** add a class in `server/src/services/email/` that implements `EmailProvider`, register it in `index.ts`, and set `EMAIL_PROVIDER`.
+
+## Speed and caching
+
+- **API cache:** GET responses are cached in Redis for 5 minutes, separately for each logged-in user. The `X-Cache` response header shows `HIT` or `MISS`.
+- **Always fresh after changes:** any successful change made through the API clears the whole cache before it responds.
+- **Changed data directly in the database?** (e.g. making the first admin) Clear the cache with `redis-cli INCR api-cache:version`, or wait 5 minutes.
+- **Dev mode is slower:** `pnpm dev` builds each page the first time you open it. To judge real speed, use `pnpm build && pnpm start`.
 
 ## Upgrading an existing database
 

@@ -16,6 +16,7 @@ import { PaginationHelper } from '../../utils/pagination';
 import { idOf } from '../../utils/id-of';
 import ApiError from '../../utils/api-error';
 import { notifications } from '../../services/email/notifications';
+import cacheService from '../../services/cache.service';
 
 const sideOf = (user: AuthenticatedUser): ConversationSide =>
   user.role === UserRoles.ADMIN ? 'admin' : 'user';
@@ -110,8 +111,14 @@ class ConversationService {
   async get(id: string, user: AuthenticatedUser) {
     const conversation = await this.findAccessible(id, user);
 
-    conversation.set(sideOf(user) === 'user' ? 'userLastReadAt' : 'adminLastReadAt', new Date());
-    await conversation.save();
+    // Only write (and clear cached unread counts) when there was something unread,
+    // so polling an open thread doesn't touch the database or the cache
+    const side = sideOf(user);
+    if (this.isUnread(conversation, side)) {
+      conversation.set(side === 'user' ? 'userLastReadAt' : 'adminLastReadAt', new Date());
+      await conversation.save();
+      await cacheService.invalidateAll();
+    }
 
     const [populated, messages] = await Promise.all([
       conversationRepository.findByIdPopulated(id),
