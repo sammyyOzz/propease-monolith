@@ -42,7 +42,7 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen bg-black flex items-center justify-center">
-      <div className="w-1/2 bg-yellow-400 h-screen relative">
+      <div className="hidden md:block md:w-1/2 bg-yellow-400 h-screen relative">
         <Image
           src="/images/home.png"
           alt="Home"
@@ -52,7 +52,7 @@ export default function SignupPage() {
           priority
         />
       </div>
-      <div className="w-1/2">
+      <div className="w-full md:w-1/2 px-5 sm:px-8 py-12 lg:p-0">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-white mb-2">Create Account</h1>
           <p className="text-gray-400">
@@ -60,7 +60,7 @@ export default function SignupPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6 w-1/2 mx-auto">
+        <form onSubmit={handleSubmit} className="space-y-6 w-full max-w-md mx-auto lg:w-1/2 lg:max-w-none">
           {error && (
             <div className="bg-red-500/10 border border-red-500 text-red-500 px-4 py-3 rounded">
               {error}
