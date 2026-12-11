@@ -16,6 +16,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      - key: HUSKY # skip git hook setup: .git is in the repo root, not server/
+        value: "0"
       - key: REDIS_HOST
         fromService:
           type: keyvalue
