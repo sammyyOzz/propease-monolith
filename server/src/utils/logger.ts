@@ -16,12 +16,13 @@ const logger = winston.createLogger({
   ],
 });
 
-if (env !== 'production') {
-  logger.add(
-    new winston.transports.Console({
-      format: winston.format.combine(winston.format.colorize(), winston.format.simple()),
-    }),
-  );
-}
+// In production, log JSON to the console so hosts like Render show it
+logger.add(
+  new winston.transports.Console(
+    env === 'production'
+      ? {}
+      : { format: winston.format.combine(winston.format.colorize(), winston.format.simple()) },
+  ),
+);
 
 export default logger;
