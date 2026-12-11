@@ -120,7 +120,7 @@ export default function ListingDetailPage() {
                           priority={isMain}
                         />
                         {showMore && (
-                          <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-lg font-semibold">
+                          <span className="theme-dark absolute inset-0 flex items-center justify-center bg-black/60 text-lg font-semibold text-white">
                             +{hiddenCount} more
                           </span>
                         )}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import AuthButtons from "./auth-buttons";
+import ThemeToggle from "@/components/theme-toggle";
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
@@ -111,7 +112,8 @@ export default function Navbar() {
 
   return (
     <header
-      className="fixed inset-x-0 top-0 z-50"
+      // Over the landing hero the bar keeps dark-theme colours in both themes (the hero looks the same in both)
+      className={`fixed inset-x-0 top-0 z-50 ${isHome && !floating ? "theme-dark" : ""}`}
       style={{ "--nav-split": onHero ? `${photoEdge}px` : "0px" } as CSSProperties}
     >
       <div
@@ -181,20 +183,24 @@ export default function Navbar() {
             })}
           </ul>
 
-          {/* Desktop Auth Buttons */}
-          <AuthButtons />
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
 
-          {/* Mobile Hamburger */}
-          <button
-            className="lg:hidden flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full transition-colors hover:bg-white/10"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-          >
-            <span className={`block h-0.5 w-5 rounded-full bg-white transition-all duration-300 origin-center ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
-            <span className={`block h-0.5 rounded-full bg-yellow-400 transition-all duration-300 ${menuOpen ? "w-0 opacity-0" : "w-3.5"}`} />
-            <span className={`block h-0.5 w-5 rounded-full bg-white transition-all duration-300 origin-center ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
-          </button>
+            {/* Desktop Auth Buttons */}
+            <AuthButtons />
+
+            {/* Mobile Hamburger */}
+            <button
+              className="lg:hidden flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full transition-colors hover:bg-white/10"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+            >
+              <span className={`block h-0.5 w-5 rounded-full bg-white transition-all duration-300 origin-center ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
+              <span className={`block h-0.5 rounded-full bg-yellow-400 transition-all duration-300 ${menuOpen ? "w-0 opacity-0" : "w-3.5"}`} />
+              <span className={`block h-0.5 w-5 rounded-full bg-white transition-all duration-300 origin-center ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+            </button>
+          </div>
         </nav>
 
         {/* Mobile Menu Drawer */}

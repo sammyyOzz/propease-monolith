@@ -50,6 +50,104 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* ---------- Light theme ----------
+   The app is styled dark-first (text-white, bg-black, text-gray-400, border-white/10...).
+   In light mode these palette variables are swapped, so every class flips without editing components:
+   white <-> black, the gray/neutral scales are reversed, and bright accent text gets darker shades.
+   Inside .theme-dark (and solid yellow/red/green fills) the original values come back: use it for
+   anything drawn over photos or the yellow hero, so it looks the same in both themes. */
+.light {
+  --color-white: #000;
+  --color-black: #fff;
+  --color-gray-50: oklch(13% 0.028 261.692);
+  --color-gray-100: oklch(21% 0.034 264.665);
+  --color-gray-200: oklch(27.8% 0.033 256.848);
+  --color-gray-300: oklch(37.3% 0.034 259.733);
+  --color-gray-400: oklch(44.6% 0.03 256.802);
+  --color-gray-500: oklch(55.1% 0.027 264.364);
+  --color-gray-600: oklch(70.7% 0.022 261.325);
+  --color-gray-700: oklch(87.2% 0.01 258.338);
+  --color-gray-800: oklch(92.8% 0.006 264.531);
+  --color-gray-900: oklch(96.7% 0.003 264.542);
+  --color-gray-950: oklch(98.5% 0.002 247.839);
+  --color-neutral-50: oklch(14.5% 0 0);
+  --color-neutral-100: oklch(20.5% 0 0);
+  --color-neutral-200: oklch(26.9% 0 0);
+  --color-neutral-300: oklch(37.1% 0 0);
+  --color-neutral-400: oklch(43.9% 0 0);
+  --color-neutral-500: oklch(55.6% 0 0);
+  --color-neutral-600: oklch(70.8% 0 0);
+  --color-neutral-700: oklch(87% 0 0);
+  --color-neutral-800: oklch(92.2% 0 0);
+  --color-neutral-900: oklch(97% 0 0);
+  --color-neutral-950: oklch(98.5% 0 0);
+  --color-yellow-300: oklch(47.6% 0.114 61.907);
+  --color-yellow-400: oklch(55.4% 0.135 66.442);
+  --color-green-400: oklch(52.7% 0.154 150.069);
+  --color-red-300: oklch(50.5% 0.213 27.518);
+  --color-red-400: oklch(57.7% 0.245 27.325);
+  --color-blue-400: oklch(54.6% 0.245 262.881);
+}
+.light :is(.theme-dark, .bg-yellow-300, .bg-yellow-400, .bg-primary, .bg-red-500, .bg-red-600, .bg-green-500, .bg-green-600, [class*="hover:bg-yellow"]:hover) {
+  --color-white: #fff;
+  --color-black: #000;
+  --color-gray-50: oklch(98.5% 0.002 247.839);
+  --color-gray-100: oklch(96.7% 0.003 264.542);
+  --color-gray-200: oklch(92.8% 0.006 264.531);
+  --color-gray-300: oklch(87.2% 0.01 258.338);
+  --color-gray-400: oklch(70.7% 0.022 261.325);
+  --color-gray-500: oklch(55.1% 0.027 264.364);
+  --color-gray-600: oklch(44.6% 0.03 256.802);
+  --color-gray-700: oklch(37.3% 0.034 259.733);
+  --color-gray-800: oklch(27.8% 0.033 256.848);
+  --color-gray-900: oklch(21% 0.034 264.665);
+  --color-gray-950: oklch(13% 0.028 261.692);
+  --color-neutral-50: oklch(98.5% 0 0);
+  --color-neutral-100: oklch(97% 0 0);
+  --color-neutral-200: oklch(92.2% 0 0);
+  --color-neutral-300: oklch(87% 0 0);
+  --color-neutral-400: oklch(70.8% 0 0);
+  --color-neutral-500: oklch(55.6% 0 0);
+  --color-neutral-600: oklch(43.9% 0 0);
+  --color-neutral-700: oklch(37.1% 0 0);
+  --color-neutral-800: oklch(26.9% 0 0);
+  --color-neutral-900: oklch(20.5% 0 0);
+  --color-neutral-950: oklch(14.5% 0 0);
+  --color-yellow-300: oklch(90.5% 0.182 98.111);
+  --color-yellow-400: oklch(85.2% 0.199 91.936);
+  --color-green-400: oklch(79.2% 0.209 151.711);
+  --color-red-300: oklch(80.8% 0.114 19.571);
+  --color-red-400: oklch(70.4% 0.191 22.216);
+  --color-blue-400: oklch(70.7% 0.165 254.624);
+}
+/* The PNG logo is white on black: show it black on white in light mode */
+.light img[src*="logo.png"]:not(:is(.theme-dark, .bg-yellow-400) *) {
+  filter: invert(1);
+}
+
+/* Theme switch animation: the new theme grows as a circle from the switch (see components/theme-toggle.tsx) */
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-switching::view-transition-new(root) {
+  animation: theme-reveal 0.55s ease-in-out;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y));
+  }
+}
+/* Browsers without view transitions: fade colours instead */
+html.theme-fading,
+html.theme-fading * {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease !important;
+}
+
 /* Navbar over the landing hero: dark left of --nav-split (yellow), white right of it (photo) */
 .nav-ink {
   background-image: linear-gradient(90deg, #0a0a0a var(--nav-split, 0px), #fff var(--nav-split, 0px));

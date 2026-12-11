@@ -43,13 +43,13 @@ export default function MediaGallery({
               <button
                 type="button"
                 onClick={() => onRemove(item)}
-                className="absolute top-1 right-1 w-6 h-6 bg-black/70 hover:bg-red-500 text-white rounded-full flex items-center justify-center text-sm font-bold transition-colors"
+                className="theme-dark absolute top-1 right-1 w-6 h-6 bg-black/70 hover:bg-red-500 text-white rounded-full flex items-center justify-center text-sm font-bold transition-colors"
                 aria-label="Remove media"
               >
                 ×
               </button>
               {!item.file && (
-                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-black/60 text-xs text-white rounded">
+                <span className="theme-dark absolute bottom-1 left-1 px-1.5 py-0.5 bg-black/60 text-xs text-white rounded">
                   Saved
                 </span>
               )}

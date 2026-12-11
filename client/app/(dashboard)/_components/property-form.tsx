@@ -227,7 +227,7 @@ function PropertyForm({
   const isSingleUnit = singleUnitTypes.includes(formData.propertyType);
 
   return (
-    <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-[rgb(0_0_0/0.8)] flex items-center justify-center p-4 z-50">
       <div className="bg-black border border-white/10 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">

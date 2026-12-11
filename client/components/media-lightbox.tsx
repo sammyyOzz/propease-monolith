@@ -50,7 +50,7 @@ export default function MediaLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={`${title} — photo ${index + 1} of ${items.length}`}
-      className="fixed inset-0 z-[60] flex flex-col bg-black/95"
+      className="theme-dark fixed inset-0 z-[60] flex flex-col bg-black/95"
       onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touchStartX === null) return;

@@ -30,7 +30,7 @@ export default function MediaThumb({
         className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
       {item.kind === 'video' && (
-        <span className="absolute inset-0 flex items-center justify-center bg-black/20">
+        <span className="theme-dark absolute inset-0 flex items-center justify-center bg-black/20">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/70 text-white ring-1 ring-white/30">
             <Play size={20} className="ml-0.5" fill="currentColor" />
           </span>

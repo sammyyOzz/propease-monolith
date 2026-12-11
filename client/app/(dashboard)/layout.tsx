@@ -8,6 +8,7 @@ import api from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
 import { useAuth } from '@/lib/auth';
 import Image from 'next/image';
+import ThemeToggle from '@/components/theme-toggle';
 
 const navLinks = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -61,7 +62,7 @@ export default function DashboardLayout({
     <div className="flex min-h-screen bg-black">
       {/* Dark backdrop behind the open mobile menu */}
       {menuOpen && (
-        <div className="fixed inset-0 z-40 bg-black/70 lg:hidden print:hidden" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+        <div className="theme-dark fixed inset-0 z-40 bg-black/70 lg:hidden print:hidden" onClick={() => setMenuOpen(false)} aria-hidden="true" />
       )}
 
       {/* Sidebar */}
@@ -133,8 +134,9 @@ export default function DashboardLayout({
           <Link href="/" className="lg:hidden">
             <Image src="/logo.png" alt="propease logo" width={105} height={35} />
           </Link>
+          <ThemeToggle className="ml-auto lg:mr-4" />
         </div>
-        <div className="bg-[#0A0A0A] min-h-screen">
+        <div className="bg-neutral-950 min-h-screen">
           {children}
         </div>
       </main>

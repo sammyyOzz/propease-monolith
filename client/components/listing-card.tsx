@@ -29,14 +29,14 @@ export default function ListingCard({ property, priority = false }: { property: 
             <Building2 size={48} strokeWidth={1.25} />
           </div>
         )}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />
+        <div className="theme-dark pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />
         {property.usage && (
-          <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-medium capitalize text-white backdrop-blur">
+          <span className="theme-dark absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-medium capitalize text-white backdrop-blur">
             {property.usage}
           </span>
         )}
         {property.images.length > 0 && (
-          <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-xs text-white backdrop-blur">
+          <span className="theme-dark absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-xs text-white backdrop-blur">
             {hasVideo ? <Play size={12} fill="currentColor" /> : <Camera size={12} />}
             {property.images.length}
           </span>

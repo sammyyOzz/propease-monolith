@@ -87,6 +87,12 @@ This file is git-ignored, so create it yourself.
 - **Navbar logo:** `client/public/logo-transparent.png` (white logo, no background). The navbar recolours it, so keep it white.
 - **Changing the landing photo:** the navbar text is dark over the yellow and white over the photo. Set `data-nav-edge` on the photo in `hero.tsx` to where the building starts, as a fraction of the picture's width (0.327 now).
 
+## Light and dark theme
+
+- **How it works:** the app is styled dark-first (`text-white`, `bg-black`, `text-gray-400`...). In light mode `globals.css` swaps those colours (white↔black, grays reversed), so new pages get a light version for free.
+- **Keep something dark in both themes:** add the `theme-dark` class (used for text and badges over photos, and the navbar over the landing hero). Solid yellow, red and green buttons already keep their colours.
+- **Saved choice:** stored in the browser as `theme` (`light`/`dark`). With nothing saved, the device setting is used. The switch is `components/theme-toggle.tsx`.
+
 ## Upgrading an existing database
 
 - **Databases that had invoices before service requests were added:** drop the old invoice index once, or a tenant can't get more than one one-off charge:
