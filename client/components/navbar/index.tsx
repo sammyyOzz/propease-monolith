@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import AuthButtons from "./auth-buttons";
 
 const NAV_LINKS = [
@@ -15,7 +16,12 @@ const NAV_LINKS = [
   { label: "Browse Listings", href: "/listings" },
 ];
 
+/** The site header for every public page. Section links scroll on the landing page and navigate there from elsewhere. */
 export default function Navbar() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  // Off the landing page, "#about" means "/#about"
+  const resolve = (href: string) => (href.startsWith("#") && !isHome ? `/${href}` : href);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeLink, setActiveLink] = useState("#home");
   const [scrolled, setScrolled] = useState(false);
@@ -29,8 +35,8 @@ export default function Navbar() {
       // Don't update active link while a click-triggered smooth scroll is in progress
       if (isManualScrolling.current) return;
 
-      // Find which section is currently most visible in the viewport
-      const offsets = NAV_LINKS.map(({ href }) => {
+      // Find which landing section is currently most visible (section links only)
+      const offsets = NAV_LINKS.filter(({ href }) => href.startsWith("#")).map(({ href }) => {
         const el = document.querySelector(href);
         if (!el) return { href, top: Infinity };
         return { href, top: Math.abs(el.getBoundingClientRect().top - 80) };
@@ -40,9 +46,10 @@ export default function Navbar() {
       setActiveLink(closest.href);
     };
 
+    if (!isHome) return;
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [isHome]);
 
   const handleNavClick = (href: string) => {
     setActiveLink(href);
@@ -68,11 +75,12 @@ export default function Navbar() {
         ${scrolled ? "shadow-[0_4px_32px_0_rgba(250,204,21,0.12)]" : ""}
       `}
     >
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <nav className="w-full px-4 sm:px-6 lg:px-10 2xl:px-16 h-16 flex items-center justify-between">
         {/* Logo */}
         <a
-          href="#home"
+          href={resolve("#home")}
           onClick={(e) => {
+            if (!isHome) return;
             e.preventDefault();
             handleNavClick("#home");
           }}
@@ -85,13 +93,13 @@ export default function Navbar() {
         {/* Desktop Links */}
         <ul className="hidden md:flex items-center gap-1">
           {NAV_LINKS.map(({ label, href }) => {
-            const isActive = activeLink === href;
-            const isExternal = href.startsWith('/');
+            const isActive = isHome ? activeLink === href : pathname.startsWith(href);
+            const isExternal = resolve(href).startsWith('/');
             return (
               <li key={href}>
                 {isExternal ? (
                   <Link
-                    href={href}
+                    href={resolve(href)}
                     className={`
                       relative px-4 py-1.5 text-sm font-semibold tracking-wide uppercase
                       transition-colors duration-150 rounded-sm
@@ -147,13 +155,13 @@ export default function Navbar() {
       >
         <ul className="bg-black border-t border-yellow-400/30 px-4 py-3 flex flex-col gap-1">
           {NAV_LINKS.map(({ label, href }) => {
-            const isActive = activeLink === href;
-            const isExternal = href.startsWith('/');
+            const isActive = isHome ? activeLink === href : pathname.startsWith(href);
+            const isExternal = resolve(href).startsWith('/');
             return (
               <li key={href}>
                 {isExternal ? (
                   <Link
-                    href={href}
+                    href={resolve(href)}
                     onClick={() => setMenuOpen(false)}
                     className={`
                       flex items-center gap-3 px-3 py-2.5 rounded-sm

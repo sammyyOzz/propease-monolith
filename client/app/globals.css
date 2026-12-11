@@ -5,9 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Very wide screens (≥2200px), e.g. 5-column listing grids */
+  --breakpoint-3xl: 137.5rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -50,8 +52,6 @@
 
 .sect-container {
   width: 100%;
-  max-width: 1536px;
-  margin: 0 auto;
 }
 
 :root {

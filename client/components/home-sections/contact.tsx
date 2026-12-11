@@ -40,6 +40,7 @@ function Contact() {
             src="/images/man-with-key.png"
             alt="Logo"
             fill
+            sizes="(min-width: 768px) 50vw, 100vw"
             className="object-cover object-center transform scale-155"
           />
         </div>

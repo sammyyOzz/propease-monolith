@@ -15,8 +15,10 @@ export interface Unit {
   property: string;
   tenant?: Tenant;
   media: Media[];
-  /** Naira per year */
-  annualRent?: number;
+  /** The unit's own annual rent (naira); empty means it uses the property's */
+  annualRent?: number | null;
+  /** The rent that actually applies: the unit's own, or the property's */
+  effectiveAnnualRent?: number;
   /** Naira per year, facility management; set by admins */
   annualServiceCharge?: number;
   createdAt: string;

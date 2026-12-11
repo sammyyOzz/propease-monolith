@@ -18,7 +18,7 @@ class CloudinaryService {
    * URL format: https://res.cloudinary.com/<cloud_name>/<resource_type>/<type>/v<version>/<folder>/public_id.<ext>
    * We need to extract: folder/public_id (without extension)
    */
-  private extractPublicId(url: string): string | null {
+  private extractPublicId(url: string, resourceType: IMedia['resourceType'] = 'image'): string | null {
     try {
       const urlObj = new URL(url);
       const pathname = urlObj.pathname;
@@ -41,6 +41,11 @@ class CloudinaryService {
 
       // Extract public_id with folder
       const publicIdWithExt = parts.slice(startIndex).join('/');
+      // Raw files (e.g. PDFs) keep their extension in the public_id
+      if (resourceType === 'raw') {
+        return publicIdWithExt;
+      }
+
       // Remove file extension
       const lastDotIndex = publicIdWithExt.lastIndexOf('.');
       const publicId = lastDotIndex > 0 ? publicIdWithExt.slice(0, lastDotIndex) : publicIdWithExt;
@@ -52,22 +57,30 @@ class CloudinaryService {
     }
   }
 
-  async deleteImages(urls: string[]): Promise<void> {
-    logger.info(`Attempting to delete ${urls.length} images from Cloudinary`);
+  /** "image" | "video" | "raw", read from a Cloudinary delivery URL (…/<type>/upload/…). */
+  private resourceTypeOf(url: string): IMedia['resourceType'] {
+    if (url.includes('/video/upload/')) return 'video';
+    if (url.includes('/raw/upload/')) return 'raw';
+    return 'image';
+  }
+
+  /** Delete files given only their URLs (e.g. property media), each with its own resource type. */
+  async deleteByUrls(urls: string[]): Promise<void> {
+    if (urls.length === 0) return;
+    logger.info(`Attempting to delete ${urls.length} files from Cloudinary`);
 
     const media: IMedia[] = [];
 
     urls.forEach((url) => {
-      const publicId = this.extractPublicId(url);
-
-      logger.info(`Extracted public_id "${publicId}" from URL: ${url}`);
+      const resourceType = this.resourceTypeOf(url);
+      const publicId = this.extractPublicId(url, resourceType);
 
       if (!publicId) {
         logger.warn(`Could not extract public_id from URL: ${url}`);
         return;
       }
 
-      media.push({ url, publicId, resourceType: 'image' });
+      media.push({ url, publicId, resourceType });
     });
 
     await this.deleteMedia(media);

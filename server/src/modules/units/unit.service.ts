@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import unitRepository from './unit.repository';
 import propertyRepository from '../properties/property.repository';
-import { IUnit, IUnitFilters } from './unit.types';
+import { effectiveAnnualRent, IUnit, IUnitDocument, IUnitFilters } from './unit.types';
 import ApiError from '../../utils/api-error';
 import { AuthenticatedUser } from '../../middleware/auth.middleware';
 import cloudinaryService from '../../services/cloudinary.service';
@@ -14,6 +14,13 @@ const assertCanSetServiceCharge = (user: AuthenticatedUser, data: Partial<IUnit>
     throw ApiError.forbidden('Only PropEase admins can set the service charge');
   }
 };
+
+/** Units as sent to clients: each with the rent that actually applies to it. */
+const withEffectiveRent = (units: IUnitDocument[], property: { price?: number }) =>
+  units.map((unit) => ({
+    ...unit.toObject(),
+    effectiveAnnualRent: effectiveAnnualRent(unit, property),
+  }));
 
 class UnitService {
   async createUnit(user: AuthenticatedUser, unitData: Partial<IUnit> & { propertyId: string }) {
@@ -53,7 +60,7 @@ class UnitService {
     const filter = unitRepository.buildFilter(filters);
     const units = await unitRepository.findAll(filter);
 
-    return units;
+    return withEffectiveRent(units, property);
   }
 
   async getVacantUnitsByProperty(user: AuthenticatedUser, propertyId: string) {
@@ -71,7 +78,7 @@ class UnitService {
     const filter = unitRepository.buildFilter({ propertyId, status: 'vacant' });
     const units = await unitRepository.findAll(filter);
 
-    return units;
+    return withEffectiveRent(units, property);
   }
 
   /** Public: vacant units of a listed property, for prospective tenants. */
@@ -82,7 +89,11 @@ class UnitService {
       throw ApiError.notFound('Property not found');
     }
 
-    return unitRepository.findPublic(unitRepository.buildFilter({ propertyId, status: 'vacant' }));
+    const units = await unitRepository.findPublic(
+      unitRepository.buildFilter({ propertyId, status: 'vacant' }),
+    );
+
+    return withEffectiveRent(units, property);
   }
 
   async updateUnit(id: string, user: AuthenticatedUser, unitData: Partial<IUnit>) {

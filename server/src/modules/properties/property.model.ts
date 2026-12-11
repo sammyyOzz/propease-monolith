@@ -13,6 +13,7 @@ const propertySchema = new Schema<IPropertyDocument>(
       required: true,
       trim: true,
     },
+    // Annual rent in naira. Units use it unless they set their own annualRent.
     price: {
       type: Number,
       required: true,

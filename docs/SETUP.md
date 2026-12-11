@@ -77,7 +77,7 @@ This file is git-ignored, so create it yourself.
 ## Speed and caching
 
 - **API cache:** GET responses are cached in Redis for 5 minutes, separately for each logged-in user. The `X-Cache` response header shows `HIT` or `MISS`.
-- **Always fresh after changes:** any successful change made through the API clears the whole cache before it responds.
+- **Always fresh after changes:** any successful change made through the API clears the whole cache before it responds. Restarting or deploying the API clears it too.
 - **Changed data directly in the database?** (e.g. making the first admin) Clear the cache with `redis-cli INCR api-cache:version`, or wait 5 minutes.
 - **Dev mode is slower:** `pnpm dev` builds each page the first time you open it. To judge real speed, use `pnpm build && pnpm start`.
 

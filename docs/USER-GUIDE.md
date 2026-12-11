@@ -15,9 +15,11 @@ One account can be a landlord on some properties and a tenant on others.
 - **One property's numbers:** open the property → Overview tab shows the same figures for just that property.
 - **Statement:** dashboard → "Income & expenditure statement", or a property's Statement tab. Pick dates, then "Print / Save PDF".
 - **Delete a property:** only possible once it has no tenants. Its units go with it, and pending applications are declined.
-- **Add a property:** Properties → Add Property. Units are created automatically from "Total Units".
-- **Set up units:** open the property → Units tab → edit a unit to set its name, floor, annual rent, and photos/videos.
-- **Annual rent is required** before tenants can pay for that unit.
+- **Add a property:** Properties → Add Property. The annual rent is required. Units are created automatically from "Total Units".
+- **Photos & videos:** add them to the property in the same form. Removing one deletes only that file.
+- **Unit rent:** every unit uses the property's annual rent. Changing the property's rent updates all of them.
+- **A different rent for one unit:** open the property → Units tab → edit the unit and enter its own rent. Click "Use property rent instead" to undo.
+- **Set up units:** the same edit screen sets a unit's name, floor and its own photos/videos, which renters see on the listing.
 - **Add a tenant yourself:** Tenants → Add Tenant. Pick the property and a vacant unit.
 - **Give a tenant an account:** on the Tenants page, click the person-plus icon. Copy the link it shows and send it to the tenant.
 - **See applications:** open the property → Applications tab. PropEase admins approve or reject them.
@@ -32,7 +34,8 @@ One account can be a landlord on some properties and a tenant on others.
 
 ## Tenants and people looking to rent
 
-- **Find a place:** Browse Listings → open a property to see its available units, photos, videos and rent.
+- **Find a place:** Browse Listings, filter by state, rent, type or usage, and open a property.
+- **See a unit:** on the property page, open "Photos & videos" under a unit. Tap any photo or video to view it full screen.
 - **Apply:** click Apply on a unit and fill in your details. You need an account first.
 - **Track applications:** your dashboard shows each application's status. You can withdraw a pending one.
 - **Your rentals:** once approved, the unit appears under "My Rentals" on your dashboard. Click it for your tenancy details.

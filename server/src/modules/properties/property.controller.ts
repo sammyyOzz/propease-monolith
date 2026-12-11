@@ -36,6 +36,7 @@ class PropertyController {
       minPrice: req.query.minPrice ? parseFloat(req.query.minPrice as string) : undefined,
       maxPrice: req.query.maxPrice ? parseFloat(req.query.maxPrice as string) : undefined,
       propertyType: req.query.propertyType as string | undefined,
+      usage: req.query.usage as string | undefined,
       category: req.query.category as string | undefined,
       state: req.query.state as string | undefined,
       lga: req.query.lga as string | undefined,

@@ -6,7 +6,13 @@ export const formatDate = (dateString: string) =>
   });
 
 export const formatNaira = (naira: number) =>
-  new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 2 }).format(naira);
+  new Intl.NumberFormat('en-NG', {
+    style: 'currency',
+    currency: 'NGN',
+    // ₦1,500,000 rather than ₦1,500,000.00; kobo still shows when present
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(naira);
 
 /** Payment amounts from the API are in kobo. */
 export const formatKobo = (kobo: number) => formatNaira(kobo / 100);

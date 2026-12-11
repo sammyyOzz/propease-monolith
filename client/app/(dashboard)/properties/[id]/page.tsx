@@ -140,7 +140,8 @@ export default function PropertyDetailPage() {
 
       await api.put(urlBuilder.units.update(editingUnit._id), {
         ...formData,
-        annualRent: formData.annualRent ? parseFloat(formData.annualRent) : undefined,
+        // Empty clears the unit's own rent, so it follows the property's again
+        annualRent: formData.annualRent ? parseFloat(formData.annualRent) : null,
         // Only admins may set the service charge, so only they send it
         annualServiceCharge:
           isAdmin && formData.annualServiceCharge ? parseFloat(formData.annualServiceCharge) : undefined,
@@ -272,8 +273,8 @@ export default function PropertyDetailPage() {
               <p className="text-white capitalize">{formatLabel(property.category)}</p>
             </div>
             <div>
-              <h3 className="text-gray-400 text-sm mb-1">Price</h3>
-              <p className="text-white">{formatNaira(property.price)}</p>
+              <h3 className="text-gray-400 text-sm mb-1">Annual Rent</h3>
+              <p className="text-white">{formatNaira(property.price)} / year</p>
             </div>
             <div>
               <h3 className="text-gray-400 text-sm mb-1">Size</h3>
@@ -385,8 +386,21 @@ export default function PropertyDetailPage() {
                         setFormData({ ...formData, annualRent: e.target.value })
                       }
                       className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400"
-                      placeholder="e.g., 1200000"
+                      placeholder={`Property rent: ${formatNaira(property?.price ?? 0)}`}
                     />
+                    <p className="text-xs text-gray-500 mt-1">
+                      {formData.annualRent ? (
+                        <button
+                          type="button"
+                          onClick={() => setFormData({ ...formData, annualRent: "" })}
+                          className="text-yellow-400 hover:text-yellow-300"
+                        >
+                          Use property rent instead
+                        </button>
+                      ) : (
+                        "Empty = uses the property's annual rent"
+                      )}
+                    </p>
                   </div>
                   {isAdmin && (
                     <div>
@@ -471,7 +485,10 @@ export default function PropertyDetailPage() {
                         {unit.description || "—"}
                       </td>
                       <td className="py-4 px-4 text-gray-400">
-                        {unit.annualRent ? formatNaira(unit.annualRent) : "—"}
+                        {unit.effectiveAnnualRent ? formatNaira(unit.effectiveAnnualRent) : "—"}
+                        <span className="block text-xs text-gray-500">
+                          {unit.annualRent != null ? "Own rent" : "Property rent"}
+                        </span>
                         {!!unit.annualServiceCharge && (
                           <span className="block text-xs text-gray-500">
                             + {formatNaira(unit.annualServiceCharge)} service

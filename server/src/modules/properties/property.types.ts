@@ -7,6 +7,7 @@ export type PropertyUsage = (typeof PROPERTY_USAGES)[number];
 export interface IProperty {
   title: string;
   description: string;
+  /** Annual rent in naira; units use it unless they set their own */
   price: number;
   propertyType: 'duplex' | 'shortlet' | 'warehouse' | 'high-rise-building' | 'penthouse' | 'estate';
   usage: PropertyUsage;
@@ -28,6 +29,7 @@ export interface IPropertyFilters {
   minPrice?: number;
   maxPrice?: number;
   propertyType?: string;
+  usage?: string;
   category?: string;
   state?: string;
   lga?: string;

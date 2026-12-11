@@ -37,13 +37,15 @@ export const updatePropertySchema: ObjectSchema = Joi.object({
   amenities: Joi.array().items(Joi.string()).optional(),
   isAvailable: Joi.boolean().optional(),
   images: Joi.array().items(Joi.string().uri()).optional(),
-  removedImages: Joi.array().items(Joi.string().uri()).optional(),
 });
 
 export const propertyQuerySchema: ObjectSchema = Joi.object({
   minPrice: Joi.number().min(0).optional(),
   maxPrice: Joi.number().min(0).optional(),
   propertyType: Joi.string().optional(),
+  usage: Joi.string()
+    .valid(...PROPERTY_USAGES)
+    .optional(),
   category: Joi.string().optional(),
   state: Joi.string().optional(),
   lga: Joi.string().optional(),

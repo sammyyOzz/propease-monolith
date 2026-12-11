@@ -51,6 +51,7 @@ function Services() {
             src="/images/services.png"
             alt="PropEase service agent"
             fill
+            sizes="100vw"
             className="object-contain object-bottom"
           />
         </div>
@@ -78,6 +79,7 @@ function Services() {
             src="/images/services.png"
             alt="PropEase service agent"
             fill
+            sizes="36vw"
             className="object-contain object-bottom"
           />
         </div>

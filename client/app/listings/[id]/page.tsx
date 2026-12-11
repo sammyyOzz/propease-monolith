@@ -1,310 +1,254 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
-import api from '@/lib/api';
+import { ArrowLeft, Building2, Check, Home, Layers, Mail, MapPin, Maximize2, Tag } from 'lucide-react';
+import api, { getErrorMessage } from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
-import { useAuth } from '@/lib/auth';
-import AvailableUnits from '@/components/available-units';
 import { formatLabel, formatLocation, formatNaira } from '@/lib/format';
 import { Property } from '@/types/property';
 import { PROPERTY_TYPES, PROPERTY_USAGES } from '@/constants/property';
+import Navbar from '@/components/navbar';
+import AvailableUnits from '@/components/available-units';
+import MediaThumb from '@/components/media-thumb';
+import MediaLightbox from '@/components/media-lightbox';
+import { previewFromUrl } from '@/components/media-picker';
 
 interface Listing extends Property {
-  owner: {
-    _id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-  };
+  owner: { _id: string; firstName: string; lastName: string; email: string };
 }
 
-export default function ListingDetailPage() {
-  const params = useParams();
-  const id = params.id as string;
+const pagePadding = 'px-4 sm:px-6 lg:px-10 2xl:px-16';
 
+/** Public page for one property: gallery, details, rent and its available units. */
+export default function ListingDetailPage() {
+  const { id } = useParams<{ id: string }>();
   const [property, setProperty] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [selectedImage, setSelectedImage] = useState(0);
-
-  const { user } = useAuth();
-
-  const goToPrevious = useCallback(() => {
-    if (!property || property.images.length <= 1) return;
-    setSelectedImage((prev) => (prev === 0 ? property.images.length - 1 : prev - 1));
-  }, [property]);
-
-  const goToNext = useCallback(() => {
-    if (!property || property.images.length <= 1) return;
-    setSelectedImage((prev) => (prev === property.images.length - 1 ? 0 : prev + 1));
-  }, [property]);
-
-  // Keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!property || property.images.length <= 1) return;
-      if (e.key === 'ArrowLeft') {
-        goToPrevious();
-      } else if (e.key === 'ArrowRight') {
-        goToNext();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToPrevious, goToNext, property]);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const [availableCount, setAvailableCount] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!id) return;
-
-    const fetchProperty = async () => {
-      try {
-        setLoading(true);
-        const response = await api.get<{ data: { property: Listing } }>(urlBuilder.properties.get(id));
-        setProperty(response.data.property);
-      } catch (err: any) {
-        setError(err.message || 'Failed to load property');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProperty();
+    api
+      .get<{ data: { property: Listing } }>(urlBuilder.properties.get(id))
+      .then((response) => setProperty(response.data.property))
+      .catch((err) => setError(getErrorMessage(err, 'Failed to load property')))
+      .finally(() => setLoading(false));
   }, [id]);
 
-  return (
-    <div className="min-h-screen bg-black">
-      {/* Header */}
-      <header className="bg-black border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="text-xl font-bold text-white">
-              PropEase
-            </Link>
-            <div className="flex items-center gap-4">
-              <Link
-                href="/listings"
-                className="text-white hover:text-yellow-400 transition-colors"
-              >
-                Browse Listings
-              </Link>
-              {user ? (
-                <Link
-                    href="/dashboard"
-                    className="px-4 py-2 bg-yellow-400 text-black font-medium rounded hover:bg-yellow-300 transition-colors"
-                  >
-                    Dashboard
-                  </Link>
-              ) : (
-                <>
-                  <Link
-                    href="/auth/login"
-                    className="text-white hover:text-yellow-400 transition-colors"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/auth/signup"
-                    className="px-4 py-2 bg-yellow-400 text-black font-medium rounded hover:bg-yellow-300 transition-colors"
-                  >
-                    Sign Up
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
+  const media = (property?.images ?? []).map(previewFromUrl);
+  // Mosaic: one large tile plus up to four small ones
+  const tiles = media.slice(0, 5);
+  const hiddenCount = media.length - tiles.length;
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {error && (
-          <div className="mb-6 bg-red-500/10 border border-red-500 text-red-500 px-4 py-3 rounded">
-            {error}
-          </div>
-        )}
+  const facts = property
+    ? [
+        { icon: Home, label: 'Type', value: PROPERTY_TYPES.find((t) => t.value === property.propertyType)?.label ?? formatLabel(property.propertyType) },
+        { icon: Tag, label: 'Usage', value: PROPERTY_USAGES.find((u) => u.value === property.usage)?.label ?? '—' },
+        { icon: Maximize2, label: 'Size', value: property.size ? `${property.size} sqm` : '—' },
+        { icon: Layers, label: 'Units', value: property.totalUnits ?? '—' },
+      ]
+    : [];
+
+  return (
+    <div className="min-h-screen bg-black text-white">
+      <Navbar />
+
+      <main className={`pt-16 pb-20 ${pagePadding}`}>
+        <Link
+          href="/listings"
+          className="mt-6 inline-flex items-center gap-2 text-sm text-gray-400 transition-colors hover:text-white"
+        >
+          <ArrowLeft size={16} />
+          All listings
+        </Link>
 
         {loading ? (
-          <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-400"></div>
-            <p className="mt-4 text-gray-400">Loading property...</p>
+          <div className="mt-6 space-y-6">
+            <div className="h-[320px] animate-pulse rounded-2xl bg-white/[0.04] md:h-[480px]" />
+            <div className="h-8 w-1/3 animate-pulse rounded bg-white/[0.06]" />
           </div>
         ) : !property ? (
-          <div className="text-center py-12">
-            <p className="text-gray-400 text-lg">Property not found.</p>
-            <Link
-              href="/listings"
-              className="mt-4 inline-block text-yellow-400 hover:text-yellow-300"
-            >
+          <div className="flex flex-col items-center py-24 text-center">
+            <Building2 size={48} strokeWidth={1.25} className="text-gray-600" />
+            <p className="mt-4 text-lg">{error || 'Property not found.'}</p>
+            <Link href="/listings" className="mt-4 text-yellow-400 hover:text-yellow-300">
               Back to listings
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Images */}
-            <div>
-              {/* Main Image Gallery */}
-              <div
-                className="relative h-96 bg-gray-800 rounded-lg overflow-hidden mb-4 group"
-                onTouchStart={(e) => {
-                  const touch = e.touches[0];
-                  (e.currentTarget as HTMLDivElement).dataset.touchStartX = touch.clientX.toString();
-                }}
-                onTouchEnd={(e) => {
-                  const touchStartX = parseFloat((e.currentTarget as HTMLDivElement).dataset.touchStartX || '0');
-                  const touchEndX = e.changedTouches[0].clientX;
-                  const diff = touchStartX - touchEndX;
-
-                  // Swipe threshold of 50px
-                  if (Math.abs(diff) > 50) {
-                    if (diff > 0) {
-                      goToNext();
-                    } else {
-                      goToPrevious();
-                    }
-                  }
-                }}
-              >
-                {property.images.length > 0 ? (
-                  <>
-                    <Image
-                      src={property.images[selectedImage]}
-                      alt={property.title}
-                      fill
-                      className="object-cover transition-opacity duration-300"
-                    />
-
-                    {/* Image Counter */}
-                    <div className="absolute bottom-4 right-4 px-3 py-1 bg-black/60 text-white text-sm font-medium rounded">
-                      {selectedImage + 1} / {property.images.length}
-                    </div>
-
-                    {/* Navigation Arrows - only show if more than one image */}
-                    {property.images.length > 1 && (
-                      <>
-                        <button
-                          onClick={goToPrevious}
-                          className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
-                          aria-label="Previous image"
-                        >
-                          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                          </svg>
-                        </button>
-                        <button
-                          onClick={goToNext}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
-                          aria-label="Next image"
-                        >
-                          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                          </svg>
-                        </button>
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <div className="flex items-center justify-center h-full text-gray-500">
-                    No image available
-                  </div>
-                )}
-              </div>
-
-              {/* Thumbnail Strip */}
-              {property.images.length > 1 && (
-                <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2">
-                  {property.images.map((image, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setSelectedImage(index)}
-                      className={`relative h-20 bg-gray-800 rounded overflow-hidden border-2 transition-all duration-200 ${
-                        selectedImage === index
-                          ? 'border-yellow-400 ring-2 ring-yellow-400/30'
-                          : 'border-transparent hover:border-white/30'
-                      }`}
-                    >
-                      <Image
-                        src={image}
-                        alt={`${property.title} - ${index + 1}`}
-                        fill
-                        className="object-cover"
-                      />
-                    </button>
-                  ))}
+          <>
+            {/* Gallery */}
+            <div className="mt-6">
+              {media.length === 0 ? (
+                <div className="flex h-[280px] items-center justify-center rounded-2xl bg-gradient-to-br from-white/[0.06] to-white/[0.02] text-gray-600 md:h-[420px]">
+                  <Building2 size={64} strokeWidth={1} />
                 </div>
+              ) : (
+                <div
+                  className={`grid h-[300px] gap-2 overflow-hidden rounded-2xl sm:h-[420px] xl:h-[540px] 2xl:h-[620px] ${
+                    tiles.length === 1 ? 'grid-cols-1' : 'grid-cols-4 grid-rows-2'
+                  }`}
+                >
+                  {tiles.map((item, index) => {
+                    const isMain = index === 0;
+                    const spans = isMain
+                      ? tiles.length === 1
+                        ? ''
+                        : tiles.length === 2
+                          ? 'col-span-4 row-span-1 sm:col-span-2 sm:row-span-2'
+                          : 'col-span-4 row-span-2 md:col-span-2'
+                      : tiles.length === 2
+                        ? 'col-span-4 sm:col-span-2 sm:row-span-2'
+                        : // small tiles hide on phones; the "+N" button still opens the full viewer
+                          'hidden md:block';
+                    const showMore = index === tiles.length - 1 && hiddenCount > 0;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setViewerIndex(index)}
+                        className={`group relative overflow-hidden focus-visible:outline-2 focus-visible:outline-yellow-400 ${spans}`}
+                        aria-label={`Open ${item.kind === 'video' ? 'video' : 'photo'} ${index + 1} of ${media.length}`}
+                      >
+                        <MediaThumb
+                          item={item}
+                          alt={`${property.title} — ${index + 1}`}
+                          sizes={isMain ? '(min-width: 768px) 50vw, 100vw' : '25vw'}
+                          priority={isMain}
+                        />
+                        {showMore && (
+                          <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-lg font-semibold">
+                            +{hiddenCount} more
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {media.length > 1 && (
+                <button
+                  onClick={() => setViewerIndex(0)}
+                  className="mt-3 text-sm text-yellow-400 hover:text-yellow-300 md:hidden"
+                >
+                  {`View all ${media.length} photos & videos`}
+                </button>
               )}
             </div>
 
-            {/* Details */}
-            <div>
-              <div className="flex items-start justify-between mb-4">
+            <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_420px]">
+              {/* Details */}
+              <div className="min-w-0 space-y-10">
                 <div>
-                  <h1 className="text-3xl font-bold text-white mb-2">{property.title}</h1>
-                  <p className="text-gray-400">
-                    {formatLocation(property.lga, property.state)}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{property.title}</h1>
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-medium ${
+                        property.isAvailable ? 'bg-green-500/15 text-green-400' : 'bg-white/10 text-gray-400'
+                      }`}
+                    >
+                      {property.isAvailable ? 'Available' : 'Unavailable'}
+                    </span>
+                  </div>
+                  <p className="mt-2 flex items-center gap-1.5 text-gray-400">
+                    <MapPin size={16} />
+                    {formatLocation(property.lga, property.state, property.country)}
+                  </p>
+                  {/* On phones the rent card sits below the units, so show the rent here too */}
+                  <p className="mt-3 text-2xl font-bold text-yellow-400 lg:hidden">
+                    {formatNaira(property.price)}
+                    <span className="ml-1 text-sm font-normal text-gray-400">/ year</span>
                   </p>
                 </div>
-                <div className={`px-3 py-1 text-sm font-medium rounded ${
-                  property.isAvailable
-                    ? 'bg-green-500 text-white'
-                    : 'bg-gray-500 text-white'
-                }`}>
-                  {property.isAvailable ? 'Available' : 'Unavailable'}
+
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {facts.map(({ icon: Icon, label, value }) => (
+                    <div key={label} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                      <Icon size={18} className="text-yellow-400" />
+                      <p className="mt-3 text-xs uppercase tracking-wider text-gray-500">{label}</p>
+                      <p className="mt-0.5 text-lg font-semibold capitalize">{value}</p>
+                    </div>
+                  ))}
                 </div>
+
+                <section>
+                  <h2 className="text-2xl font-semibold">About this property</h2>
+                  <p className="mt-3 max-w-3xl whitespace-pre-wrap leading-relaxed text-gray-300">{property.description}</p>
+                </section>
+
+                {property.amenities?.length > 0 && (
+                  <section>
+                    <h2 className="text-2xl font-semibold">Amenities</h2>
+                    <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      {property.amenities.map((amenity) => (
+                        <li key={amenity} className="flex items-center gap-2 text-gray-300">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-yellow-400/15 text-yellow-400">
+                            <Check size={14} />
+                          </span>
+                          {amenity}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                <AvailableUnits propertyId={property._id} ownerId={property.owner?._id} onLoaded={setAvailableCount} />
               </div>
 
-              <p className="text-3xl font-bold text-yellow-400 mb-6">
-                {formatNaira(property.price)}
-              </p>
+              {/* Summary */}
+              <aside className="lg:sticky lg:top-24 lg:self-start">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+                  <p className="text-sm text-gray-400">Annual rent from</p>
+                  <p className="mt-1 text-3xl font-bold text-yellow-400">
+                    {formatNaira(property.price)}
+                    <span className="ml-1 text-base font-normal text-gray-400">/ year</span>
+                  </p>
+                  {availableCount !== null && (
+                    <p className="mt-2 text-sm text-gray-300">
+                      {availableCount} unit{availableCount === 1 ? '' : 's'} available
+                    </p>
+                  )}
+                  <a
+                    href="#units"
+                    className="mt-6 flex w-full items-center justify-center rounded-lg bg-yellow-400 py-3 font-semibold text-black transition-colors hover:bg-yellow-300"
+                  >
+                    View available units
+                  </a>
+                  <p className="mt-3 text-center text-xs text-gray-500">Pick a unit and apply. PropEase manages the tenancy.</p>
 
-              <div className="grid grid-cols-2 gap-4 mb-6">
-                {[
-                  ['Type', PROPERTY_TYPES.find((t) => t.value === property.propertyType)?.label ?? formatLabel(property.propertyType)],
-                  ['Usage', PROPERTY_USAGES.find((u) => u.value === property.usage)?.label ?? '—'],
-                  ['Size', property.size ? `${property.size} sqm` : '—'],
-                  ['Units', property.totalUnits ?? '—'],
-                ].map(([label, value]) => (
-                  <div key={label} className="bg-white/5 border border-white/10 rounded-lg p-4">
-                    <p className="text-gray-400 text-sm">{label}</p>
-                    <p className="text-2xl font-semibold text-white">{value}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="bg-white/5 border border-white/10 rounded-lg p-6 mb-6">
-                <h2 className="text-lg font-semibold text-white mb-3">Description</h2>
-                <p className="text-gray-300 whitespace-pre-wrap">{property.description}</p>
-              </div>
-
-              <div className="bg-white/5 border border-white/10 rounded-lg p-6">
-                <h2 className="text-lg font-semibold text-white mb-3">Contact Owner</h2>
-                <p className="text-gray-300">
-                  <span className="text-gray-400">Name:</span> {property.owner.firstName} {property.owner.lastName}
-                </p>
-                <p className="text-gray-300">
-                  <span className="text-gray-400">Email:</span> {property.owner.email}
-                </p>
-              </div>
-
-              <div className="mt-6">
-                <Link
-                  href="/listings"
-                  className="inline-flex items-center text-yellow-400 hover:text-yellow-300"
-                >
-                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                  </svg>
-                  Back to listings
-                </Link>
-              </div>
+                  {property.owner && (
+                    <div className="mt-6 border-t border-white/10 pt-6">
+                      <p className="text-xs uppercase tracking-wider text-gray-500">Listed by</p>
+                      <p className="mt-1 font-medium">
+                        {property.owner.firstName} {property.owner.lastName}
+                      </p>
+                      <a
+                        href={`mailto:${property.owner.email}`}
+                        className="mt-1 inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-yellow-400"
+                      >
+                        <Mail size={14} />
+                        {property.owner.email}
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </aside>
             </div>
-          </div>
+          </>
         )}
-
-        {property && <AvailableUnits propertyId={property._id} ownerId={property.owner?._id} />}
       </main>
+
+      {viewerIndex !== null && property && (
+        <MediaLightbox
+          items={media}
+          startIndex={viewerIndex}
+          title={property.title}
+          onClose={() => setViewerIndex(null)}
+        />
+      )}
     </div>
   );
 }

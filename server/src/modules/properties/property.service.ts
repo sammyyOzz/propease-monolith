@@ -5,7 +5,6 @@ import { IPaginationParams } from '../../types/pagination.types';
 import { PaginationHelper } from '../../utils/pagination';
 import ApiError from '../../utils/api-error';
 import cloudinaryService from '../../services/cloudinary.service';
-import logger from '../../utils/logger';
 import Unit from '../units/unit.model';
 import Tenant from '../tenants/tenant.model';
 import unitRepository from '../units/unit.repository';
@@ -77,37 +76,17 @@ class PropertyService {
   async updateProperty(
     id: string,
     user: AuthenticatedUser,
-    propertyData: Partial<IProperty> & { removedImages?: string[] },
+    propertyData: Partial<IProperty>,
   ) {
-    logger.info(`Update property called with removedImages:`, propertyData.removedImages);
-
     const existingProperty = await propertyRepository.findManageable(id, user);
 
     if (!existingProperty) {
       throw ApiError.notFound('Property not found or you do not have permission to update it');
     }
 
-    const { removedImages, ...restData } = propertyData;
-
-    // Delete removed images from Cloudinary
-    if (removedImages && removedImages.length > 0) {
-      logger.info(`Deleting ${removedImages.length} removed images from Cloudinary`);
-      await cloudinaryService.deleteImages(removedImages);
-    } else {
-      logger.info('No removedImages to delete');
-    }
-
-    // If new images are provided and no removedImages specified (backward compat),
-    // delete all old images from Cloudinary
-    if (propertyData.images && propertyData.images.length > 0 &&
-        existingProperty.images.length > 0 &&
-        (!removedImages || removedImages.length === 0)) {
-      await cloudinaryService.deleteImages(existingProperty.images);
-    }
-
     // Handle totalUnits changes
     const currentTotalUnits = existingProperty.totalUnits || 0;
-    const newTotalUnits = restData.totalUnits !== undefined ? restData.totalUnits : currentTotalUnits;
+    const newTotalUnits = propertyData.totalUnits !== undefined ? propertyData.totalUnits : currentTotalUnits;
 
     if (newTotalUnits > currentTotalUnits) {
       // Create additional units
@@ -139,7 +118,16 @@ class PropertyService {
       });
     }
 
-    const updatedProperty = await propertyRepository.update(id, user, restData);
+    const updatedProperty = await propertyRepository.update(id, user, propertyData);
+
+    // Delete only the files dropped from the media list (images and videos alike).
+    // Worked out here from the saved list, never trusted from the client.
+    if (propertyData.images) {
+      const kept = new Set(propertyData.images);
+      await cloudinaryService.deleteByUrls(
+        existingProperty.images.filter((url) => !kept.has(url)),
+      );
+    }
 
     return updatedProperty;
   }
@@ -170,7 +158,7 @@ class PropertyService {
 
     // Files last, once the records are gone
     await cloudinaryService.deleteMedia(units.flatMap((unit) => unit.media));
-    await cloudinaryService.deleteImages(existingProperty.images);
+    await cloudinaryService.deleteByUrls(existingProperty.images);
   }
 }
 

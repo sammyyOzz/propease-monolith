@@ -134,9 +134,9 @@ function PropertyForm({
     }
 
     if (!formData.price.trim()) {
-      newErrors.price = 'Price is required';
+      newErrors.price = 'Annual rent is required';
     } else if (isNaN(parseFloat(formData.price)) || parseFloat(formData.price) < 0) {
-      newErrors.price = 'Price must be a valid number';
+      newErrors.price = 'Annual rent must be a valid number';
     }
 
     setErrors(newErrors);
@@ -188,10 +188,6 @@ function PropertyForm({
         .filter((img) => !img.file)
         .map((img) => img.url);
 
-      const removedExistingImages = (property?.images ?? []).filter(
-        (url) => !existingUrls.includes(url)
-      );
-
       const allImageUrls = [...existingUrls, ...newImageUrls];
 
       const payload = {
@@ -208,8 +204,8 @@ function PropertyForm({
         totalUnits: formData.totalUnits ? parseInt(formData.totalUnits, 10) : undefined,
         amenities: formData.amenities,
         isAvailable: formData.isAvailable,
-        images: allImageUrls.length > 0 ? allImageUrls : undefined,
-        removedImages: removedExistingImages.length > 0 ? removedExistingImages : undefined,
+        // Always sent, so removing every photo is saved too
+        images: allImageUrls,
       };
 
       if (property) {
@@ -447,15 +443,16 @@ function PropertyForm({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-white mb-1">Price</label>
+                  <label className="block text-sm font-medium text-white mb-1">Annual Rent (₦) *</label>
                   <input
                     type="number"
                     value={formData.price}
                     onChange={(e) => handleChange('price', e.target.value)}
                     min="0"
                     className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
-                    placeholder="Enter price"
+                    placeholder="e.g. 1200000"
                   />
+                  <p className="text-xs text-gray-500 mt-1">Each unit uses this unless you set its own rent.</p>
                   {errors.price && <p className="text-xs text-red-500 mt-1">{errors.price}</p>}
                 </div>
 
@@ -498,12 +495,12 @@ function PropertyForm({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-white mb-1">Images</label>
+                  <label className="block text-sm font-medium text-white mb-1">Photos & videos</label>
                   <MediaPicker
                     items={imagePreviews}
                     onChange={setImagePreviews}
-                    accept="image/*"
-                    hint={property ? 'Select images to add to existing ones' : 'Select one or more images'}
+                    accept="image/*,video/*"
+                    hint={property ? 'Add photos or videos to the existing ones' : 'Select one or more photos or videos'}
                   />
                 </div>
 

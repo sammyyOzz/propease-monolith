@@ -19,7 +19,7 @@ export default function Mission() {
           >
             Our Mission
           </h2>
-          <p className="text-gray-700 text-lg leading-relaxed">
+          <p className="text-gray-700 text-lg leading-relaxed max-w-2xl">
             To simplify property ownership through transparency, technology, and exceptional
             service delivery by leveraging innovative systems, clear communication, and
             professional expertise to make property management efficient, reliable, and
@@ -37,6 +37,7 @@ export default function Mission() {
             src="/images/mission.png"
             alt="PropEase team on site"
             fill
+            sizes="(min-width: 768px) 58vw, 100vw"
             className="object-cover"
           />
         </div>

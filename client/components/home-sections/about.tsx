@@ -23,6 +23,7 @@ function About() {
               src="/images/man-with-key.png"
               alt="About Us"
               fill
+              sizes="(min-width: 768px) 40vw, 80vw"
               className="object-cover object-top"
             />
           </div>

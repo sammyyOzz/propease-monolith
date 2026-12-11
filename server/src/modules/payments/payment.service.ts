@@ -26,6 +26,7 @@ import { config } from '../../config/config';
 import ApiError from '../../utils/api-error';
 import logger from '../../utils/logger';
 import { idOf } from '../../utils/id-of';
+import { effectiveAnnualRent } from '../units/unit.types';
 import userRepository from '../users/user.repository';
 import { notifications } from '../../services/email/notifications';
 import cacheService from '../../services/cache.service';
@@ -52,11 +53,12 @@ class PaymentService {
     const tenancy = await tenantService.getMyTenancyById(tenancyId, user.userId);
     const unit = tenancy.unit as unknown as {
       _id: mongoose.Types.ObjectId;
-      annualRent?: number;
+      annualRent?: number | null;
       annualServiceCharge?: number;
     };
+    const annualRent = effectiveAnnualRent(unit, tenancy.property as unknown as { price?: number });
 
-    if (!unit?.annualRent) {
+    if (!annualRent) {
       throw ApiError.badRequest(
         'Rent has not been set for this unit yet. Please contact PropEase.',
       );
@@ -74,7 +76,7 @@ class PaymentService {
     const period = getRentPeriod(periodStart, tenancy.leaseEndDate);
     const interestPercent = config.payments.installmentInterestPercent;
     const schedule = buildRentSchedule({
-      annualRent: toKobo(unit.annualRent),
+      annualRent: toKobo(annualRent),
       periodStart: period.periodStart,
       periodMonths: period.periodMonths,
       frequency,

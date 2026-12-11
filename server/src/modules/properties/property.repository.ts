@@ -72,6 +72,10 @@ class PropertyRepository {
       filter.propertyType = filters.propertyType;
     }
 
+    if (filters.usage) {
+      filter.usage = filters.usage;
+    }
+
     if (filters.category) {
       filter.category = filters.category;
     }

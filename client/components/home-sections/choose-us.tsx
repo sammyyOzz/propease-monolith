@@ -47,6 +47,7 @@ function ChooseUs() {
             src="/images/choose.png"
             alt="Logo"
             fill
+            sizes="40vw"
             className="object-cover object-center"
           />
         </div>

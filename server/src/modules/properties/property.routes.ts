@@ -190,6 +190,7 @@ router.get('/:id', propertyController.getPropertyById);
  *                 type: string
  *               price:
  *                 type: number
+ *                 description: Annual rent in naira; units use it unless they set their own
  *               location:
  *                 type: string
  *               bedrooms:
@@ -244,6 +245,7 @@ router.post(
  *                 type: string
  *               price:
  *                 type: number
+ *                 description: Annual rent in naira; units use it unless they set their own
  *               location:
  *                 type: string
  *               bedrooms:

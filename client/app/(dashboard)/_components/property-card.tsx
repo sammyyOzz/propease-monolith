@@ -1,6 +1,7 @@
 "use client";
 
 import { formatLocation, formatNaira } from "@/lib/format";
+import { thumbnailUrl } from "@/lib/media";
 import { Property } from "@/types/property";
 import Image from "next/image";
 import { useState } from "react";
@@ -43,7 +44,7 @@ function PropertyCard({
         <div className="relative h-48 bg-gray-800">
           {property.images.length > 0 ? (
             <Image
-              src={property.images[0]}
+              src={thumbnailUrl(property.images[0])}
               alt={property.title}
               fill
               className="object-cover"
@@ -68,7 +69,7 @@ function PropertyCard({
             {property.title}
           </h3>
           <p className="text-yellow-400 font-bold mb-2">
-            {formatNaira(property.price)}
+            {formatNaira(property.price)} <span className="text-sm font-normal text-gray-400">/ year</span>
           </p>
           <p className="text-gray-400 text-sm mb-3">{formatLocation(property.state, property.lga)}</p>
           <div className="flex items-center gap-4 text-sm text-gray-400 mb-4">

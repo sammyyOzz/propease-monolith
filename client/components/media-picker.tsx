@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { Media } from '@/types/media';
+import { isVideoUrl } from '@/lib/media';
 import MediaGallery from './media-gallery';
 
 export interface MediaPreview {
@@ -14,7 +15,11 @@ export interface MediaPreview {
   media?: Media;
 }
 
-export const previewFromUrl = (url: string): MediaPreview => ({ id: url, url, kind: 'image' });
+export const previewFromUrl = (url: string): MediaPreview => ({
+  id: url,
+  url,
+  kind: isVideoUrl(url) ? 'video' : 'image',
+});
 
 export const previewFromMedia = (media: Media): MediaPreview => ({
   id: media.publicId,

@@ -23,6 +23,7 @@ function Hero() {
           src="/images/home.png"
           alt="Home"
           fill
+          sizes="(min-width: 768px) 43vw, 100vw"
           className="object-cover object-center"
           priority
         />
