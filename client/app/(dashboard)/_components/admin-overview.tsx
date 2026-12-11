@@ -90,7 +90,7 @@ export default function AdminOverview() {
           <p className="text-gray-400 text-sm">Nothing overdue.</p>
         ) : (
           <div className="bg-black border border-white/10 rounded-lg overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full stack-sm">
               <thead>
                 <tr className="border-b border-white/10">
                   {['Tenant', 'Property / Unit', 'For', 'Due', 'Amount'].map((h) => (
@@ -112,17 +112,17 @@ export default function AdminOverview() {
                       </p>
                       <p className="text-gray-400 text-sm">{item.tenant?.phone}</p>
                     </td>
-                    <td className="py-3 px-4 text-gray-300">
+                    <td data-label="Property / Unit" className="py-3 px-4 text-gray-300">
                       <Link href={`/properties/${item.property?._id}`} className="hover:text-yellow-400">
                         {item.property?.title}
                       </Link>{' '}
                       — {item.unit?.name}
                     </td>
-                    <td className="py-3 px-4 text-gray-300 text-sm">
+                    <td data-label="For" className="py-3 px-4 text-gray-300 text-sm">
                       {item.type === 'charge' ? item.description : `Rent installment ${item.sequence}`}
                     </td>
-                    <td className="py-3 px-4 text-gray-300 text-sm">{formatDate(item.dueDate)}</td>
-                    <td className="py-3 px-4 text-right text-white tabular-nums">{formatKobo(item.amount)}</td>
+                    <td data-label="Due" className="py-3 px-4 text-gray-300 text-sm">{formatDate(item.dueDate)}</td>
+                    <td data-label="Amount" className="py-3 px-4 text-right max-lg:text-left text-white tabular-nums">{formatKobo(item.amount)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -134,7 +134,7 @@ export default function AdminOverview() {
       <section>
         <h2 className="font-bold text-xl text-white mb-4">Newest properties</h2>
         <div className="bg-black border border-white/10 rounded-lg overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full stack-sm">
             <thead>
               <tr className="border-b border-white/10">
                 {['Property', 'Landlord', 'Location', 'Units', 'Added'].map((h) => (
@@ -153,15 +153,15 @@ export default function AdminOverview() {
                     </Link>
                     {property.usage && <span className="block text-xs text-gray-500 capitalize">{property.usage}</span>}
                   </td>
-                  <td className="py-3 px-4 text-gray-300 text-sm">
+                  <td data-label="Landlord" className="py-3 px-4 text-gray-300 text-sm">
                     {property.owner?.firstName} {property.owner?.lastName}
                     <span className="block text-xs text-gray-500">{property.owner?.email}</span>
                   </td>
-                  <td className="py-3 px-4 text-gray-300 text-sm">
+                  <td data-label="Location" className="py-3 px-4 text-gray-300 text-sm">
                     {formatLocation(property.lga, property.state)}
                   </td>
-                  <td className="py-3 px-4 text-gray-300">{property.totalUnits ?? '—'}</td>
-                  <td className="py-3 px-4 text-gray-300 text-sm">{formatDate(property.createdAt)}</td>
+                  <td data-label="Units" className="py-3 px-4 text-gray-300">{property.totalUnits ?? '—'}</td>
+                  <td data-label="Added" className="py-3 px-4 text-gray-300 text-sm">{formatDate(property.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

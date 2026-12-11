@@ -6,6 +6,7 @@ One account can be a landlord on some properties and a tenant on others.
 ## Getting started
 
 - **Sign up / log in:** use the buttons on the home page. Your dashboard shows your properties, rentals and applications.
+- **On a phone or tablet:** tap the menu button (top left) to open the sidebar. Lists show as cards instead of tables.
 - **Messages:** sidebar → Messages to talk to the PropEase team. A number on "Messages" means you have unread replies.
 - **Got a set-password link?** PropEase created your account for you. Open the link, choose a password, and you're logged in. The link works once and expires after 72 hours.
 

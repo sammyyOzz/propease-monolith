@@ -135,7 +135,7 @@ export default function DocumentsSection({
         <p className="text-gray-400 text-sm">No documents yet.</p>
       ) : (
         <div className="border border-white/10 rounded-lg overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full stack-sm">
             <thead>
               <tr className="border-b border-white/10">
                 {['Document', 'For', ...(tenancyId ? [] : ['Visible to']), 'Uploaded', ''].map((h) => (
@@ -160,17 +160,17 @@ export default function DocumentsSection({
                     </a>
                     <span className="block text-xs text-gray-500 capitalize">{document.type}</span>
                   </td>
-                  <td className="py-3 px-4 text-gray-300">
+                  <td data-label="For" className="py-3 px-4 text-gray-300">
                     {document.tenant ? `${document.tenant.firstName} ${document.tenant.lastName}` : 'Whole property'}
                   </td>
-                  {!tenancyId && <td className="py-3 px-4 text-gray-300">{VISIBILITY_LABELS[document.visibility]}</td>}
-                  <td className="py-3 px-4 text-gray-300 text-sm">
+                  {!tenancyId && <td data-label="Visible to" className="py-3 px-4 text-gray-300">{VISIBILITY_LABELS[document.visibility]}</td>}
+                  <td data-label="Uploaded" className="py-3 px-4 text-gray-300 text-sm">
                     {formatDate(document.createdAt)}
                     <span className="block text-xs text-gray-500">
                       {document.uploadedBy?.firstName} {document.uploadedBy?.lastName}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-4 text-right max-lg:text-left">
                     {(isAdmin || document.uploadedBy?._id === user?._id) && (
                       <button
                         onClick={() => handleDelete(document)}
@@ -207,7 +207,7 @@ export default function DocumentsSection({
                 placeholder="e.g. Tenancy agreement 2027"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-white mb-1">Type</label>
                 <select

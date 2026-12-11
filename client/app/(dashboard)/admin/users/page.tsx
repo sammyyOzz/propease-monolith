@@ -67,7 +67,7 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white">Users</h1>
         <p className="text-gray-400 mt-1">
@@ -89,7 +89,7 @@ export default function AdminUsersPage() {
         <p className="text-gray-400 py-8 text-center">No users found.</p>
       ) : (
         <div className="bg-black border border-white/10 rounded-lg overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full stack-sm">
             <thead>
               <tr className="border-b border-white/10">
                 {['Name', 'Email', 'Role', 'Joined', ''].map((h) => (
@@ -105,13 +105,13 @@ export default function AdminUsersPage() {
                   <td className="py-3 px-4 text-white">
                     {user.firstName} {user.lastName}
                   </td>
-                  <td className="py-3 px-4 text-gray-300">{user.email}</td>
-                  <td className="py-3 px-4">
+                  <td data-label="Email" className="py-3 px-4 text-gray-300">{user.email}</td>
+                  <td data-label="Role" className="py-3 px-4">
                     <StatusBadge status={user.role} />
                   </td>
-                  <td className="py-3 px-4 text-gray-300 text-sm">{formatDate(user.createdAt)}</td>
+                  <td data-label="Joined" className="py-3 px-4 text-gray-300 text-sm">{formatDate(user.createdAt)}</td>
                   <td className="py-3 px-4">
-                    <div className="flex justify-end gap-2">
+                    <div className="flex justify-end max-lg:justify-start gap-2">
                       {user.role !== 'admin' && (
                         <Button size="sm" variant="outline" onClick={() => setMessaging(user)}>
                           <MessageSquare className="w-4 h-4 mr-1" />

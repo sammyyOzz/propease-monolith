@@ -64,7 +64,7 @@ export default function StatementView({ propertyId, landlordId }: { propertyId?:
 
       {statement && (
         <>
-          <div className="grid grid-cols-3 gap-4 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
             {[
               ['Income', statement.totals.income],
               ['Expenditure', statement.totals.expenditure],
@@ -81,7 +81,7 @@ export default function StatementView({ propertyId, landlordId }: { propertyId?:
             <p className="text-gray-400 text-sm">Nothing in this period.</p>
           ) : (
             <div className="border border-white/10 rounded-lg overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full stack-sm">
                 <thead>
                   <tr className="border-b border-white/10">
                     {['Date', 'Description', 'Property', 'Income', 'Expenditure'].map((h) => (
@@ -99,8 +99,8 @@ export default function StatementView({ propertyId, landlordId }: { propertyId?:
                 <tbody>
                   {statement.lines.map((line, index) => (
                     <tr key={index} className="border-b border-white/10 last:border-b-0">
-                      <td className="py-3 px-4 text-gray-300 text-sm whitespace-nowrap">{formatDate(line.date)}</td>
-                      <td className="py-3 px-4 text-white text-sm">
+                      <td data-label="Date" className="py-3 px-4 text-gray-300 text-sm whitespace-nowrap">{formatDate(line.date)}</td>
+                      <td data-label="Description" className="py-3 px-4 text-white text-sm">
                         {line.description}
                         {line.payoutStatus && (
                           <span className="ml-2 print:hidden">
@@ -108,11 +108,11 @@ export default function StatementView({ propertyId, landlordId }: { propertyId?:
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-gray-300 text-sm">{line.property}</td>
-                      <td className="py-3 px-4 text-right text-white text-sm tabular-nums">
+                      <td data-label="Property" className="py-3 px-4 text-gray-300 text-sm">{line.property}</td>
+                      <td data-label="Income" className="py-3 px-4 text-right max-lg:text-left text-white text-sm tabular-nums">
                         {line.kind === 'income' ? formatKobo(line.amount) : ''}
                       </td>
-                      <td className="py-3 px-4 text-right text-white text-sm tabular-nums">
+                      <td data-label="Expenditure" className="py-3 px-4 text-right max-lg:text-left text-white text-sm tabular-nums">
                         {line.kind === 'expense' ? formatKobo(line.amount) : ''}
                       </td>
                     </tr>

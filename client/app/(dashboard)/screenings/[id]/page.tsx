@@ -122,13 +122,13 @@ export default function ScreeningPage() {
     );
 
   if (!screening) {
-    return <p className="p-8 text-gray-400">{error || 'Loading screening...'}</p>;
+    return <p className="p-4 sm:p-6 lg:p-8 text-gray-400">{error || 'Loading screening...'}</p>;
   }
 
   const editable = isAdmin && screening.status === 'in_progress';
 
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
       <button
         onClick={() => router.back()}
         className="inline-flex items-center text-gray-400 hover:text-white transition-colors mb-4"

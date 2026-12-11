@@ -9,7 +9,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (loading) return null;
 
   if (user?.role !== 'admin') {
-    return <p className="p-8 text-gray-400">You do not have access to this page.</p>;
+    return <p className="p-4 sm:p-6 lg:p-8 text-gray-400">You do not have access to this page.</p>;
   }
 
   return children;

@@ -94,7 +94,7 @@ export default function VendorForm({
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {TEXT_FIELDS.map(([field, label]) => (
               <div key={field}>
                 <label className="block text-sm font-medium text-white mb-1">{label}</label>

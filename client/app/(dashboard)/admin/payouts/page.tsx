@@ -43,7 +43,7 @@ export default function AdminPayoutsPage() {
   }, [fetchPayouts]);
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white">Landlord Payouts</h1>
         <p className="text-gray-400 mt-1">
@@ -61,7 +61,7 @@ export default function AdminPayoutsPage() {
         <p className="text-gray-400 py-8 text-center">No payouts found.</p>
       ) : (
         <div className="bg-black border border-white/10 rounded-lg overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full stack-sm">
             <thead>
               <tr className="border-b border-white/10">
                 {['Landlord', 'Property / Unit', 'Tenant', 'Period', 'Amount', 'Status', 'Reference', ''].map((h) => (
@@ -84,16 +84,16 @@ export default function AdminPayoutsPage() {
                     </Link>
                     <p className="text-gray-400 text-sm">{payout.landlord?.email}</p>
                   </td>
-                  <td className="py-3 px-4 text-gray-300">
+                  <td data-label="Property / Unit" className="py-3 px-4 text-gray-300">
                     {payout.property?.title} — {payout.unit?.name}
                   </td>
-                  <td className="py-3 px-4 text-gray-300">
+                  <td data-label="Tenant" className="py-3 px-4 text-gray-300">
                     {payout.tenant?.firstName} {payout.tenant?.lastName}
                   </td>
-                  <td className="py-3 px-4 text-gray-300 text-sm">
+                  <td data-label="Period" className="py-3 px-4 text-gray-300 text-sm">
                     {formatDate(payout.periodStart)} – {formatDate(payout.periodEnd)}
                   </td>
-                  <td className="py-3 px-4">
+                  <td data-label="Amount" className="py-3 px-4">
                     <p className="text-white">{formatKobo(getNetAmount(payout))}</p>
                     {payout.deductions.length > 0 && (
                       <div className="text-xs text-gray-500 mt-1">
@@ -106,13 +106,13 @@ export default function AdminPayoutsPage() {
                       </div>
                     )}
                   </td>
-                  <td className="py-3 px-4">
+                  <td data-label="Status" className="py-3 px-4">
                     <StatusBadge status={payout.status} />
                   </td>
-                  <td className="py-3 px-4 text-gray-400 text-sm">
+                  <td data-label="Reference" className="py-3 px-4 text-gray-400 text-sm">
                     {payout.reference ? `${payout.reference} · ${formatDate(payout.paidAt!)}` : '—'}
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-4 text-right max-lg:text-left">
                     {payout.status === 'pending' && (
                       <Button size="sm" onClick={() => setMarking(payout)}>
                         Mark paid

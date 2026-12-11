@@ -30,7 +30,7 @@ export default function AdminScreeningsPage() {
   }, [status]);
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white">Screenings</h1>
         <p className="text-gray-400 mt-1">
@@ -47,7 +47,7 @@ export default function AdminScreeningsPage() {
         <p className="text-gray-400 py-8 text-center">No screenings found.</p>
       ) : (
         <div className="bg-black border border-white/10 rounded-lg overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full stack-sm">
             <thead>
               <tr className="border-b border-white/10">
                 {['Person', 'Property', 'Type', 'Identity', 'Status', 'Started'].map((h) => (
@@ -68,15 +68,15 @@ export default function AdminScreeningsPage() {
                       </Link>
                       <p className="text-gray-400 text-sm">{screening.subject.email}</p>
                     </td>
-                    <td className="py-3 px-4 text-gray-300">{screening.property?.title}</td>
-                    <td className="py-3 px-4 text-gray-300">{screening.application ? 'Applicant' : 'Tenant'}</td>
-                    <td className="py-3 px-4">
+                    <td data-label="Property" className="py-3 px-4 text-gray-300">{screening.property?.title}</td>
+                    <td data-label="Type" className="py-3 px-4 text-gray-300">{screening.application ? 'Applicant' : 'Tenant'}</td>
+                    <td data-label="Identity" className="py-3 px-4">
                       {latestIdentity ? <StatusBadge status={latestIdentity.status} /> : <span className="text-gray-500">Not run</span>}
                     </td>
-                    <td className="py-3 px-4">
+                    <td data-label="Status" className="py-3 px-4">
                       <StatusBadge status={screening.status} />
                     </td>
-                    <td className="py-3 px-4 text-gray-300">{formatDate(screening.createdAt)}</td>
+                    <td data-label="Started" className="py-3 px-4 text-gray-300">{formatDate(screening.createdAt)}</td>
                   </tr>
                 );
               })}

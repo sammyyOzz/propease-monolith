@@ -162,7 +162,7 @@ export default function TenantProfileFields({
       <div className="space-y-6">
         <h2 className="text-xl font-semibold text-white mb-4">Personal Information</h2>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-white mb-1">First Name *</label>
             <input
@@ -188,7 +188,7 @@ export default function TenantProfileFields({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-white mb-1">Date of Birth *</label>
             <input
@@ -238,7 +238,7 @@ export default function TenantProfileFields({
         <div className="space-y-4">
           <h3 className="text-lg font-medium text-white">Contact Information</h3>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {showEmail && (
               <div>
                 <label className="block text-sm font-medium text-white mb-1">Email *</label>
@@ -279,7 +279,7 @@ export default function TenantProfileFields({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-white mb-1">State *</label>
               <select
@@ -324,7 +324,7 @@ export default function TenantProfileFields({
         <div className="space-y-4 pt-4 border-t border-white/10">
           <h3 className="text-lg font-medium text-white">Emergency Contact</h3>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-white mb-1">First Name *</label>
               <input
@@ -368,7 +368,7 @@ export default function TenantProfileFields({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-white mb-1">Phone *</label>
               <input
@@ -402,7 +402,7 @@ export default function TenantProfileFields({
         <div className="space-y-4 pt-4 border-t border-white/10">
           <h3 className="text-lg font-medium text-white">Guarantor <span className="text-gray-400 text-sm">(Optional)</span></h3>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-white mb-1">First Name</label>
               <input
@@ -437,7 +437,7 @@ export default function TenantProfileFields({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-white mb-1">Phone</label>
               <input

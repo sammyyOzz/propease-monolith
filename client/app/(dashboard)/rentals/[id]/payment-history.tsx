@@ -26,7 +26,7 @@ export default function PaymentHistory({ tenancyId }: { tenancyId: string }) {
         <p className="text-gray-400 text-sm">No payments yet.</p>
       ) : (
         <div className="border border-white/10 rounded-lg overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full stack-sm">
             <thead>
               <tr className="border-b border-white/10">
                 {['Date', 'For', 'Reference', 'Amount'].map((h) => (
@@ -42,13 +42,13 @@ export default function PaymentHistory({ tenancyId }: { tenancyId: string }) {
             <tbody>
               {payments.map((payment) => (
                 <tr key={payment.reference} className="border-b border-white/10 last:border-b-0">
-                  <td className="py-3 px-4 text-gray-300 text-sm">{formatDate(payment.paidAt)}</td>
-                  <td className="py-3 px-4 text-white text-sm">
+                  <td data-label="Date" className="py-3 px-4 text-gray-300 text-sm">{formatDate(payment.paidAt)}</td>
+                  <td data-label="For" className="py-3 px-4 text-white text-sm">
                     {payment.description}
                     {payment.channel && <span className="block text-xs text-gray-500 capitalize">{payment.channel}</span>}
                   </td>
-                  <td className="py-3 px-4 text-gray-400 text-xs font-mono">{payment.reference}</td>
-                  <td className="py-3 px-4 text-right text-white tabular-nums">{formatKobo(payment.amount)}</td>
+                  <td data-label="Reference" className="py-3 px-4 text-gray-400 text-xs font-mono">{payment.reference}</td>
+                  <td data-label="Amount" className="py-3 px-4 text-right max-lg:text-left text-white tabular-nums">{formatKobo(payment.amount)}</td>
                 </tr>
               ))}
             </tbody>

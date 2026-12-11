@@ -179,7 +179,7 @@ export default function ServiceRequestsTable({
         <p className="text-gray-400 py-8 text-center">No requests found.</p>
       ) : (
         <div className="border border-white/10 rounded-lg overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full stack-sm">
             <thead>
               <tr className="border-b border-white/10">
                 <th className="py-3 px-4 w-8"></th>
@@ -200,7 +200,7 @@ export default function ServiceRequestsTable({
                 return (
                   <Fragment key={request._id}>
                     <tr className="border-b border-white/10">
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-4 stack-toggle">
                         <button
                           onClick={() => setExpandedId(expanded ? null : request._id)}
                           className="text-gray-400 hover:text-white"
@@ -216,15 +216,15 @@ export default function ServiceRequestsTable({
                           {formatDate(request.createdAt)}
                         </p>
                       </td>
-                      {!propertyId && <td className="py-3 px-4 text-gray-300">{request.property?.title}</td>}
-                      <td className="py-3 px-4 text-gray-300">{request.unit?.name ?? 'Whole property'}</td>
-                      <td className="py-3 px-4 text-gray-300 capitalize">{request.priority}</td>
-                      <td className="py-3 px-4">
+                      {!propertyId && <td data-label="Property" className="py-3 px-4 text-gray-300">{request.property?.title}</td>}
+                      <td data-label="Unit" className="py-3 px-4 text-gray-300">{request.unit?.name ?? 'Whole property'}</td>
+                      <td data-label="Priority" className="py-3 px-4 text-gray-300 capitalize">{request.priority}</td>
+                      <td data-label="Status" className="py-3 px-4">
                         <StatusBadge status={request.status} />
                       </td>
-                      <td className="py-3 px-4 text-gray-300">{request.vendor?.name ?? '—'}</td>
+                      <td data-label="Vendor" className="py-3 px-4 text-gray-300">{request.vendor?.name ?? '—'}</td>
                       <td className="py-3 px-4">
-                        <div className="flex justify-end gap-2">
+                        <div className="flex justify-end max-lg:justify-start gap-2">
                           {isAdmin && active && (
                             <>
                               <Button size="sm" variant="outline" onClick={() => openAction('assign', request)}>
@@ -335,7 +335,7 @@ export default function ServiceRequestsTable({
 
             {action?.type === 'complete' && (
               <>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-white mb-1">Cost (₦)</label>
                     <input

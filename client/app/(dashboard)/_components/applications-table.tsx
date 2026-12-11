@@ -145,7 +145,7 @@ export default function ApplicationsTable({
         <p className="text-gray-400 py-8 text-center">No applications found.</p>
       ) : (
         <div className="bg-black border border-white/10 rounded-lg overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full stack-sm">
             <thead>
               <tr className="border-b border-white/10">
                 <th className="py-3 px-4 w-8"></th>
@@ -166,7 +166,7 @@ export default function ApplicationsTable({
                 return (
                   <Fragment key={application._id}>
                     <tr className="border-b border-white/10">
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-4 stack-toggle">
                         <button
                           onClick={() => setExpandedId(expanded ? null : application._id)}
                           className="text-gray-400 hover:text-white"
@@ -181,16 +181,16 @@ export default function ApplicationsTable({
                         </p>
                         <p className="text-gray-400 text-sm">{profile.email}</p>
                       </td>
-                      {!propertyId && <td className="py-3 px-4 text-gray-300">{application.property?.title}</td>}
-                      <td className="py-3 px-4 text-gray-300">{application.unit?.name}</td>
-                      <td className="py-3 px-4 text-gray-300">{formatDate(application.createdAt)}</td>
-                      <td className="py-3 px-4 text-gray-300">
+                      {!propertyId && <td data-label="Property" className="py-3 px-4 text-gray-300">{application.property?.title}</td>}
+                      <td data-label="Unit" className="py-3 px-4 text-gray-300">{application.unit?.name}</td>
+                      <td data-label="Applied" className="py-3 px-4 text-gray-300">{formatDate(application.createdAt)}</td>
+                      <td data-label="Desired Move-in" className="py-3 px-4 text-gray-300">
                         {application.desiredMoveInDate ? formatDate(application.desiredMoveInDate) : '—'}
                       </td>
-                      <td className="py-3 px-4">
+                      <td data-label="Status" className="py-3 px-4">
                         <StatusBadge status={application.status} />
                       </td>
-                      <td className="py-3 px-4">
+                      <td data-label="Screening" className="py-3 px-4">
                         {application.screening ? (
                           <Link href={`/screenings/${application.screening._id}`} title="Open screening">
                             <StatusBadge status={application.screening.status} />
@@ -206,7 +206,7 @@ export default function ApplicationsTable({
                       {canReview && (
                         <td className="py-3 px-4">
                           {application.status === 'pending' && (
-                            <div className="flex justify-end gap-2">
+                            <div className="flex justify-end max-lg:justify-start gap-2">
                               <Button size="sm" onClick={() => openReview(application, 'approve')}>
                                 Approve
                               </Button>

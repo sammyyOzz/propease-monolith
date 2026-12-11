@@ -44,7 +44,7 @@ export default function MyApplications() {
       <h2 className="font-bold text-xl mb-4 text-white">My Applications</h2>
       {error && <p className="text-red-500 mb-4">{error}</p>}
       <div className="bg-black border border-white/10 rounded-lg overflow-x-auto">
-        <table className="w-full">
+        <table className="w-full stack-sm">
           <thead>
             <tr className="border-b border-white/10">
               <th className="text-left py-3 px-4 text-sm font-medium text-gray-400">Property</th>
@@ -59,13 +59,13 @@ export default function MyApplications() {
             {applications.map((application) => (
               <tr key={application._id} className="border-b border-white/10 last:border-b-0">
                 <td className="py-3 px-4 text-white">{application.property?.title}</td>
-                <td className="py-3 px-4 text-gray-300">{application.unit?.name}</td>
-                <td className="py-3 px-4 text-gray-300">{formatDate(application.createdAt)}</td>
-                <td className="py-3 px-4">
+                <td data-label="Unit" className="py-3 px-4 text-gray-300">{application.unit?.name}</td>
+                <td data-label="Applied" className="py-3 px-4 text-gray-300">{formatDate(application.createdAt)}</td>
+                <td data-label="Status" className="py-3 px-4">
                   <StatusBadge status={application.status} />
                 </td>
-                <td className="py-3 px-4 text-gray-400 text-sm">{application.reviewNote || '—'}</td>
-                <td className="py-3 px-4 text-right">
+                <td data-label="Note" className="py-3 px-4 text-gray-400 text-sm">{application.reviewNote || '—'}</td>
+                <td className="py-3 px-4 text-right max-lg:text-left">
                   {application.status === 'pending' && (
                     <button
                       onClick={() => handleWithdraw(application._id)}

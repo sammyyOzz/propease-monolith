@@ -107,7 +107,7 @@ export default function ServiceRequestForm({
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-white mb-1">Type</label>
               <select value={form.kind} onChange={(e) => set('kind', e.target.value)} className={inputClass}>
@@ -136,7 +136,7 @@ export default function ServiceRequestForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-white mb-1">Priority</label>
               <select value={form.priority} onChange={(e) => set('priority', e.target.value)} className={inputClass}>

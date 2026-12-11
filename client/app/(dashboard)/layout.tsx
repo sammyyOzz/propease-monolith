@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Building2, Users, LogOut, ClipboardList, Banknote, Wrench, HardHat, ClipboardCheck, ShieldCheck, MessageSquare, UserCog } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, LogOut, ClipboardList, Banknote, Wrench, HardHat, ClipboardCheck, ShieldCheck, MessageSquare, UserCog, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
@@ -37,6 +37,8 @@ export default function DashboardLayout({
   const { logout, user } = useAuth();
   const visibleLinks = user?.role === 'admin' ? [...navLinks, ...adminLinks] : navLinks;
   const [unreadMessages, setUnreadMessages] = useState(0);
+  // Sidebar is always shown on large screens; on phones/tablets it slides in from the menu button
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Unread conversations badge on "Messages"
   useEffect(() => {
@@ -57,17 +59,29 @@ export default function DashboardLayout({
 
   return (
     <div className="flex min-h-screen bg-black">
+      {/* Dark backdrop behind the open mobile menu */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-40 bg-black/70 lg:hidden print:hidden" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+      )}
+
       {/* Sidebar */}
-      <aside className="fixed left-0 top-0 h-screen w-64 bg-black border-r border-white/10 flex flex-col print:hidden">
+      <aside
+        className={`fixed left-0 top-0 z-50 h-dvh w-64 bg-black border-r border-white/10 flex flex-col transition-transform duration-300 lg:translate-x-0 print:hidden ${
+          menuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
         {/* Logo */}
-        <div className="p-6">
+        <div className="p-6 flex items-center justify-between">
           <Link href="/" className="text-xl font-bold text-yellow-400">
             <Image src="/logo.png" alt="propease logo" width={150} height={50} />
           </Link>
+          <button onClick={() => setMenuOpen(false)} className="lg:hidden p-2 -mr-2 text-gray-400 hover:text-white" aria-label="Close menu">
+            <X size={22} />
+          </button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 py-4">
+        <nav className="flex-1 overflow-y-auto px-4 py-4">
           <ul className="space-y-2">
             {visibleLinks.map((link) => {
               const Icon = link.icon;
@@ -77,6 +91,7 @@ export default function DashboardLayout({
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    onClick={() => setMenuOpen(false)}
                     className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
                       isActive
                         ? 'bg-yellow-400 text-black font-medium'
@@ -110,9 +125,14 @@ export default function DashboardLayout({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 ml-64 print:ml-0">
-        <div className="h-18 bg-black border-b border-white/10 print:hidden">
-
+      <main className="flex-1 min-w-0 lg:ml-64 print:ml-0">
+        <div className="sticky top-0 z-30 h-14 lg:static lg:h-18 flex items-center gap-3 px-4 bg-black border-b border-white/10 print:hidden">
+          <button onClick={() => setMenuOpen(true)} className="lg:hidden p-2 -ml-2 text-white" aria-label="Open menu" aria-expanded={menuOpen}>
+            <Menu size={22} />
+          </button>
+          <Link href="/" className="lg:hidden">
+            <Image src="/logo.png" alt="propease logo" width={105} height={35} />
+          </Link>
         </div>
         <div className="bg-[#0A0A0A] min-h-screen">
           {children}

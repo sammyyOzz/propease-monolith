@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { ArrowLeft, Plus } from 'lucide-react';
 import api, { getErrorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { urlBuilder } from '@/lib/query-builder';
@@ -95,7 +95,7 @@ export default function MessagesPage() {
   const isMine = (message: Message) => (isAdmin ? message.fromAdmin : !message.fromAdmin);
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-white">Messages</h1>
@@ -114,8 +114,8 @@ export default function MessagesPage() {
       {error && <p className="text-red-500 mb-4">{error}</p>}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Conversation list */}
-        <div className="bg-black border border-white/10 rounded-lg overflow-hidden">
+        {/* Conversation list (on phones, hidden while a conversation is open) */}
+        <div className={`bg-black border border-white/10 rounded-lg overflow-hidden ${selectedId ? 'hidden lg:block' : ''}`}>
           {conversations.length === 0 ? (
             <p className="text-gray-400 text-sm p-6">No conversations yet.</p>
           ) : (
@@ -148,12 +148,16 @@ export default function MessagesPage() {
         </div>
 
         {/* Thread */}
-        <div className="lg:col-span-2 bg-black border border-white/10 rounded-lg flex flex-col min-h-[28rem]">
+        <div className={`lg:col-span-2 bg-black border border-white/10 rounded-lg flex-col min-h-[28rem] ${selectedId ? 'flex' : 'hidden lg:flex'}`}>
           {!thread || thread.conversation._id !== selectedId ? (
             <p className="text-gray-400 text-sm p-6">Select a conversation.</p>
           ) : (
             <>
               <div className="px-6 py-4 border-b border-white/10">
+                <button onClick={() => setSelectedId(null)} className="lg:hidden flex items-center gap-1 text-sm text-gray-400 hover:text-white mb-2">
+                  <ArrowLeft className="w-4 h-4" />
+                  All messages
+                </button>
                 <p className="text-white font-semibold">{thread.conversation.subject}</p>
                 <p className="text-xs text-gray-500">
                   {isAdmin

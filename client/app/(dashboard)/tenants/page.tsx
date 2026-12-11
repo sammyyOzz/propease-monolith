@@ -136,7 +136,7 @@ export default function TenantsPage() {
 
   if (loading) {
     return (
-      <div className="p-8">
+      <div className="p-4 sm:p-6 lg:p-8">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-white">Tenants</h1>
@@ -153,7 +153,7 @@ export default function TenantsPage() {
 
   if (tenants.length === 0) {
     return (
-      <div className="p-8">
+      <div className="p-4 sm:p-6 lg:p-8">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-white">Tenants</h1>
@@ -211,7 +211,7 @@ export default function TenantsPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-white">Tenants</h1>
@@ -233,7 +233,7 @@ export default function TenantsPage() {
 
       <div className="bg-black border border-white/10 rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full stack-sm">
             <thead>
               <tr className="border-b border-white/10">
                 <th className="text-left py-4 px-6 text-sm font-medium text-gray-400">Full Name</th>
@@ -256,14 +256,14 @@ export default function TenantsPage() {
                     <td className="py-4 px-6 text-white">
                       {tenant.firstName} {tenant.lastName}
                     </td>
-                    <td className="py-4 px-6 text-gray-300">{tenant.email}</td>
-                    <td className="py-4 px-6 text-gray-300">{tenant.phone}</td>
-                    <td className="py-4 px-6 text-gray-300">{tenant.property?.title || 'N/A'}</td>
-                    <td className="py-4 px-6 text-gray-300">{tenant.unit?.name || 'N/A'}</td>
-                    <td className="py-4 px-6 text-gray-300">{formatDate(tenant.leaseStartDate)}</td>
-                    <td className="py-4 px-6 text-gray-300">{formatDate(tenant.leaseEndDate)}</td>
-                    <td className="py-4 px-6 text-gray-300">{formatDate(tenant.moveInDate)}</td>
-                    <td className="py-4 px-6">
+                    <td data-label="Email" className="py-4 px-6 text-gray-300">{tenant.email}</td>
+                    <td data-label="Phone" className="py-4 px-6 text-gray-300">{tenant.phone}</td>
+                    <td data-label="Property" className="py-4 px-6 text-gray-300">{tenant.property?.title || 'N/A'}</td>
+                    <td data-label="Unit" className="py-4 px-6 text-gray-300">{tenant.unit?.name || 'N/A'}</td>
+                    <td data-label="Lease Start" className="py-4 px-6 text-gray-300">{formatDate(tenant.leaseStartDate)}</td>
+                    <td data-label="Lease End" className="py-4 px-6 text-gray-300">{formatDate(tenant.leaseEndDate)}</td>
+                    <td data-label="Move In" className="py-4 px-6 text-gray-300">{formatDate(tenant.moveInDate)}</td>
+                    <td data-label="Lease Status" className="py-4 px-6">
                       <span className={`font-medium ${leaseStatus.color}`}>
                         {leaseStatus.text}
                       </span>

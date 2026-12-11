@@ -38,7 +38,7 @@ export default function RentalPage() {
 
   if (loading) {
     return (
-      <div className="p-8 text-center py-12">
+      <div className="p-4 sm:p-6 lg:p-8 text-center py-12">
         <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-400"></div>
         <p className="mt-4 text-gray-400">Loading tenancy...</p>
       </div>
@@ -47,7 +47,7 @@ export default function RentalPage() {
 
   if (!tenancy) {
     return (
-      <div className="p-8 text-center py-12">
+      <div className="p-4 sm:p-6 lg:p-8 text-center py-12">
         <p className="text-gray-400 text-lg">{error || 'Tenancy not found.'}</p>
         <Link href="/dashboard" className="text-yellow-400 hover:text-yellow-300 mt-4 inline-block">
           Back to Dashboard
@@ -69,7 +69,7 @@ export default function RentalPage() {
   ];
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <Link
         href="/dashboard"
         className="inline-flex items-center text-gray-400 hover:text-white transition-colors mb-4"

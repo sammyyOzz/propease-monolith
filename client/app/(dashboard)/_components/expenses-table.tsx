@@ -35,7 +35,7 @@ export default function ExpensesTable({ propertyId, refreshKey = 0 }: { property
 
   return (
     <div className="border border-white/10 rounded-lg overflow-x-auto">
-      <table className="w-full">
+      <table className="w-full stack-sm">
         <thead>
           <tr className="border-b border-white/10">
             {['Date', 'Description', 'Unit', 'Vendor', 'Amount', 'Paid by'].map((heading) => (
@@ -48,15 +48,15 @@ export default function ExpensesTable({ propertyId, refreshKey = 0 }: { property
         <tbody>
           {expenses.map((expense) => (
             <tr key={expense._id} className="border-b border-white/10 last:border-b-0">
-              <td className="py-3 px-4 text-gray-300">{formatDate(expense.date)}</td>
+              <td data-label="Date" className="py-3 px-4 text-gray-300">{formatDate(expense.date)}</td>
               <td className="py-3 px-4 text-white">
                 {expense.description}
                 <span className="block text-xs text-gray-500 capitalize">{expense.category}</span>
               </td>
-              <td className="py-3 px-4 text-gray-300">{expense.unit?.name ?? 'Whole property'}</td>
-              <td className="py-3 px-4 text-gray-300">{expense.vendor?.name ?? '—'}</td>
-              <td className="py-3 px-4 text-white">{formatKobo(expense.amount)}</td>
-              <td className="py-3 px-4 text-gray-300">
+              <td data-label="Unit" className="py-3 px-4 text-gray-300">{expense.unit?.name ?? 'Whole property'}</td>
+              <td data-label="Vendor" className="py-3 px-4 text-gray-300">{expense.vendor?.name ?? '—'}</td>
+              <td data-label="Amount" className="py-3 px-4 text-white">{formatKobo(expense.amount)}</td>
+              <td data-label="Paid by" className="py-3 px-4 text-gray-300">
                 {BEARER_LABELS[expense.bearer]}
                 {DEDUCTION_LABELS[expense.deductionStatus] && (
                   <span className="block text-xs text-gray-500">{DEDUCTION_LABELS[expense.deductionStatus]}</span>

@@ -310,7 +310,7 @@ export default function EditTenantPage() {
 
   if (loading) {
     return (
-      <div className="p-8">
+      <div className="p-4 sm:p-6 lg:p-8">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-white">Edit Tenant</h1>
           <p className="text-gray-400 mt-1">Update tenant information</p>
@@ -324,7 +324,7 @@ export default function EditTenantPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white">Edit Tenant</h1>
         <p className="text-gray-400 mt-1">Update tenant information</p>
@@ -363,7 +363,7 @@ export default function EditTenantPage() {
           <div className="space-y-6">
             <h2 className="text-xl font-semibold text-white mb-4">Lease Information</h2>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-white mb-1">Property *</label>
                 <select
@@ -405,7 +405,7 @@ export default function EditTenantPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-white mb-1">Lease Start Date *</label>
                 <input

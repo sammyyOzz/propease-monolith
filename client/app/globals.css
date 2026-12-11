@@ -61,6 +61,57 @@
   color: transparent;
 }
 
+/* Tables marked .stack-sm turn into one card per row on phones and tablets: each cell shows its column name (data-label) on the left */
+@media screen and (max-width: 1023px) {
+  table.stack-sm,
+  .stack-sm tbody,
+  .stack-sm tr,
+  .stack-sm td {
+    display: block;
+    width: 100%;
+  }
+  .stack-sm thead {
+    display: none;
+  }
+  .stack-sm tr {
+    position: relative;
+    padding: 0.5rem 0;
+  }
+  /* The expand arrow sits in the card's top-right corner instead of its own row */
+  .stack-sm td.stack-toggle {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.5rem;
+    width: auto;
+    padding: 0.25rem;
+  }
+  .stack-sm td.stack-toggle + td {
+    padding-right: 2.5rem;
+  }
+  .stack-sm td {
+    position: relative;
+    padding: 0.3rem 1rem 0.3rem 8.5rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .stack-sm td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 1rem;
+    top: 0.4rem;
+    width: 7rem;
+    color: #9ca3af;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+  .stack-sm td:not([data-label]) {
+    padding-left: 1rem;
+  }
+  .stack-sm td:empty {
+    display: none;
+  }
+}
+
 .sect-container {
   width: 100%;
 }

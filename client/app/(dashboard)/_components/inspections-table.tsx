@@ -141,7 +141,7 @@ export default function InspectionsTable({
         <p className="text-gray-400 py-8 text-center">No inspections found.</p>
       ) : (
         <div className="border border-white/10 rounded-lg overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full stack-sm">
             <thead>
               <tr className="border-b border-white/10">
                 <th className="py-3 px-4 w-8"></th>
@@ -162,7 +162,7 @@ export default function InspectionsTable({
                 return (
                   <Fragment key={inspection._id}>
                     <tr className="border-b border-white/10">
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-4 stack-toggle">
                         <button
                           onClick={() => setExpandedId(expanded ? null : inspection._id)}
                           className="text-gray-400 hover:text-white"
@@ -172,25 +172,25 @@ export default function InspectionsTable({
                         </button>
                       </td>
                       {!propertyId && <td className="py-3 px-4 text-white">{inspection.property?.title}</td>}
-                      <td className="py-3 px-4 text-gray-300">{inspection.unit?.name ?? 'Whole property'}</td>
-                      <td className="py-3 px-4 text-gray-300">
+                      <td data-label="Area" className="py-3 px-4 text-gray-300">{inspection.unit?.name ?? 'Whole property'}</td>
+                      <td data-label="Requested" className="py-3 px-4 text-gray-300">
                         {formatDate(inspection.createdAt)}
                         {inspection.preferredDate && (
                           <span className="block text-xs text-gray-500">Prefers {formatDate(inspection.preferredDate)}</span>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-gray-300">
+                      <td data-label="Visit" className="py-3 px-4 text-gray-300">
                         {inspection.scheduledDate ? formatDate(inspection.scheduledDate) : '—'}
                         {inspection.inspector && <span className="block text-xs text-gray-500">{inspection.inspector}</span>}
                       </td>
-                      <td className="py-3 px-4">
+                      <td data-label="Status" className="py-3 px-4">
                         <StatusBadge status={inspection.status} />
                       </td>
-                      <td className="py-3 px-4">
+                      <td data-label="Condition" className="py-3 px-4">
                         {inspection.report ? <StatusBadge status={inspection.report.condition} /> : '—'}
                       </td>
                       <td className="py-3 px-4">
-                        <div className="flex justify-end gap-2">
+                        <div className="flex justify-end max-lg:justify-start gap-2">
                           {isAdmin && open && (
                             <Button size="sm" variant="outline" onClick={() => openAction('schedule', inspection)}>
                               {inspection.status === 'scheduled' ? 'Reschedule' : 'Schedule'}
@@ -269,7 +269,7 @@ export default function InspectionsTable({
 
           <div className="space-y-4">
             {action?.type === 'schedule' && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-white mb-1">Visit date *</label>
                   <input

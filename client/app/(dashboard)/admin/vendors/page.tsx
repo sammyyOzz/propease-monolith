@@ -61,7 +61,7 @@ export default function AdminVendorsPage() {
   }, [tab, fetchVendors, fetchPayments]);
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-white">Vendors</h1>
@@ -84,7 +84,7 @@ export default function AdminVendorsPage() {
           <p className="text-gray-400 py-8 text-center">No vendors yet.</p>
         ) : (
           <div className="bg-black border border-white/10 rounded-lg overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full stack-sm">
               <thead>
                 <tr className="border-b border-white/10">
                   {['Vendor', 'Services', 'Bank details', 'Status', ''].map((h) => (
@@ -103,18 +103,18 @@ export default function AdminVendorsPage() {
                         {[vendor.contactName, vendor.phone, vendor.email].filter(Boolean).join(' · ')}
                       </p>
                     </td>
-                    <td className="py-3 px-4 text-gray-300 text-sm">
+                    <td data-label="Services" className="py-3 px-4 text-gray-300 text-sm">
                       {vendor.services.map(categoryLabel).join(', ') || '—'}
                     </td>
-                    <td className="py-3 px-4 text-gray-300 text-sm">
+                    <td data-label="Bank details" className="py-3 px-4 text-gray-300 text-sm">
                       {vendor.accountNumber
                         ? `${vendor.bankName ?? ''} ${vendor.accountNumber} ${vendor.accountName ?? ''}`
                         : '—'}
                     </td>
-                    <td className="py-3 px-4">
+                    <td data-label="Status" className="py-3 px-4">
                       <StatusBadge status={vendor.isActive ? 'active' : 'inactive'} />
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3 px-4 text-right max-lg:text-left">
                       <button
                         onClick={() => setEditing(vendor)}
                         className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-colors"
@@ -136,7 +136,7 @@ export default function AdminVendorsPage() {
             <p className="text-gray-400 py-8 text-center">No vendor payments found.</p>
           ) : (
             <div className="bg-black border border-white/10 rounded-lg overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full stack-sm">
                 <thead>
                   <tr className="border-b border-white/10">
                     {['Vendor', 'Job', 'Amount', 'Status', 'Reference', ''].map((h) => (
@@ -157,18 +157,18 @@ export default function AdminVendorsPage() {
                             : payment.vendor?.phone}
                         </p>
                       </td>
-                      <td className="py-3 px-4 text-gray-300">
+                      <td data-label="Job" className="py-3 px-4 text-gray-300">
                         {payment.serviceRequest?.title}
                         <span className="block text-xs text-gray-500">{payment.property?.title}</span>
                       </td>
-                      <td className="py-3 px-4 text-white">{formatKobo(payment.amount)}</td>
-                      <td className="py-3 px-4">
+                      <td data-label="Amount" className="py-3 px-4 text-white">{formatKobo(payment.amount)}</td>
+                      <td data-label="Status" className="py-3 px-4">
                         <StatusBadge status={payment.status} />
                       </td>
-                      <td className="py-3 px-4 text-gray-400 text-sm">
+                      <td data-label="Reference" className="py-3 px-4 text-gray-400 text-sm">
                         {payment.reference ? `${payment.reference} · ${formatDate(payment.paidAt!)}` : '—'}
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-right max-lg:text-left">
                         {payment.status === 'pending' && (
                           <Button size="sm" onClick={() => setPaying(payment)}>
                             Mark paid

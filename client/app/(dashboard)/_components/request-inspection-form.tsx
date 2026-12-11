@@ -72,7 +72,7 @@ export default function RequestInspectionForm({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-white mb-1">What to inspect</label>
               <select value={unitId} onChange={(e) => setUnitId(e.target.value)} className={inputClass}>

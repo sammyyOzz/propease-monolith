@@ -181,7 +181,7 @@ export default function PropertyDetailPage() {
 
   if (loading) {
     return (
-      <div className="p-8">
+      <div className="p-4 sm:p-6 lg:p-8">
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-400"></div>
           <p className="mt-4 text-gray-400">Loading property details...</p>
@@ -192,7 +192,7 @@ export default function PropertyDetailPage() {
 
   if (!property && !loading) {
     return (
-      <div className="p-8">
+      <div className="p-4 sm:p-6 lg:p-8">
         <div className="text-center py-12">
           <p className="text-gray-400 text-lg">Property not found.</p>
           <Link
@@ -207,7 +207,7 @@ export default function PropertyDetailPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       {/* Header */}
       <div className="mb-6">
         <Link
@@ -234,13 +234,13 @@ export default function PropertyDetailPage() {
       )}
 
       {/* Tab Bar */}
-      <div className="border-b border-white/10 mb-6">
-        <div className="flex gap-8">
+      <div className="border-b border-white/10 mb-6 overflow-x-auto [scrollbar-width:none]">
+        <div className="flex gap-6 sm:gap-8">
           {TABS.map((tab) => (
             <button
               key={tab.value}
               onClick={() => setActiveTab(tab.value)}
-              className={`pb-4 text-sm font-medium transition-colors relative ${
+              className={`pb-4 text-sm font-medium transition-colors relative shrink-0 whitespace-nowrap ${
                 activeTab === tab.value
                   ? "text-yellow-400"
                   : "text-gray-400 hover:text-white"
@@ -445,7 +445,7 @@ export default function PropertyDetailPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full stack-sm">
                 <thead>
                   <tr className="border-b border-white/10">
                     <th className="text-left text-gray-400 text-sm font-medium py-3 px-4">
@@ -478,13 +478,13 @@ export default function PropertyDetailPage() {
                       className="border-b border-white/10 hover:bg-white/5 transition-colors"
                     >
                       <td className="py-4 px-4 text-white">{unit.name}</td>
-                      <td className="py-4 px-4 text-gray-400">
+                      <td data-label="Floor" className="py-4 px-4 text-gray-400">
                         {unit.floor || "—"}
                       </td>
-                      <td className="py-4 px-4 text-gray-400">
+                      <td data-label="Description" className="py-4 px-4 text-gray-400">
                         {unit.description || "—"}
                       </td>
-                      <td className="py-4 px-4 text-gray-400">
+                      <td data-label="Annual Rent" className="py-4 px-4 text-gray-400">
                         {unit.effectiveAnnualRent ? formatNaira(unit.effectiveAnnualRent) : "—"}
                         <span className="block text-xs text-gray-500">
                           {unit.annualRent != null ? "Own rent" : "Property rent"}
@@ -495,7 +495,7 @@ export default function PropertyDetailPage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-4 px-4">
+                      <td data-label="Status" className="py-4 px-4">
                         <span
                           className={`inline-block px-2 py-1 text-xs font-medium rounded ${
                             unit.status === "vacant"
@@ -506,13 +506,13 @@ export default function PropertyDetailPage() {
                           {unit.status}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-gray-400">
+                      <td data-label="Tenant" className="py-4 px-4 text-gray-400">
                         {unit.tenant
                           ? `${unit.tenant.firstName} ${unit.tenant.lastName}`
                           : "—"}
                       </td>
                       <td className="py-4 px-4">
-                        <div className="flex justify-end gap-2">
+                        <div className="flex justify-end max-lg:justify-start gap-2">
                           <button
                             onClick={() => handleEditUnit(unit)}
                             className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-colors"

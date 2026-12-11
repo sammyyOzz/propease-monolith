@@ -139,7 +139,7 @@ export default function RentPayments({ tenancyId }: { tenancyId: string }) {
               </div>
               <StatusBadge status={invoice.status} />
             </div>
-            <table className="w-full text-sm">
+            <table className="w-full text-sm stack-sm">
               <thead>
                 <tr className="border-b border-white/10 text-gray-400">
                   <th className="text-left py-2">#</th>
@@ -152,13 +152,13 @@ export default function RentPayments({ tenancyId }: { tenancyId: string }) {
               <tbody>
                 {invoice.installments.map((installment) => (
                   <tr key={installment._id} className="border-b border-white/5 last:border-b-0">
-                    <td className="py-2 text-gray-300">{installment.sequence}</td>
-                    <td className="py-2 text-gray-300">{formatDate(installment.dueDate)}</td>
-                    <td className="py-2 text-white">{formatKobo(installment.amount)}</td>
-                    <td className="py-2">
+                    <td data-label="Installment" className="py-2 text-gray-300">{installment.sequence}</td>
+                    <td data-label="Due" className="py-2 text-gray-300">{formatDate(installment.dueDate)}</td>
+                    <td data-label="Amount" className="py-2 text-white">{formatKobo(installment.amount)}</td>
+                    <td data-label="Status" className="py-2">
                       <StatusBadge status={installment.status} />
                     </td>
-                    <td className="py-2 text-right">
+                    <td className="py-2 text-right max-lg:text-left">
                       {nextDue?._id === installment._id && (
                         <Button size="sm" disabled={busy} onClick={() => handlePay(invoice._id, installment._id)}>
                           Pay now
