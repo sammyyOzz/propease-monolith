@@ -1,47 +1,29 @@
 import { useAuth } from "@/lib/auth";
 import Link from "next/link";
 
+const primary =
+  "rounded-full bg-yellow-400 px-5 py-2 text-sm font-semibold text-black transition-colors hover:bg-yellow-300";
+
 function AuthButtons() {
   const { user } = useAuth();
 
   return (
     <>
       {user ? (
-        <div className="hidden md:flex items-center gap-3">
-          <Link
-            href="/dashboard"
-            className="px-4 py-1.5 text-sm font-semibold text-black bg-yellow-400 hover:bg-yellow-300 rounded-sm transition-colors uppercase tracking-wide"
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontSize: "0.75rem",
-              letterSpacing: "0.08em",
-            }}
-          >
+        <div className="hidden lg:flex items-center gap-2">
+          <Link href="/dashboard" className={primary}>
             Dashboard
           </Link>
         </div>
       ) : (
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-2">
           <Link
             href="/auth/login"
-            className="text-sm font-semibold text-white hover:text-yellow-400 transition-colors uppercase tracking-wide"
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontSize: "0.75rem",
-              letterSpacing: "0.08em",
-            }}
+            className="rounded-full px-4 py-2 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
           >
             Login
           </Link>
-          <Link
-            href="/auth/signup"
-            className="px-4 py-1.5 text-sm font-semibold text-black bg-yellow-400 hover:bg-yellow-300 rounded-sm transition-colors uppercase tracking-wide"
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontSize: "0.75rem",
-              letterSpacing: "0.08em",
-            }}
-          >
+          <Link href="/auth/signup" className={primary}>
             Sign Up
           </Link>
         </div>

@@ -50,6 +50,17 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Navbar over the landing hero: dark left of --nav-split (yellow), white right of it (photo) */
+.nav-ink {
+  background-image: linear-gradient(90deg, #0a0a0a var(--nav-split, 0px), #fff var(--nav-split, 0px));
+  background-attachment: fixed;
+}
+.nav-ink-text {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .sect-container {
   width: 100%;
 }

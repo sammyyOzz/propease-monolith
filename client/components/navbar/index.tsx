@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import AuthButtons from "./auth-buttons";
 
@@ -16,6 +15,19 @@ const NAV_LINKS = [
   { label: "Browse Listings", href: "/listings" },
 ];
 
+/**
+ * Where the dark hero photo starts, in px from the left of the screen.
+ * The photo is a cut-out drawn with object-cover, so its edge moves with the screen size;
+ * `data-nav-edge` on the image says where the building starts as a fraction of the picture's width.
+ */
+function heroPhotoEdge(): number {
+  const img = document.querySelector<HTMLImageElement>("img[data-nav-edge]");
+  if (!img?.naturalWidth) return 0;
+  const box = img.getBoundingClientRect();
+  const drawnWidth = img.naturalWidth * Math.max(box.width / img.naturalWidth, box.height / img.naturalHeight);
+  return Math.max(0, box.left + (box.width - drawnWidth) / 2 + Number(img.dataset.navEdge) * drawnWidth);
+}
+
 /** The site header for every public page. Section links scroll on the landing page and navigate there from elsewhere. */
 export default function Navbar() {
   const pathname = usePathname();
@@ -25,6 +37,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeLink, setActiveLink] = useState("#home");
   const [scrolled, setScrolled] = useState(false);
+  const [photoEdge, setPhotoEdge] = useState(0);
   const isManualScrolling = useRef(false);
   const manualScrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -33,7 +46,7 @@ export default function Navbar() {
       setScrolled(window.scrollY > 8);
 
       // Don't update active link while a click-triggered smooth scroll is in progress
-      if (isManualScrolling.current) return;
+      if (!isHome || isManualScrolling.current) return;
 
       // Find which landing section is currently most visible (section links only)
       const offsets = NAV_LINKS.filter(({ href }) => href.startsWith("#")).map(({ href }) => {
@@ -46,9 +59,23 @@ export default function Navbar() {
       setActiveLink(closest.href);
     };
 
-    if (!isHome) return;
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
+  }, [isHome]);
+
+  // On the landing hero the bar is see-through over yellow (left) and a dark photo (right)
+  useEffect(() => {
+    if (!isHome) return;
+    const measure = () => setPhotoEdge(heroPhotoEdge());
+    const img = document.querySelector("img[data-nav-edge]");
+    measure();
+    img?.addEventListener("load", measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      img?.removeEventListener("load", measure);
+      window.removeEventListener("resize", measure);
+    };
   }, [isHome]);
 
   const handleNavClick = (href: string) => {
@@ -66,158 +93,159 @@ export default function Navbar() {
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
+  // Floating pill once the page moves (or the mobile menu opens); see-through bar at the very top
+  const floating = scrolled || menuOpen;
+  // Text is dark over the yellow part of the hero and white over the photo
+  const onHero = isHome && !floating && photoEdge > 0;
+  const ink = onHero ? "nav-ink nav-ink-text" : "";
+
+  const linkClass = (active: boolean) =>
+    `relative block px-3 py-2 text-sm font-medium transition-colors duration-200 ${
+      onHero ? `${ink} hover:opacity-70` : active ? "text-yellow-400" : "text-white/75 hover:text-white"
+    }`;
+
+  const drawerLinkClass = (active: boolean) =>
+    `flex items-center justify-between rounded-xl px-4 py-3 text-[15px] font-medium transition-colors ${
+      active ? "bg-yellow-400 text-black" : "text-white/85 hover:bg-white/5 hover:text-white"
+    }`;
+
   return (
     <header
-      className={`
-        fixed top-0 left-0 right-0 z-50
-        bg-black
-        transition-shadow duration-300
-        ${scrolled ? "shadow-[0_4px_32px_0_rgba(250,204,21,0.12)]" : ""}
-      `}
+      className="fixed inset-x-0 top-0 z-50"
+      style={{ "--nav-split": onHero ? `${photoEdge}px` : "0px" } as CSSProperties}
     >
-      <nav className="w-full px-4 sm:px-6 lg:px-10 2xl:px-16 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <a
-          href={resolve("#home")}
-          onClick={(e) => {
-            if (!isHome) return;
-            e.preventDefault();
-            handleNavClick("#home");
-          }}
-          className="flex items-center gap-2 group select-none"
-          aria-label="Go to home"
-        >
-          <Image src="/logo.png" alt="Logo" width={124} height={124} />
-        </a>
-
-        {/* Desktop Links */}
-        <ul className="hidden md:flex items-center gap-1">
-          {NAV_LINKS.map(({ label, href }) => {
-            const isActive = isHome ? activeLink === href : pathname.startsWith(href);
-            const isExternal = resolve(href).startsWith('/');
-            return (
-              <li key={href}>
-                {isExternal ? (
-                  <Link
-                    href={resolve(href)}
-                    className={`
-                      relative px-4 py-1.5 text-sm font-semibold tracking-wide uppercase
-                      transition-colors duration-150 rounded-sm
-                      ${isActive ? "text-black bg-yellow-400" : "text-white hover:text-yellow-400"}
-                    `}
-                    style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.75rem", letterSpacing: "0.08em" }}
-                  >
-                    {label}
-                  </Link>
-                ) : (
-                  <a
-                    href={href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavClick(href);
-                    }}
-                    className={`
-                      relative px-4 py-1.5 text-sm font-semibold tracking-wide uppercase
-                      transition-colors duration-150 rounded-sm
-                      ${isActive ? "text-black bg-yellow-400" : "text-white hover:text-yellow-400"}
-                    `}
-                    style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.75rem", letterSpacing: "0.08em" }}
-                    aria-current={isActive ? "page" : undefined}
-                  >
-                    {label}
-                  </a>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-
-        {/* Desktop Auth Buttons */}
-        <AuthButtons />
-
-        {/* Mobile Hamburger */}
-        <button
-          className="md:hidden flex flex-col justify-center items-center w-10 h-10 gap-1.5 group"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-        >
-          <span className={`block h-0.5 bg-white transition-all duration-300 origin-center ${menuOpen ? "w-6 rotate-45 translate-y-2" : "w-6"}`} />
-          <span className={`block h-0.5 bg-yellow-400 transition-all duration-300 ${menuOpen ? "w-0 opacity-0" : "w-4"}`} />
-          <span className={`block h-0.5 bg-white transition-all duration-300 origin-center ${menuOpen ? "w-6 -rotate-45 -translate-y-2" : "w-6"}`} />
-        </button>
-      </nav>
-
-      {/* Mobile Menu Drawer */}
       <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${menuOpen ? "max-h-100 opacity-100" : "max-h-0 opacity-0"}`}
-        aria-hidden={!menuOpen}
+        className={`mx-auto transition-all duration-500 ease-out ${
+          floating ? "mt-3 w-[calc(100%-1.5rem)] max-w-6xl" : "mt-0 w-full max-w-full"
+        }`}
       >
-        <ul className="bg-black border-t border-yellow-400/30 px-4 py-3 flex flex-col gap-1">
-          {NAV_LINKS.map(({ label, href }) => {
-            const isActive = isHome ? activeLink === href : pathname.startsWith(href);
-            const isExternal = resolve(href).startsWith('/');
-            return (
-              <li key={href}>
-                {isExternal ? (
-                  <Link
-                    href={resolve(href)}
-                    onClick={() => setMenuOpen(false)}
-                    className={`
-                      flex items-center gap-3 px-3 py-2.5 rounded-sm
-                      text-sm font-semibold uppercase tracking-widest
-                      transition-colors duration-150
-                      ${isActive ? "text-black bg-yellow-400" : "text-white hover:text-yellow-400 hover:bg-white/5"}
-                    `}
-                    style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.72rem", letterSpacing: "0.1em" }}
-                  >
-                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-black shrink-0" aria-hidden="true" />}
-                    {label}
-                  </Link>
-                ) : (
-                  <a
-                    href={href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavClick(href);
-                    }}
-                    className={`
-                      flex items-center gap-3 px-3 py-2.5 rounded-sm
-                      text-sm font-semibold uppercase tracking-widest
-                      transition-colors duration-150
-                      ${isActive ? "text-black bg-yellow-400" : "text-white hover:text-yellow-400 hover:bg-white/5"}
-                    `}
-                    style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.72rem", letterSpacing: "0.1em" }}
-                    aria-current={isActive ? "page" : undefined}
-                  >
-                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-black shrink-0" aria-hidden="true" />}
-                    {label}
-                  </a>
-                )}
-              </li>
-            );
-          })}
-          <li className="border-t border-white/10 mt-2 pt-2">
-            <Link
-              href="/auth/login"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm font-semibold uppercase tracking-widest text-white hover:text-yellow-400 hover:bg-white/5 transition-colors duration-150"
-              style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.72rem", letterSpacing: "0.1em" }}
-            >
-              Login
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/auth/signup"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm font-semibold uppercase tracking-widest text-black bg-yellow-400 hover:bg-yellow-300 transition-colors duration-150"
-              style={{ fontFamily: "'Syne', sans-serif", fontSize: "0.72rem", letterSpacing: "0.1em" }}
-            >
-              Sign Up
-            </Link>
-          </li>
-        </ul>
+        <nav
+          className={`flex items-center justify-between border transition-all duration-500 ease-out ${
+            floating
+              ? "h-14 rounded-full border-white/15 bg-neutral-950/80 pl-5 pr-2 shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl"
+              : "h-16 rounded-none border-transparent bg-transparent px-4 sm:px-6 lg:px-10 2xl:px-16"
+          }`}
+        >
+          {/* Logo (drawn as a mask so it can take the same colours as the text) */}
+          <a
+            href={resolve("#home")}
+            onClick={(e) => {
+              if (!isHome) return;
+              e.preventDefault();
+              handleNavClick("#home");
+            }}
+            className="shrink-0 select-none"
+            aria-label="PropEase home"
+          >
+            <span
+              aria-hidden="true"
+              className={`block h-7 w-[93px] ${onHero ? "nav-ink" : "bg-white"}`}
+              style={{ mask: "url(/logo-transparent.png) center / contain no-repeat" }}
+            />
+          </a>
+
+          {/* Desktop Links */}
+          <ul className="hidden lg:flex items-center">
+            {NAV_LINKS.map(({ label, href }) => {
+              const isActive = isHome ? activeLink === href : pathname.startsWith(href);
+              const isExternal = resolve(href).startsWith("/");
+              const indicator = isActive && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full ${onHero ? "nav-ink" : "bg-yellow-400"}`}
+                />
+              );
+              return (
+                <li key={href}>
+                  {isExternal ? (
+                    <Link href={resolve(href)} className={linkClass(isActive)} aria-current={isActive ? "page" : undefined}>
+                      {label}
+                      {indicator}
+                    </Link>
+                  ) : (
+                    <a
+                      href={href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick(href);
+                      }}
+                      className={linkClass(isActive)}
+                      aria-current={isActive ? "page" : undefined}
+                    >
+                      {label}
+                      {indicator}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Desktop Auth Buttons */}
+          <AuthButtons />
+
+          {/* Mobile Hamburger */}
+          <button
+            className="lg:hidden flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full transition-colors hover:bg-white/10"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+          >
+            <span className={`block h-0.5 w-5 rounded-full bg-white transition-all duration-300 origin-center ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
+            <span className={`block h-0.5 rounded-full bg-yellow-400 transition-all duration-300 ${menuOpen ? "w-0 opacity-0" : "w-3.5"}`} />
+            <span className={`block h-0.5 w-5 rounded-full bg-white transition-all duration-300 origin-center ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+          </button>
+        </nav>
+
+        {/* Mobile Menu Drawer */}
+        <div
+          className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out ${menuOpen ? "mt-2 max-h-[34rem] opacity-100" : "max-h-0 opacity-0"}`}
+          aria-hidden={!menuOpen}
+        >
+          <ul className="flex flex-col gap-1 rounded-3xl border border-white/15 bg-neutral-950/95 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl">
+            {NAV_LINKS.map(({ label, href }) => {
+              const isActive = isHome ? activeLink === href : pathname.startsWith(href);
+              const isExternal = resolve(href).startsWith("/");
+              return (
+                <li key={href}>
+                  {isExternal ? (
+                    <Link href={resolve(href)} onClick={() => setMenuOpen(false)} className={drawerLinkClass(isActive)}>
+                      {label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick(href);
+                      }}
+                      className={drawerLinkClass(isActive)}
+                      aria-current={isActive ? "page" : undefined}
+                    >
+                      {label}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+            <li className="mt-1 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
+              <Link
+                href="/auth/login"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-full border border-white/20 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                Login
+              </Link>
+              <Link
+                href="/auth/signup"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-full bg-yellow-400 py-2.5 text-center text-sm font-semibold text-black transition-colors hover:bg-yellow-300"
+              >
+                Sign Up
+              </Link>
+            </li>
+          </ul>
+        </div>
       </div>
     </header>
   );

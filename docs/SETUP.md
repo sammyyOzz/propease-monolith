@@ -81,6 +81,12 @@ This file is git-ignored, so create it yourself.
 - **Changed data directly in the database?** (e.g. making the first admin) Clear the cache with `redis-cli INCR api-cache:version`, or wait 5 minutes.
 - **Dev mode is slower:** `pnpm dev` builds each page the first time you open it. To judge real speed, use `pnpm build && pnpm start`.
 
+## Logo and branding
+
+- **Browser tab icon:** `client/app/favicon.ico`, `icon.png` and `apple-icon.png`. They are made from the mark in `client/public/logo.png`, so remake all three if the logo changes.
+- **Navbar logo:** `client/public/logo-transparent.png` (white logo, no background). The navbar recolours it, so keep it white.
+- **Changing the landing photo:** the navbar text is dark over the yellow and white over the photo. Set `data-nav-edge` on the photo in `hero.tsx` to where the building starts, as a fraction of the picture's width (0.327 now).
+
 ## Upgrading an existing database
 
 - **Databases that had invoices before service requests were added:** drop the old invoice index once, or a tenant can't get more than one one-off charge:

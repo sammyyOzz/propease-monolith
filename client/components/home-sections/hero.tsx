@@ -25,6 +25,7 @@ function Hero() {
           fill
           sizes="(min-width: 768px) 43vw, 100vw"
           className="object-cover object-center"
+          data-nav-edge="0.327" // the building starts ~32.7% across the picture; the navbar uses this to pick text colours
           priority
         />
 
