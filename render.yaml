@@ -1,0 +1,90 @@
+# Render Blueprint: API + web app + Redis (Key Value).
+# Values marked `sync: false` are asked for in the Render dashboard on first deploy.
+services:
+  - type: keyvalue
+    name: propease-redis
+    plan: free
+    ipAllowList: [] # internal connections only
+
+  - type: web
+    name: propease-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: yarn install --frozen-lockfile --production=false && yarn build
+    startCommand: yarn start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: REDIS_HOST
+        fromService:
+          type: keyvalue
+          name: propease-redis
+          property: host
+      - key: REDIS_PORT
+        fromService:
+          type: keyvalue
+          name: propease-redis
+          property: port
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRATION
+        value: 30m
+      - key: JWT_REFRESH_EXPIRATION
+        value: 7d
+      - key: RATE_LIMIT_WINDOW_MS
+        value: "900000"
+      - key: RATE_LIMIT_MAX_REQUESTS
+        value: "1000"
+      - key: HOST # API host without https://, e.g. propease-api.onrender.com (used by Swagger)
+        sync: false
+      - key: CLIENT_URL # web app URL, e.g. https://propease-web.onrender.com
+        sync: false
+      - key: PAYSTACK_CALLBACK_URL # <CLIENT_URL>/payments/callback
+        sync: false
+      - key: MONGODB_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: INSTALLMENT_INTEREST_PERCENT
+        sync: false
+      - key: IDENTITY_PROVIDER
+        sync: false
+      - key: DOJAH_APP_ID
+        sync: false
+      - key: DOJAH_SECRET_KEY
+        sync: false
+      - key: DOJAH_BASE_URL
+        sync: false
+      - key: EMAIL_PROVIDER
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: ADMIN_NOTIFICATION_EMAIL
+        sync: false
+
+  - type: web
+    name: propease-web
+    runtime: node
+    plan: free
+    rootDir: client
+    buildCommand: pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # NEXT_PUBLIC_* are baked in at build time: redeploy the client after changing them.
+      - key: NEXT_PUBLIC_API_URL # e.g. https://propease-api.onrender.com/api/v1
+        sync: false
+      - key: NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
+        sync: false
