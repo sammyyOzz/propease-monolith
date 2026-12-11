@@ -54,8 +54,8 @@ export interface AdminOverview {
   recentProperties: {
     _id: string;
     title: string;
-    state: string;
-    lga: string;
+    state?: string;
+    lga?: string;
     usage?: string;
     totalUnits?: number;
     createdAt: string;

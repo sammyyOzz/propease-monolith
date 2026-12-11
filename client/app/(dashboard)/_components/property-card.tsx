@@ -1,6 +1,6 @@
 "use client";
 
-import { formatNaira } from "@/lib/format";
+import { formatLocation, formatNaira } from "@/lib/format";
 import { Property } from "@/types/property";
 import Image from "next/image";
 import { useState } from "react";
@@ -70,10 +70,10 @@ function PropertyCard({
           <p className="text-yellow-400 font-bold mb-2">
             {formatNaira(property.price)}
           </p>
-          <p className="text-gray-400 text-sm mb-3">{property.state}, {property.lga}</p>
+          <p className="text-gray-400 text-sm mb-3">{formatLocation(property.state, property.lga)}</p>
           <div className="flex items-center gap-4 text-sm text-gray-400 mb-4">
             <span className="capitalize">{property?.propertyType?.replace(/-/g, ' ')}</span>
-            <span>{property.size} sqm</span>
+            <span>{property.size ? `${property.size} sqm` : "—"}</span>
           </div>
           <div className="flex gap-2">
             <button

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import MediaPicker, { MediaPreview, previewFromMedia } from "@/components/media-picker";
 import { uploadFilesToCloudinary } from "@/lib/upload";
 import { useAuth } from "@/lib/auth";
-import { formatNaira } from "@/lib/format";
+import { formatLabel, formatLocation, formatNaira } from "@/lib/format";
 import ApplicationsTable from "../../_components/applications-table";
 import ServiceRequestForm from "../../_components/service-request-form";
 import ServiceRequestsTable from "../../_components/service-requests-table";
@@ -261,7 +261,7 @@ export default function PropertyDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <h3 className="text-gray-400 text-sm mb-1">Property Type</h3>
-              <p className="text-white capitalize">{property.propertyType.replace(/-/g, " ")}</p>
+              <p className="text-white capitalize">{formatLabel(property.propertyType)}</p>
             </div>
             <div>
               <h3 className="text-gray-400 text-sm mb-1">Usage</h3>
@@ -269,7 +269,7 @@ export default function PropertyDetailPage() {
             </div>
             <div>
               <h3 className="text-gray-400 text-sm mb-1">Category</h3>
-              <p className="text-white capitalize">{property.category.replace(/-/g, " ")}</p>
+              <p className="text-white capitalize">{formatLabel(property.category)}</p>
             </div>
             <div>
               <h3 className="text-gray-400 text-sm mb-1">Price</h3>
@@ -277,12 +277,12 @@ export default function PropertyDetailPage() {
             </div>
             <div>
               <h3 className="text-gray-400 text-sm mb-1">Size</h3>
-              <p className="text-white">{property.size} sqm</p>
+              <p className="text-white">{property.size ? `${property.size} sqm` : "—"}</p>
             </div>
             <div>
               <h3 className="text-gray-400 text-sm mb-1">Location</h3>
               <p className="text-white">
-                {property.state}, {property.lga}, {property.country}
+                {formatLocation(property.state, property.lga, property.country)}
               </p>
             </div>
             <div>

@@ -27,3 +27,9 @@ export const formatKoboCompact = (kobo: number) =>
     notation: 'compact',
     maximumFractionDigits: 1,
   }).format(kobo / 100);
+
+/** "high-rise-building" → "high rise building"; a missing value shows as "—". */
+export const formatLabel = (value?: string) => (value ? value.replace(/-/g, ' ') : '—');
+
+/** Joins the parts that exist, e.g. "Ikeja, Lagos"; "—" if none do. */
+export const formatLocation = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(', ') || '—';

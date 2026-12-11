@@ -8,7 +8,7 @@ import api from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
 import { useAuth } from '@/lib/auth';
 import AvailableUnits from '@/components/available-units';
-import { formatNaira } from '@/lib/format';
+import { formatLabel, formatLocation, formatNaira } from '@/lib/format';
 import { Property } from '@/types/property';
 import { PROPERTY_TYPES, PROPERTY_USAGES } from '@/constants/property';
 
@@ -243,7 +243,7 @@ export default function ListingDetailPage() {
                 <div>
                   <h1 className="text-3xl font-bold text-white mb-2">{property.title}</h1>
                   <p className="text-gray-400">
-                    {property.lga}, {property.state}
+                    {formatLocation(property.lga, property.state)}
                   </p>
                 </div>
                 <div className={`px-3 py-1 text-sm font-medium rounded ${
@@ -261,9 +261,9 @@ export default function ListingDetailPage() {
 
               <div className="grid grid-cols-2 gap-4 mb-6">
                 {[
-                  ['Type', PROPERTY_TYPES.find((t) => t.value === property.propertyType)?.label ?? property.propertyType],
+                  ['Type', PROPERTY_TYPES.find((t) => t.value === property.propertyType)?.label ?? formatLabel(property.propertyType)],
                   ['Usage', PROPERTY_USAGES.find((u) => u.value === property.usage)?.label ?? '—'],
-                  ['Size', `${property.size} sqm`],
+                  ['Size', property.size ? `${property.size} sqm` : '—'],
                   ['Units', property.totalUnits ?? '—'],
                 ].map(([label, value]) => (
                   <div key={label} className="bg-white/5 border border-white/10 rounded-lg p-4">

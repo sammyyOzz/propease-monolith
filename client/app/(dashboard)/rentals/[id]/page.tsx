@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import api, { getErrorMessage } from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatLocation } from '@/lib/format';
 import { Tenancy } from '@/types/tenancy';
 import MediaGallery from '@/components/media-gallery';
 import { previewFromMedia } from '@/components/media-picker';
@@ -61,7 +61,7 @@ export default function RentalPage() {
     { label: 'Floor', value: tenancy.unit?.floor || '—' },
     {
       label: 'Location',
-      value: `${tenancy.property?.lga}, ${tenancy.property?.state}, ${tenancy.property?.country}`,
+      value: formatLocation(tenancy.property?.lga, tenancy.property?.state, tenancy.property?.country),
     },
     { label: 'Lease Start', value: formatDate(tenancy.leaseStartDate) },
     { label: 'Lease End', value: formatDate(tenancy.leaseEndDate) },

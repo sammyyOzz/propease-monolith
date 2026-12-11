@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import api, { getErrorMessage } from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
-import { formatDate, formatKobo, formatKoboCompact } from '@/lib/format';
+import { formatDate, formatKobo, formatKoboCompact, formatLocation } from '@/lib/format';
 import { AdminOverview as Overview, OverdueInstallment } from '@/types/dashboard';
 import StatTile from '@/components/stat-tile';
 import Meter from '@/components/meter';
@@ -158,7 +158,7 @@ export default function AdminOverview() {
                     <span className="block text-xs text-gray-500">{property.owner?.email}</span>
                   </td>
                   <td className="py-3 px-4 text-gray-300 text-sm">
-                    {property.lga}, {property.state}
+                    {formatLocation(property.lga, property.state)}
                   </td>
                   <td className="py-3 px-4 text-gray-300">{property.totalUnits ?? '—'}</td>
                   <td className="py-3 px-4 text-gray-300 text-sm">{formatDate(property.createdAt)}</td>

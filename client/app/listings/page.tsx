@@ -6,7 +6,7 @@ import Image from 'next/image';
 import api from '@/lib/api';
 import { urlBuilder } from '@/lib/query-builder';
 import { useAuth } from '@/lib/auth';
-import { formatNaira } from '@/lib/format';
+import { formatLabel, formatLocation, formatNaira } from '@/lib/format';
 import { Property } from '@/types/property';
 import { PaginatedResponse } from '@/types/api-response';
 import { NIGERIA_STATES, PROPERTY_TYPES, PROPERTY_USAGES } from '@/constants/property';
@@ -267,10 +267,10 @@ function PropertyCard({ property }: { property: Property }) {
         <h3 className="text-lg font-semibold text-white mb-1">{property.title}</h3>
         <p className="text-yellow-400 font-bold mb-2">{formatNaira(property.price)}</p>
         <p className="text-gray-400 text-sm mb-3">
-          {property.lga}, {property.state}
+          {formatLocation(property.lga, property.state)}
         </p>
         <div className="flex items-center gap-4 text-sm text-gray-400 mb-4 capitalize">
-          <span>{property.usage ?? property.propertyType.replace(/-/g, ' ')}</span>
+          <span>{property.usage ?? formatLabel(property.propertyType)}</span>
           {property.totalUnits !== undefined && <span>{property.totalUnits} units</span>}
         </div>
         <Link
