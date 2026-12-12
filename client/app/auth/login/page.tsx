@@ -30,7 +30,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center">
+    <div className="min-h-screen bg-black bg-texture flex items-center justify-center">
       <div className="hidden md:block md:w-1/2 bg-yellow-400 h-screen relative">
         <Image
           src="/images/home.png"

@@ -91,6 +91,7 @@ This file is git-ignored, so create it yourself.
 
 - **How it works:** the app is styled dark-first (`text-white`, `bg-black`, `text-gray-400`...). In light mode `globals.css` swaps those colours (white↔black, grays reversed), so new pages get a light version for free.
 - **Keep something dark in both themes:** add the `theme-dark` class (used for text and badges over photos, and the navbar over the landing hero). Solid yellow, red and green buttons already keep their colours.
+- **Background texture:** add `bg-texture` to a page background for the rough grain. Leave it off cards.
 - **Saved choice:** stored in the browser as `theme` (`light`/`dark`). With nothing saved, the device setting is used. The switch is `components/theme-toggle.tsx`.
 
 ## Upgrading an existing database

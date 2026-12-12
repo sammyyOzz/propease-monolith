@@ -71,7 +71,7 @@ export default function ListingsPage() {
   const hasFilters = Object.values(appliedFilters).some(Boolean);
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-black bg-texture text-white">
       <Navbar />
 
       <main className="pt-16">

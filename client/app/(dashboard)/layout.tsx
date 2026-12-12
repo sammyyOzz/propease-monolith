@@ -136,7 +136,7 @@ export default function DashboardLayout({
           </Link>
           <ThemeToggle className="ml-auto lg:mr-4" />
         </div>
-        <div className="bg-neutral-950 min-h-screen">
+        <div className="bg-neutral-950 bg-texture min-h-screen">
           {children}
         </div>
       </main>
